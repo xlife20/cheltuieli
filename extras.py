@@ -122,7 +122,7 @@ if fisier is not None:
     c2.metric("Total Cheltuieli", f"{cheltuieli:,.2f} €")
     c3.metric("Diferență Netă", f"{balanta:,.2f} €")
     if "Sold Banca (€)" in df_afisat.columns and not df_afisat.empty:
-        c4.metric("Sold Ultima Tranzacție", f"{df_afisat.iloc['Sold Banca (€)']:,.2f} €")
+        c4.metric("Sold Ultima Tranzacție", f"{df_afisat.iloc[0]['Sold Banca (€)']:,.2f} €")
 
     st.divider()
 
@@ -148,7 +148,7 @@ if fisier is not None:
     st.subheader("📋 Toate Tranzacțiile Clasificate")
     st.dataframe(df_afisat, use_container_width=True, hide_index=True)
 
-    # Descărcare Excel cu două foi (Tranzacții + Sumar Categorii)
+    # Descărcare Excel cu trei foi
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         df_afisat.to_excel(writer, sheet_name="Tranzactii", index=False)
