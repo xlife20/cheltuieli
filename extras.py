@@ -115,11 +115,7 @@ def proceseaza_fisiere_csv(lista_fisiere):
     return df_total[coloane_finale].rename(columns={"Fecha": "Data", "Concepto": "Descriere"})
 
 # 3. Interfața de încărcare
-fisiere = st.file_uploader(
-    "📂 Încarcă unul sau mai multe fișiere CSV de la CaixaBank",
-    type=["csv"],
-    accept_multiple_files=True
-)
+fisiere = st.file_uploader("📂 Încarcă unul sau mai multe fișiere CSV de la CaixaBank", type=["csv"], accept_multiple_files=True)
 
 if fisiere:
     df = proceseaza_fisiere_csv(fisiere)
@@ -130,14 +126,7 @@ if fisiere:
     df_an = df[df["An"] == an_selectat].copy()
     
     st.subheader(f"📊 Situația Lunară pe Anul {an_selectat}")
-    sumar_lunar = df_an.groupby("Luna").apply(
-        lambda g: pd.Series({
-            "Venituri (€)": g[g["Suma (€)"] > 0]["Suma (€)"].sum(),
-            "Cheltuieli (€)": g[g["Suma (€)"] < 0]["Suma (€)"].sum(),
-            "Diferență Netă (€)": g["Suma (€)"].sum(),
-            "Nr. Tranzacții": len(g)
-        })
-    ).reset_index().sort_values("Luna")
+    sumar_lunar = df_an.groupby("Luna").apply(lambda g: pd.Series({"Venituri (€)": g[g["Suma (€)"] > 0]["Suma (€)"].sum(), "Cheltuieli (€)": g[g["Suma (€)"] < 0]["Suma (€)"].sum(), "Diferență Netă (€)": g["Suma (€)"].sum(), "Nr. Tranzacții": len(g)})).reset_index().sort_values("Luna")
     
     col_tabel_an, col_grafic_an = st.columns([1.2, 1])
     with col_tabel_an:
@@ -181,30 +170,14 @@ if fisiere:
         df_ch = df_afisat[df_afisat["Suma (€)"] < 0].groupby("Categorie")["Suma (€)"].agg(["count", "sum"]).reset_index()
         df_ch.columns = ["Categorie", "Nr. Plăți", "Total (€)"]
         df_ch = df_ch.sort_values(by="Total (€)", ascending=True).reset_index(drop=True)
-        
-        event_ch = st.dataframe(
-            df_ch,
-            use_container_width=True,
-            hide_index=True,
-            on_select="rerun",
-            selection_mode="single-row",
-            key="tabel_cheltuieli"
-        )
+        event_ch = st.dataframe(df_ch, use_container_width=True, hide_index=True, on_select="rerun", selection_mode="single-row", key="tabel_cheltuieli")
 
     with col_dr:
         st.subheader(f"📈 Venituri pe Categorii ({luna_selectata})")
         df_ven = df_afisat[df_afisat["Suma (€)"] > 0].groupby("Categorie")["Suma (€)"].agg(["count", "sum"]).reset_index()
         df_ven.columns = ["Categorie", "Nr. Încasări", "Total (€)"]
         df_ven = df_ven.sort_values(by="Total (€)", ascending=False).reset_index(drop=True)
-        
-        event_ven = st.dataframe(
-            df_ven,
-            use_container_width=True,
-            hide_index=True,
-            on_select="rerun",
-            selection_mode="single-row",
-            key="tabel_venituri"
-        )
+        event_ven = st.dataframe(df_ven, use_container_width=True, hide_index=True, on_select="rerun", selection_mode="single-row", key="tabel_venituri")
 
     # Afișarea detaliilor pentru categoria selectată cu click
     cat_selectata = None
@@ -222,9 +195,9 @@ if fisiere:
 
     st.divider()
 
-    # Tabelul complet al tranzacțiilor
+    # Tabelul complet al tranzacțiilor și buton descărcare
     st.subheader(f"📋 Toate Tranzacțiile ({luna_selectata})")
     st.dataframe(df_afisat, use_container_width=True, hide_index=True)
-
-    # Descărcare raport CSV (compatibil cu orice Excel, fără erori de indentare)
-    st.download_button(
+    st.download_button("📥 Descarcă Raport CSV", data=df_afisat.to_csv(index=False, sep=";").encode("utf-8-sig"), file_name="Raport_CaixaBank.csv", mime="text/csv")
+else:
+    st.info("Încarcă unul sau mai multe fișiere CSV descărcate din CaixaBank pentru a vedea situația pe ani și luni.")
