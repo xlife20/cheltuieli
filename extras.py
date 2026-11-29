@@ -168,7 +168,8 @@ if fisiere:
     c2.metric("Total Cheltuieli", f"{cheltuieli:,.2f} €")
     c3.metric("Diferență Netă", f"{balanta:,.2f} €")
     if "Sold Banca (€)" in df_afisat.columns and not df_afisat.empty:
-        c4.metric("Sold Final Perioadă", f"{df_afisat.iloc['Sold Banca (€)']:,.2f} €")
+        sold_ultim = df_afisat["Sold Banca (€)"].values[0]
+        c4.metric("Sold Final Perioadă", f"{sold_ultim:,.2f} €")
 
     st.info("💡 **Sfat:** Dă click pe căsuța din stânga oricărei categorii din tabelele de mai jos pentru a vedea exact ce plăți sau încasări conține!")
 
@@ -207,12 +208,12 @@ if fisiere:
 
     # Afișarea detaliilor pentru categoria selectată cu click
     cat_selectata = None
-    if event_ch.selection.rows:
-        idx = event_ch.selection.rows
-        cat_selectata = df_ch.iloc[idx]["Categorie"]
-    elif event_ven.selection.rows:
-        idx = event_ven.selection.rows
-        cat_selectata = df_ven.iloc[idx]["Categorie"]
+    if len(event_ch.selection.rows) > 0:
+        idx = event_ch.selection.rows[0]
+        cat_selectata = df_ch.loc[idx, "Categorie"]
+    elif len(event_ven.selection.rows) > 0:
+        idx = event_ven.selection.rows[0]
+        cat_selectata = df_ven.loc[idx, "Categorie"]
 
     if cat_selectata:
         st.success(f"🔍 **Detalii pentru categoria: {cat_selectata}**")
@@ -228,4 +229,3 @@ if fisiere:
     # Descărcare Excel
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        sumar_lunar.to_excel(writer, sheet_name=f"Sumar_Lunar_{an_selectat}", index=False)
