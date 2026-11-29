@@ -226,6 +226,5 @@ if fisiere:
     st.subheader(f"📋 Toate Tranzacțiile ({luna_selectata})")
     st.dataframe(df_afisat, use_container_width=True, hide_index=True)
 
-    # Descărcare Excel
-    buffer = io.BytesIO()
-    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+    # Descărcare raport CSV (compatibil cu orice Excel, fără erori de indentare)
+    st.download_button(
