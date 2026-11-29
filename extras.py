@@ -55,7 +55,7 @@ def clasifica_categorie(concepto, suma):
         else:
             return "📌 Alte Cheltuieli"
 
-# 2. Procesare CSV CaixaBank (acceptă și mai multe fișiere simultan)
+# 2. Procesare CSV CaixaBank
 def proceseaza_fisiere_csv(lista_fisiere):
     toate_df = []
     
@@ -93,7 +93,6 @@ def proceseaza_fisiere_csv(lista_fisiere):
     df_total["Data_dt"] = pd.to_datetime(df_total["Fecha"], format="%d/%m/%Y", errors="coerce")
     df_total = df_total.dropna(subset=["Data_dt"])
     
-    # Extragem Anul și Luna
     df_total["An"] = df_total["Data_dt"].dt.year.astype(str)
     df_total["Nr_Luna"] = df_total["Data_dt"].dt.month
     
@@ -104,7 +103,6 @@ def proceseaza_fisiere_csv(lista_fisiere):
     }
     df_total["Luna"] = df_total["Nr_Luna"].map(nume_luni)
     
-    # Eliminăm eventuale duplicate dacă încarci două fișiere care se suprapun
     coloane_dup = ["Fecha", "Concepto", "Suma (€)"]
     if "Sold Banca (€)" in df_total.columns:
         coloane_dup.append("Sold Banca (€)")
@@ -116,9 +114,9 @@ def proceseaza_fisiere_csv(lista_fisiere):
         
     return df_total[coloane_finale].rename(columns={"Fecha": "Data", "Concepto": "Descriere"})
 
-# 3. Interfața de încărcare (permite multiple fișiere CSV, ex: 2025.csv + 2026.csv)
+# 3. Interfața de încărcare
 fisiere = st.file_uploader(
-    "📂 Încarcă unul sau mai multe fișiere CSV de la CaixaBank (poți selecta mai mulți ani odată)",
+    "📂 Încarcă unul sau mai multe fișiere CSV de la CaixaBank",
     type=["csv"],
     accept_multiple_files=True
 )
@@ -129,12 +127,9 @@ if fisiere:
     # PASUL 1: Alegerea Anului
     ani_disponibili = sorted(df["An"].unique().tolist(), reverse=True)
     an_selectat = st.selectbox("📆 1. Alege Anul:", ani_disponibili)
-    
     df_an = df[df["An"] == an_selectat].copy()
     
     st.subheader(f"📊 Situația Lunară pe Anul {an_selectat}")
-    
-    # Sumar lunar pe tot anul selectat
     sumar_lunar = df_an.groupby("Luna").apply(
         lambda g: pd.Series({
             "Venituri (€)": g[g["Suma (€)"] > 0]["Suma (€)"].sum(),
@@ -154,7 +149,7 @@ if fisiere:
 
     st.divider()
 
-    # PASUL 2: Alegerea Lunii din anul respectiv
+    # PASUL 2: Alegerea Lunii
     luni_din_an = ["Tot anul " + an_selectat] + sorted(df_an["Luna"].unique().tolist(), reverse=True)
     luna_selectata = st.selectbox(f"📅 2. Intră pe o lună din {an_selectat} pentru detalii:", luni_din_an)
     
@@ -163,7 +158,7 @@ if fisiere:
     else:
         df_afisat = df_an[df_an["Luna"] == luna_selectata].copy()
 
-    # Metrici pentru selecția curentă (An complet sau Luna aleasă)
+    # Metrici
     venituri = df_afisat[df_afisat["Suma (€)"] > 0]["Suma (€)"].sum()
     cheltuieli = df_afisat[df_afisat["Suma (€)"] < 0]["Suma (€)"].sum()
     balanta = venituri + cheltuieli
@@ -173,43 +168,64 @@ if fisiere:
     c2.metric("Total Cheltuieli", f"{cheltuieli:,.2f} €")
     c3.metric("Diferență Netă", f"{balanta:,.2f} €")
     if "Sold Banca (€)" in df_afisat.columns and not df_afisat.empty:
-        c4.metric("Sold Final Perioadă", f"{df_afisat.iloc[0]['Sold Banca (€)']:,.2f} €")
+        c4.metric("Sold Final Perioadă", f"{df_afisat.iloc['Sold Banca (€)']:,.2f} €")
 
-    # Tabele pe categorii
+    st.info("💡 **Sfat:** Dă click pe căsuța din stânga oricărei categorii din tabelele de mai jos pentru a vedea exact ce plăți sau încasări conține!")
+
+    # Tabele interactive pe categorii (click pe rând pentru detalii)
     col_st, col_dr = st.columns(2)
+    
     with col_st:
         st.subheader(f"📉 Cheltuieli pe Categorii ({luna_selectata})")
         df_ch = df_afisat[df_afisat["Suma (€)"] < 0].groupby("Categorie")["Suma (€)"].agg(["count", "sum"]).reset_index()
         df_ch.columns = ["Categorie", "Nr. Plăți", "Total (€)"]
-        df_ch = df_ch.sort_values(by="Total (€)", ascending=True)
-        st.dataframe(df_ch, use_container_width=True, hide_index=True)
+        df_ch = df_ch.sort_values(by="Total (€)", ascending=True).reset_index(drop=True)
+        
+        event_ch = st.dataframe(
+            df_ch,
+            use_container_width=True,
+            hide_index=True,
+            on_select="rerun",
+            selection_mode="single-row",
+            key="tabel_cheltuieli"
+        )
 
     with col_dr:
         st.subheader(f"📈 Venituri pe Categorii ({luna_selectata})")
         df_ven = df_afisat[df_afisat["Suma (€)"] > 0].groupby("Categorie")["Suma (€)"].agg(["count", "sum"]).reset_index()
         df_ven.columns = ["Categorie", "Nr. Încasări", "Total (€)"]
-        df_ven = df_ven.sort_values(by="Total (€)", ascending=False)
-        st.dataframe(df_ven, use_container_width=True, hide_index=True)
+        df_ven = df_ven.sort_values(by="Total (€)", ascending=False).reset_index(drop=True)
+        
+        event_ven = st.dataframe(
+            df_ven,
+            use_container_width=True,
+            hide_index=True,
+            on_select="rerun",
+            selection_mode="single-row",
+            key="tabel_venituri"
+        )
+
+    # Afișarea detaliilor pentru categoria selectată cu click
+    cat_selectata = None
+    if event_ch.selection.rows:
+        idx = event_ch.selection.rows
+        cat_selectata = df_ch.iloc[idx]["Categorie"]
+    elif event_ven.selection.rows:
+        idx = event_ven.selection.rows
+        cat_selectata = df_ven.iloc[idx]["Categorie"]
+
+    if cat_selectata:
+        st.success(f"🔍 **Detalii pentru categoria: {cat_selectata}**")
+        df_detalii = df_afisat[df_afisat["Categorie"] == cat_selectata]
+        st.dataframe(df_detalii, use_container_width=True, hide_index=True)
 
     st.divider()
 
     # Tabelul complet al tranzacțiilor
-    st.subheader(f"📋 Tranzacții Detaliate ({luna_selectata})")
+    st.subheader(f"📋 Toate Tranzacțiile ({luna_selectata})")
     st.dataframe(df_afisat, use_container_width=True, hide_index=True)
 
     # Descărcare Excel
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         sumar_lunar.to_excel(writer, sheet_name=f"Sumar_Lunar_{an_selectat}", index=False)
-        df_afisat.to_excel(writer, sheet_name="Tranzactii", index=False)
-        df_ch.to_excel(writer, sheet_name="Cheltuieli_Categorii", index=False)
-        df_ven.to_excel(writer, sheet_name="Venituri_Categorii", index=False)
-
-    st.download_button(
-        label=f"📥 Descarcă Raport Excel ({luna_selectata})",
-        data=buffer.getvalue(),
-        file_name=f"Raport_CaixaBank_{luna_selectata.replace(' ', '_')}.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    )
-else:
-    st.info("Încarcă unul sau mai multe fișiere CSV descărcate din CaixaBank pentru a vedea situația pe ani și luni.")
