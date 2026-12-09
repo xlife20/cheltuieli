@@ -4,23 +4,29 @@ import streamlit as st
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 
 coloane_recomandat = [
-    "Tiker", "Instrument / Companie", "Unde se află", "Alocare Plan",
-    "Sumă / Lună (EUR)", "Pondere Totală %", "Preț Ref.", "Mon.",
-    "Zona 1 (-3%)", "Zona 2 (-6%)", "Zona 3 (-10%)", "Div. Est. %",
-    "Tip Randament", "Regulă de Execuție"
+    "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Secțiune",
+    "Pondere Plan", "Sumă / Lună (EUR)", "Pondere Buget %", "Preț Ref.",
+    "Mon.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Zona 3 (-10%)",
+    "Tip Randament", "Mod Execuție"
 ]
 
 date_recomandat = [
-    ["SXR8.DE", "iShares Core S&P 500 ETF", "Plan XTB: sp500 nasdaq100", "80% din plan", 132.0, 44.0, 718.30, "EUR", 700.0, 675.0, 646.0, 0.0, "Creștere (Acumulare)", "Nucleu principal; alimentează la retroceso sau lunar."],
-    ["SXRV.DE", "iShares NASDAQ 100 ETF", "Plan XTB: sp500 nasdaq100", "20% din plan", 33.0, 11.0, 1433.60, "EUR", 1390.0, 1345.0, 1290.0, 0.0, "Creștere Tech (Acumulare)", "Expunere tech controlată; nu depăși 20% din plan."],
-    ["SPYD.DE", "SPDR S&P US Dividend Aristocrats", "Plan / ETF Dividende", "100% dedicat", 60.0, 20.0, 82.82, "EUR", 80.0, 77.0, 74.0, 1.82, "Venit Dividende", "Distribuie dividende trimestrial; verifică ex-dividend."],
-    ["PEP", "PepsiCo", "Acțiune Individuală", "100% dedicat", 30.0, 10.0, 137.10, "USD", 134.0, 130.0, 125.0, 4.28, "Defensiv + Dividend", "Cumpără fracționat doar în zonele de retroceso."],
-    ["VICI", "VICI Properties", "Acțiune Individuală (REIT)", "100% dedicat", 15.0, 5.0, 24.27, "USD", 23.5, 22.5, 21.5, 7.46, "Venit Chirii (REIT)", "Urmărește AFFO și dobânzile; acumulare mică."],
-    ["EGLN.L", "iShares Physical Gold ETC", "Plan / Materii Prime", "100% dedicat", 15.0, 5.0, 67.43, "USD", 65.0, 62.5, 59.5, 0.0, "Protecție / Aur", "Păstrează doar EGLN; nu dubla cu SGLD.L."],
-    ["CASH", "Rezervă Numerar XTB", "Cont Numerar EUR", "Rezervă", 15.0, 5.0, 1.00, "EUR", None, None, None, 0.0, "Lichiditate / Dobândă", "Păstrează pentru comisioane sau scăderi mari (-10%)."]
+    ["SXR8.DE", "IE00B5BMR087", "iShares Core S&P 500 ETF", "Plan 1: sp500 nasdaq100", "80% din plan", 132.0, 44.0, 718.30, "EUR", 700.0, 675.0, 646.0, "Creștere SUA (Acc)", "Manual la retroceso (urmărești SXR8.DE)"],
+    ["SXRV.DE", "IE00B53SZB19", "iShares NASDAQ 100 ETF", "Plan 1: sp500 nasdaq100", "20% din plan", 33.0, 11.0, 1433.60, "EUR", 1390.0, 1345.0, 1290.0, "Creștere Tech (Acc)", "Manual la retroceso (împreună cu SXR8)"],
+    ["FGEA.DE", "IE000YUTMIU2", "Fidelity Global Quality Income", "Plan 2: Global Calitate & Aur", "50% din plan", 40.0, 13.3, 10.50, "EUR", None, None, None, "Calitate Globală (Acc)", "Automat lunar (DCA constant)"],
+    ["VGWE.DE", "IE00BK5BR626", "Vanguard FTSE All-World High Div", "Plan 2: Global Calitate & Aur", "30% din plan", 24.0, 8.0, 72.50, "EUR", None, None, None, "Dividende Globale (Acc)", "Automat lunar (DCA constant)"],
+    ["4GLD.DE", "DE000A0S9GB0", "Xetra-Gold Bearer Notes ETC", "Plan 2: Global Calitate & Aur", "20% din plan", 16.0, 5.3, 81.20, "EUR", None, None, None, "Protecție Aur (0% TER)", "Automat lunar (DCA constant)"],
+    ["PEP", "US7134481081", "PepsiCo", "Acțiune Individuală", "100% dedicat", 25.0, 8.3, 137.10, "USD", 134.0, 130.0, 125.0, "Defensiv + Dividend", "Manual fracționat la preț țintă"],
+    ["VICI", "US9256521090", "VICI Properties", "Acțiune Individuală (REIT)", "100% dedicat", 15.0, 5.0, 24.27, "USD", 23.5, 22.5, 21.5, "Venit Chirii (REIT)", "Manual fracționat la preț țintă"],
+    ["CASH", "—", "Rezervă Numerar XTB", "Cont Numerar EUR", "Rezervă", 15.0, 5.0, 1.00, "EUR", None, None, None, "Lichiditate / Dobândă", "Păstrează pentru corecții mari (-10%)"]
 ]
 
 df_recomandat = pd.DataFrame(date_recomandat, columns=coloane_recomandat)
+
+df_planuri_vechi = pd.DataFrame([
+    ["Plan XTB: aur argint", "Physical Silver (40%) + Physical Gold (60%)", "39.05 EUR", "-0.95 EUR (-2.38%)", "OPRIT / DE ÎNCHIS", "Dublură cu 4GLD.DE și are comision 0.5% FX pe USD."],
+    ["Plan XTB: cupru uraniu", "Uranium ETF (50%) + Copper Miners ETF (50%)", "30.70 EUR", "-4.30 EUR (-12.29%)", "OPRIT / DE ÎNCHIS", "Sector tematic speculativ; nu mai alimenta bani noi."]
+], columns=["Plan Vechi XTB", "Componență", "Valoare Actuală", "Profit / Pierdere", "Status", "Motiv"])
 
 coloane_portofoliu = [
     "Tiker", "Companie", "Acțiuni", "Preț mediu", "Sector", "RSI (14)",
@@ -40,11 +46,11 @@ date_portofoliu = [
     ["KHC", "Kraft Heinz", 5.0, 23.65, "Consumer Staples", 55.2, 8.94, 25.34, "USD", 108.82, 116.59, 4.58, 7.36, 6.31, 6.76, 12.35, 11.35, 4.20, "NU MĂRI", "Ridicată", "Presiune pe vânzări și profit operațional; verifică sustenabilitatea dividendului."],
     ["BATS.L", "British American Tobacco", 2.0, 30.50, "Consumer Staples", 55.5, 4.67, 46.24, "GBP", 73.09, 110.81, 9.83, 5.84, 5.27, 7.99, 47.55, 65.06, 3.99, "PĂSTREAZĂ", "Medie", "Dividend și numerar atractive; risc de reglementare și tranziție de produs."],
     ["ZTS", "Zoetis", 1.0, 85.07, "Healthcare", 57.6, -3.39, 83.98, "USD", 78.28, 77.28, 0.79, 1.95, 2.52, 2.49, -0.21, -0.27, 2.78, "PĂSTREAZĂ; AȘTEAPTĂ", "Medie", "Companie de calitate, dar urmărește redresarea creșterii și marjelor."],
-    ["ISLN.L", "iShares Physical Silver ETC", 1.869, 50.02, "Commodities", 45.1, -30.57, 42.97, "USD", 86.03, 73.90, 0.0, 0.0, None, None, -12.13, -14.10, 2.66, "PĂSTREAZĂ LIMITAT", "Medie", "Expunere la argint; volatilă și fără venit din dividende."],
+    ["ISLN.L", "iShares Physical Silver ETC", 1.869, 50.02, "Commodities", 45.1, -30.57, 42.97, "USD", 86.03, 73.90, 0.0, 0.0, None, None, -12.13, -14.10, 2.66, "OPRIT (ÎN PLAN VECHI)", "Medie", "Expunere la argint; volatilă și fără venit din dividende."],
     ["VETH.DE", "VanEck Ethereum ETN", 9.0, 10.64, "Crypto / ETN", 29.2, -27.54, 8.01, "EUR", 95.80, 72.13, 0.0, 0.0, None, None, -23.67, -24.71, 2.60, "NU MĂRI", "Ridicată", "ETN crypto cu risc ridicat și costuri; verifică prospectul și emitentul."],
     ["VICI", "VICI Properties", 3.0, 29.07, "Real Estate", 46.4, -6.06, 24.27, "USD", 80.25, 67.00, 3.98, 5.00, 7.46, 6.23, -9.27, -11.55, 2.41, "PĂSTREAZĂ; ACUMULARE MICĂ", "Medie", "REIT cu venituri contractuale; urmărește AFFO, leverage și dobânzi."],
     ["MCD", "McDonald's", 0.25, 278.00, "Consumer Discretionary", 64.1, 3.50, 283.35, "USD", 63.95, 65.18, 0.68, 1.73, 2.65, 2.70, 1.91, 2.99, 2.35, "PĂSTREAZĂ", "Scăzută", "Afacere globală matură; urmărește evaluarea și creșterea comparabilă."],
-    ["SPYD.DE", "SPDR S&P US Dividend Aristocrats", 0.75, 68.01, "ETF", 60.4, 12.45, 82.82, "EUR", 51.01, 62.11, 1.86, 1.13, 1.82, 2.22, 12.97, 25.42, 2.24, "PĂSTREAZĂ; ACUMULARE SELECTIVĂ", "Medie", "ETF orientat spre dividende; verifică indexul, costul și concentrarea."],
+    ["SPYD.DE", "SPDR S&P US Dividend Aristocrats", 0.75, 68.01, "ETF", 60.4, 12.45, 82.82, "EUR", 51.01, 62.11, 1.86, 1.13, 1.82, 2.22, 12.97, 25.42, 2.24, "PĂSTREAZĂ", "Medie", "ETF orientat spre dividende; înlocuit în planul nou de FGEA.DE + VGWE.DE (Acc)."],
     ["UGI", "UGI Corporation", 2.0, 31.89, "Utilities", 27.4, -7.68, 33.15, "USD", 58.68, 61.01, 3.32, 2.76, 4.52, 4.70, 5.65, 9.63, 2.20, "PĂSTREAZĂ; NU MĂRI", "Medie", "Utilități/energie; urmărește datorie, flux de numerar și profit ajustat."],
     ["VT0P.DE", "VanEck Crypto Leaders ETN", 12.0, 5.74, "Crypto / ETN", 28.6, -25.65, 4.89, "EUR", 68.89, 58.67, 0.0, 0.0, None, None, -10.22, -14.84, 2.11, "REDU / VERIFICĂ PROSPECTUL", "Ridicată", "Instrument cu risc de emitent/structură; verifică exact activul suport și leverage."],
     ["O", "Realty Income", 1.0, 57.20, "Real Estate", 54.7, -0.86, 59.26, "USD", 52.63, 54.53, 3.38, 2.99, 5.49, 5.69, 5.28, 10.03, 1.96, "PĂSTREAZĂ", "Medie", "REIT lunar; monitorizează AFFO, datorie și costul finanțării."],
@@ -56,15 +62,15 @@ date_portofoliu = [
     ["TGT", "Target", 0.25, 87.12, "Consumer Discretionary", 59.3, 24.46, 173.68, "USD", 20.04, 39.96, 1.00, 1.06, 2.65, 5.28, 20.91, 104.35, 1.44, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Redresare comercială; separă îmbunătățirea operațională de efectele excepționale."],
     ["PEP", "PepsiCo", 0.3, 134.83, "Consumer Staples", 45.9, -2.56, 137.10, "USD", 37.22, 37.85, 1.85, 1.62, 4.28, 4.35, 2.48, 6.65, 1.36, "PĂSTREAZĂ; ACUMULARE GRADUALĂ", "Scăzută", "Consum defensiv și dividend; cumpără la evaluare rezonabilă."],
     ["CCCC", "C4 Therapeutics", 11.0, 2.21, "Healthcare", 52.0, -4.85, 3.18, "USD", 22.42, 32.19, 0.0, 0.0, None, None, 9.77, 43.60, 1.16, "REVIZUIRE SPECULATIVĂ", "Ridicată", "Poziție cu caracter speculativ; verifică lichiditatea și raportările."],
-    ["EGLN.L", "iShares Physical Gold ETC", 0.5, 63.19, "Commodities", 52.4, -8.03, 67.43, "USD", 29.07, 31.02, 0.0, 0.0, None, None, 1.95, 6.71, 1.12, "PĂSTREAZĂ; ALEGERE UNICĂ AUR", "Medie", "Expunere aur; evită dublarea inutilă cu SGLD."],
+    ["EGLN.L", "iShares Physical Gold ETC", 0.5, 63.19, "Commodities", 52.4, -8.03, 67.43, "USD", 29.07, 31.02, 0.0, 0.0, None, None, 1.95, 6.71, 1.12, "OPRIT (ÎNLOCUIT DE 4GLD.DE)", "Medie", "Expunere aur în USD; înlocuit în planul nou de 4GLD.DE în EUR."],
     ["BMY", "Bristol-Myers Squibb", 0.5, 43.76, "Healthcare", 50.0, 4.01, 62.08, "USD", 20.13, 28.56, 1.11, 1.16, 4.06, 5.76, 9.54, 47.38, 1.03, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Urmărește pipeline-ul, expirările de brevete și fluxul de numerar."],
-    ["SXR8.DE", "iShares Core S&P 500 ETF", 0.0395, 601.51, "ETF", 46.7, 3.23, 718.30, "EUR", 23.76, 28.37, 0.0, 0.0, None, None, 4.61, 19.42, 1.02, "CUMPĂRARE PRIORITARĂ", "Scăzută", "ETF nucleu diversificat S&P 500; atenție la concentrarea pe mega-cap."],
-    ["SXRV.DE", "iShares NASDAQ 100 ETF", 0.0187, 1138.39, "ETF", 45.8, -1.44, 1399.60, "EUR", 21.29, 26.17, 0.0, 0.0, None, None, 4.88, 22.95, 0.94, "PĂSTREAZĂ; NU PRIORITIZA", "Medie", "Suprapunere importantă cu SXR8 și concentrare tehnologică."],
+    ["SXR8.DE", "iShares Core S&P 500 ETF", 0.0395, 601.51, "ETF", 46.7, 3.23, 718.30, "EUR", 23.76, 28.37, 0.0, 0.0, None, None, 4.61, 19.42, 1.02, "CUMPĂRARE PRIORITARĂ (80% PLAN 1)", "Scăzută", "ETF nucleu diversificat S&P 500; alimentează la retroceso."],
+    ["SXRV.DE", "iShares NASDAQ 100 ETF", 0.0187, 1138.39, "ETF", 45.8, -1.44, 1399.60, "EUR", 21.29, 26.17, 0.0, 0.0, None, None, 4.88, 22.95, 0.94, "PĂSTREAZĂ (20% PLAN 1)", "Medie", "Expunere tech în Planul 1 XTB alături de SXR8.DE."],
     ["OXY", "Occidental Petroleum", 0.5, 40.03, "Energy", 40.3, -4.68, 54.42, "USD", 18.42, 25.04, 0.50, 0.48, 1.91, 2.60, 7.12, 38.66, 0.90, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Ciclicitate petrol; urmărește prețul petrolului și reducerea datoriei."],
-    ["SGLD.L", "Invesco Physical Gold ETC", 0.0731, 366.99, "Commodities", 49.4, -12.83, 363.21, "USD", 24.69, 24.43, 0.0, 0.0, None, None, -0.25, -1.03, 0.88, "ALEGE EGLN SAU SGLD", "Medie", "Dublură de expunere la aur; compară costul, spread-ul și structura."],
+    ["SGLD.L", "Invesco Physical Gold ETC", 0.0731, 366.99, "Commodities", 49.4, -12.83, 363.21, "USD", 24.69, 24.43, 0.0, 0.0, None, None, -0.25, -1.03, 0.88, "OPRIT (ÎN PLAN VECHI)", "Medie", "Dublură în USD; înlocuit de 4GLD.DE în EUR."],
     ["F", "Ford Motor", 2.0, 9.15, "Consumer Discretionary", 47.9, -8.20, 11.79, "USD", 16.84, 21.70, 1.82, 1.10, 5.09, 6.56, 6.68, 39.66, 0.78, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Ciclicitate auto, marje și tranziție EV."],
-    ["COPX.L", "Global X Copper Miners ETF", 0.3536, 55.48, "ETF", 44.3, -21.16, 49.65, "USD", 18.05, 16.15, 0.0, 0.0, None, None, -1.90, -10.51, 0.58, "PĂSTREAZĂ SPECULATIV", "Ridicată", "ETF mineri cupru; volatilitate și risc ciclic."],
-    ["URNU.DE", "Global X Uranium ETF", 0.9023, 19.19, "ETF", 45.0, -31.31, 15.83, "EUR", 17.32, 14.29, 0.0, 0.0, None, None, -3.03, -17.49, 0.51, "NU MĂRI", "Ridicată", "Expunere tematică uraniu; volatilitate și risc de evaluare."],
+    ["COPX.L", "Global X Copper Miners ETF", 0.3536, 55.48, "ETF", 44.3, -21.16, 49.65, "USD", 18.05, 16.15, 0.0, 0.0, None, None, -1.90, -10.51, 0.58, "OPRIT (ÎN PLAN VECHI)", "Ridicată", "Face parte din planul vechi cupru uraniu; nu mai alimenta."],
+    ["URNU.DE", "Global X Uranium ETF", 0.9023, 19.19, "ETF", 45.0, -31.31, 15.83, "EUR", 17.32, 14.29, 0.0, 0.0, None, None, -3.03, -17.49, 0.51, "OPRIT (ÎN PLAN VECHI)", "Ridicată", "Face parte din planul vechi cupru uraniu; nu mai alimenta."],
     ["SAB.MC", "Banco Sabadell", 4.0, 2.97, "Financials", 48.0, 10.08, 3.55, "EUR", 11.88, 14.19, 1.62, 2.28, 16.07, 19.19, 3.93, 33.06, 0.51, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Bancă; urmărește marja netă de dobândă, creditele neperformante și evaluarea."],
     ["SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."],
     ["MPW", "Medical Properties Trust", 3.0, 4.74, "Real Estate", None, None, 1.94, "USD", 13.09, 5.36, 1.10, 0.0, None, None, -6.63, -50.67, 0.19, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Risc imobiliar/finanțare și istoric de dividend sub presiune."],
@@ -75,52 +81,48 @@ date_portofoliu = [
 df_portofoliu = pd.DataFrame(date_portofoliu, columns=coloane_portofoliu)
 
 ghid = [
-    "1. PORTOFOLIU RECOMANDAT: reunește planurile XTB și acțiunile de acumulat (300 EUR/lună) cu nivelurile de retroceso.",
-    "2. PLAN XTB (sp500 nasdaq100): ajustat la 80% SXR8.DE (132 EUR) și 20% SXRV.DE (33 EUR) pentru a reduce suprapunerea tech.",
-    "3. EXECUȚIE LA RETROCESO: poți opri plățile automate în XTB și alimenta manual planul când prețul atinge Zona 1, 2 sau 3.",
-    "4. MONEDE: CSV-ul conține instrumente în USD, EUR și GBP. Nu însuma valorile brute fără conversie valutară.",
-    "5. FISCALITATE SPANIA: evită reechilibrarea prin vânzare în planurile XTB pentru a nu genera evenimente fiscale în IRPF.",
-    "6. REGULĂ DE AUR: nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu."
+    "1. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE (700 € / 675 € / 646 €).",
+    "2. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX). Ideal pentru alimentare automată lunară.",
+    "3. PLANURI VECHI (aur argint & cupru uraniu): Nu mai alimenta bani noi în ele. Lasă-le înghețate sau închide-le (~70 EUR) pentru a muta banii în planurile principale.",
+    "4. AVANTAJ FISCAL SPANIA (IRPF): Toate ETF-urile din cele 2 planuri sunt cu Acumulare (Acc) — nu plătești impozit anual pe dividende în Renta până la vânzare.",
+    "5. MONEDE: CSV-ul conține instrumente în USD, EUR și GBP. Nu însuma valorile brute fără conversie valutară.",
+    "6. REGULĂ DE AUR: Nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu."
 ]
 
-st.title("📊 Portofoliu & Planuri de Investiții")
+st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
 tab1, tab2, tab3 = st.tabs([
-    "⭐ Portofoliu Recomandat (Planuri + Acțiuni)",
+    "⭐ Portofoliu Recomandat (Planuri XTB + Acțiuni)",
     "📁 Portofoliu Complet (41 Poziții)",
     "📖 Ghid & Reguli"
 ])
 
 with tab1:
-    st.subheader("Alocare Recomandată – 300 EUR / Lună (Planuri XTB + Acțiuni Individuale)")
+    st.subheader("Simulator Buget Lunar (Planuri XTB + Acțiuni)")
+    buget_lunar = st.number_input("Introdu bugetul disponibil luna aceasta (EUR):", min_value=50.0, max_value=5000.0, value=300.0, step=15.0)
+
+    df_sim = df_recomandat.copy()
+    df_sim["Sumă Calculată (EUR)"] = (df_sim["Pondere Buget %"] / 100.0) * buget_lunar
+
+    col_m1, col_m2, col_m3 = st.columns(3)
+    col_m1.metric("Plan 1 XTB (sp500 nasdaq100)", f"{buget_lunar * 0.55:.2f} €", "55% (80% SXR8 / 20% SXRV)")
+    col_m2.metric("Plan 2 XTB (Global Calitate & Aur)", f"{buget_lunar * 0.266:.2f} €", "~26.6% (50% FGEA / 30% VGWE / 20% 4GLD)")
+    col_m3.metric("Acțiuni (PEP + VICI) + Rezervă", f"{buget_lunar * 0.184:.2f} €", "~18.4% din buget")
+
     st.dataframe(
-        df_recomandat.set_index("Tiker"),
+        df_sim.set_index("Tiker"),
         use_container_width=True,
         column_config={
             "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
-            "Sumă / Lună (EUR)": st.column_config.NumberColumn(format="%.2f €"),
-            "Pondere Totală %": st.column_config.NumberColumn(format="%.1f%%")
+            "Sumă / Lună (EUR)": st.column_config.NumberColumn("Standard (300€)", format="%.2f €"),
+            "Sumă Calculată (EUR)": st.column_config.NumberColumn("Alocare Azi", format="%.2f €"),
+            "Pondere Buget %": st.column_config.NumberColumn(format="%.1f%%")
         }
     )
-
-    col_m1, col_m2, col_m3 = st.columns(3)
-    col_m1.metric("Total Buget Lunar", "300.00 €", "100% Alocat")
-    col_m2.metric("Plan XTB (S&P 500 + NASDAQ)", "165.00 €", "55% (80% / 20%)")
-    col_m3.metric("Dividende + Defensiv + Aur + Cash", "135.00 €", "45% din buget")
 
     st.divider()
-    st.subheader("Acțiuni de Calitate din Portofoliul Existent (De Păstrat / Monitorizat)")
-    tikere_calitate = ["NVO", "MCD", "O", "ZTS", "BATS.L", "INTC", "RHM.DE"]
-    df_calitate = df_portofoliu[df_portofoliu["Tiker"].isin(tikere_calitate)][
-        ["Tiker", "Companie", "Preț curent", "Mon.", "Div. %", "RSI (14)", "DECIZIE", "OBSERVAȚII / CE VERIFICI"]
-    ]
-    st.dataframe(
-        df_calitate.set_index("Tiker"),
-        use_container_width=True,
-        column_config={
-            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
-        }
-    )
+    st.subheader("🛑 Planuri Vechi XTB (Oprite / De Închis)")
+    st.dataframe(df_planuri_vechi, use_container_width=True, hide_index=True)
 
 with tab2:
     col1, col2 = st.columns(2)
@@ -155,6 +157,6 @@ with tab2:
     st.dataframe(sumar_fx, hide_index=True)
 
 with tab3:
-    st.subheader("Reguli de Administrare și Fiscalitate")
+    st.subheader("Reguli de Administrare și Fiscalitate (Spania)")
     for regula in ghid:
         st.info(regula)
