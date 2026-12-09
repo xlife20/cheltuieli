@@ -454,9 +454,62 @@ if st.session_state.sectiune_activa == "recomandat":
             masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -15.0)
         df_rec_afis = df_rec_afis[masca]
 
-    cols_afisare = [
+        cols_afisare = [
         "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
         "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
         "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
         "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent", "Scadere_Mediu_%",
         "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    ]
+
+    if df_rec_afis.empty:
+        st.info("Nicio poziție din Portofoliul Recomandat nu îndeplinește criteriile selectate momentan.")
+    else:
+        afiseaza_tabel_antracit(
+            df_rec_afis[cols_afisare],
+            formatari={
+                "Investit Real": "{:.2f}",
+                "Valoare Piață": "{:.2f}",
+                "Investit EUR (Real)": "{:.2f}",
+                "Valoare EUR (Real)": "{:.2f}",
+                "Profit / Pierdere": "{:+.2f}",
+                "RSI (14)": "{:.1f}",
+                "vs SMA 200 %": "{:+.2f}%",
+                "Preț mediu": "{:.2f}",
+                "Preț curent": "{:.2f}",
+                "Scadere_Mediu_%": "{:+.2f}%",
+                "Preț Ref.": "{:.2f}",
+                "Zona 1 (-3%)": "{:.2f}",
+                "Zona 2 (-6%)": "{:.2f}"
+            }
+        )
+
+elif st.session_state.sectiune_activa == "complet":
+    st.markdown(
+        f"<h3 style='text-align: center; margin-top: 0.4rem;'>📁 Portofoliu Complet — {nr_poz_total} Poziții</h3>",
+        unsafe_allow_html=True
+    )
+    df_filtrat = df_portofoliu.copy()
+    afiseaza_tabel_antracit(
+        df_filtrat,
+        formatari={
+            "Preț mediu": "{:.2f}",
+            "Preț curent": "{:.2f}",
+            "Valoare investită": "{:.2f}",
+            "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}",
+            "Rand. %": "{:+.2f}%",
+            "Pond. %": "{:.2f}%"
+        }
+    )
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    afiseaza_tabel_antracit(
+        sumar_fx,
+        formatari={
+            "Valoare investită": "{:.2f}",
+            "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}"
+        }
+    )
