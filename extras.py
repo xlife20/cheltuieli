@@ -3,6 +3,25 @@ import streamlit as st
 
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 
+coloane_recomandat = [
+    "Tiker", "Instrument / Companie", "Unde se află", "Alocare Plan",
+    "Sumă / Lună (EUR)", "Pondere Totală %", "Preț Ref.", "Mon.",
+    "Zona 1 (-3%)", "Zona 2 (-6%)", "Zona 3 (-10%)", "Div. Est. %",
+    "Tip Randament", "Regulă de Execuție"
+]
+
+date_recomandat = [
+    ["SXR8.DE", "iShares Core S&P 500 ETF", "Plan XTB: sp500 nasdaq100", "80% din plan", 132.0, 44.0, 718.30, "EUR", 700.0, 675.0, 646.0, 0.0, "Creștere (Acumulare)", "Nucleu principal; alimentează la retroceso sau lunar."],
+    ["SXRV.DE", "iShares NASDAQ 100 ETF", "Plan XTB: sp500 nasdaq100", "20% din plan", 33.0, 11.0, 1433.60, "EUR", 1390.0, 1345.0, 1290.0, 0.0, "Creștere Tech (Acumulare)", "Expunere tech controlată; nu depăși 20% din plan."],
+    ["SPYD.DE", "SPDR S&P US Dividend Aristocrats", "Plan / ETF Dividende", "100% dedicat", 60.0, 20.0, 82.82, "EUR", 80.0, 77.0, 74.0, 1.82, "Venit Dividende", "Distribuie dividende trimestrial; verifică ex-dividend."],
+    ["PEP", "PepsiCo", "Acțiune Individuală", "100% dedicat", 30.0, 10.0, 137.10, "USD", 134.0, 130.0, 125.0, 4.28, "Defensiv + Dividend", "Cumpără fracționat doar în zonele de retroceso."],
+    ["VICI", "VICI Properties", "Acțiune Individuală (REIT)", "100% dedicat", 15.0, 5.0, 24.27, "USD", 23.5, 22.5, 21.5, 7.46, "Venit Chirii (REIT)", "Urmărește AFFO și dobânzile; acumulare mică."],
+    ["EGLN.L", "iShares Physical Gold ETC", "Plan / Materii Prime", "100% dedicat", 15.0, 5.0, 67.43, "USD", 65.0, 62.5, 59.5, 0.0, "Protecție / Aur", "Păstrează doar EGLN; nu dubla cu SGLD.L."],
+    ["CASH", "Rezervă Numerar XTB", "Cont Numerar EUR", "Rezervă", 15.0, 5.0, 1.00, "EUR", None, None, None, 0.0, "Lichiditate / Dobândă", "Păstrează pentru comisioane sau scăderi mari (-10%)."]
+]
+
+df_recomandat = pd.DataFrame(date_recomandat, columns=coloane_recomandat)
+
 coloane_portofoliu = [
     "Tiker", "Companie", "Acțiuni", "Preț mediu", "Sector", "RSI (14)",
     "vs SMA 200 %", "Preț curent", "Mon.", "Valoare investită", "Valoare piață",
@@ -55,45 +74,55 @@ date_portofoliu = [
 ]
 df_portofoliu = pd.DataFrame(date_portofoliu, columns=coloane_portofoliu)
 
-df_plan = pd.DataFrame([
-    ["SXR8.DE", "165", "55%", "ETF S&P 500 – nucleu", "Cumpără lunar; fracțiuni dacă brokerul permite."],
-    ["SPYD.DE", "60", "20%", "ETF dividende", "Verifică distribuțiile, costurile și concentrarea."],
-    ["PEP", "30", "10%", "Acțiune defensivă", "Cumpără numai dacă prețul și evaluarea sunt rezonabile."],
-    ["VICI", "15", "5%", "REIT / venit", "Urmărește AFFO, leverage și refinanțări."],
-    ["EGLN.L", "15", "5%", "Aur / diversificare", "Nu dubla expunerea cu SGLD.L; alege un singur ETC."],
-    ["REZERVĂ", "15", "5%", "Numerar", "Păstrează pentru comisioane sau oportunități."],
-    ["TOTAL", "300.00 €", "100%", "", "Total lunar: 300 EUR."]
-], columns=["PLAN LUNAR – 300 EUR", "SUMĂ EUR", "PONDERE", "INSTRUMENT / ROL", "REGULĂ"])
-
-df_preturi = pd.DataFrame([
-    ["SXR8.DE", 718.30, 700.0, 675.0, 646.0, "EUR", "Niveluri orientative discutate anterior; nu sunt cotații live sau valori intrinseci."],
-    ["SPYD.DE", 82.82, 80.0, 77.0, 74.0, "EUR", "Niveluri orientative discutate anterior; verifică prețul actual și split/distribuții."],
-    ["PEP", 137.10, 134.0, 130.0, 125.0, "USD", "Niveluri orientative; confirmă cotația actuală și cursul USD/EUR."],
-    ["VICI", 24.27, 23.5, 22.5, 21.5, "USD", "Niveluri orientative; confirmă cotația actuală și AFFO."]
-], columns=["INSTRUMENT", "PREȚ CSV / REFERINȚĂ", "ZONA 1", "ZONA 2", "ZONA 3", "MONEDĂ", "NOTĂ"])
-
 ghid = [
-    "1. PORTOFOLIU_41: conține toate cele 41 de poziții din CSV și o decizie preliminară, prioritate și notă de verificare.",
-    "2. PLAN_300_EUR: alocare lunară propusă de 300 EUR. Poți modifica sumele; totalul este calculat automat.",
-    "3. PRETURI_INTRARE: niveluri orientative preluate din analiza anterioară, nu cotații în timp real și nu prețuri-țintă fundamentale.",
-    "4. Monede: CSV-ul conține instrumente în USD, EUR și GBP. Nu însuma valorile brute fără conversie valutară.",
-    "5. Atenție la totaluri: profit/pierdere din CSV nu se reconciliază cu Valoare piață minus Valoare investită. Verifică formulele și cursurile FX înainte de a lua decizii.",
-    "6. Clasificările BUY/HOLD/REDUCE sunt orientative, nu ordine de tranzacționare. Verifică cele mai recente raportări, prospectele ETC/ETN și comisioanele brokerului.",
-    "7. Pentru fiscalitatea din Spania, verifică impozitarea câștigurilor realizate, dividendele și compensarea pierderilor înainte de vânzări.",
-    "8. Fișierul nu include prețuri live, multipli actualizați pentru toate cele 41 de poziții sau conversie automată EUR/USD/GBP.",
-    "9. Recomandarea este să nu mărești pozițiile speculative sau cele cu risc fundamental ridicat doar pentru a reduce prețul mediu."
+    "1. PORTOFOLIU RECOMANDAT: reunește planurile XTB și acțiunile de acumulat (300 EUR/lună) cu nivelurile de retroceso.",
+    "2. PLAN XTB (sp500 nasdaq100): ajustat la 80% SXR8.DE (132 EUR) și 20% SXRV.DE (33 EUR) pentru a reduce suprapunerea tech.",
+    "3. EXECUȚIE LA RETROCESO: poți opri plățile automate în XTB și alimenta manual planul când prețul atinge Zona 1, 2 sau 3.",
+    "4. MONEDE: CSV-ul conține instrumente în USD, EUR și GBP. Nu însuma valorile brute fără conversie valutară.",
+    "5. FISCALITATE SPANIA: evită reechilibrarea prin vânzare în planurile XTB pentru a nu genera evenimente fiscale în IRPF.",
+    "6. REGULĂ DE AUR: nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu."
 ]
 
-st.title("📊 Analiză Portofoliu & Plan Investiții")
+st.title("📊 Portofoliu & Planuri de Investiții")
 
-tab1, tab2, tab3, tab4 = st.tabs([
-    "📁 Portofoliu (41 Poziții)",
-    "💶 Plan Lunar (300 EUR)",
-    "🎯 Prețuri Intrare",
-    "📖 Ghid Utilizare"
+tab1, tab2, tab3 = st.tabs([
+    "⭐ Portofoliu Recomandat (Planuri + Acțiuni)",
+    "📁 Portofoliu Complet (41 Poziții)",
+    "📖 Ghid & Reguli"
 ])
 
 with tab1:
+    st.subheader("Alocare Recomandată – 300 EUR / Lună (Planuri XTB + Acțiuni Individuale)")
+    st.dataframe(
+        df_recomandat.set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
+            "Sumă / Lună (EUR)": st.column_config.NumberColumn(format="%.2f €"),
+            "Pondere Totală %": st.column_config.NumberColumn(format="%.1f%%")
+        }
+    )
+
+    col_m1, col_m2, col_m3 = st.columns(3)
+    col_m1.metric("Total Buget Lunar", "300.00 €", "100% Alocat")
+    col_m2.metric("Plan XTB (S&P 500 + NASDAQ)", "165.00 €", "55% (80% / 20%)")
+    col_m3.metric("Dividende + Defensiv + Aur + Cash", "135.00 €", "45% din buget")
+
+    st.divider()
+    st.subheader("Acțiuni de Calitate din Portofoliul Existent (De Păstrat / Monitorizat)")
+    tikere_calitate = ["NVO", "MCD", "O", "ZTS", "BATS.L", "INTC", "RHM.DE"]
+    df_calitate = df_portofoliu[df_portofoliu["Tiker"].isin(tikere_calitate)][
+        ["Tiker", "Companie", "Preț curent", "Mon.", "Div. %", "RSI (14)", "DECIZIE", "OBSERVAȚII / CE VERIFICI"]
+    ]
+    st.dataframe(
+        df_calitate.set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
+        }
+    )
+
+with tab2:
     col1, col2 = st.columns(2)
     with col1:
         prioritati = st.multiselect(
@@ -125,15 +154,7 @@ with tab1:
     sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
     st.dataframe(sumar_fx, hide_index=True)
 
-with tab2:
-    st.subheader("Alocare Lunară – 300 EUR")
-    st.dataframe(df_plan, use_container_width=True, hide_index=True)
-
 with tab3:
-    st.subheader("Niveluri Orientative de Intrare")
-    st.dataframe(df_preturi, use_container_width=True, hide_index=True)
-
-with tab4:
-    st.subheader("Reguli și Observații")
+    st.subheader("Reguli de Administrare și Fiscalitate")
     for regula in ghid:
         st.info(regula)
