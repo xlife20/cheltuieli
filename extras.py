@@ -42,6 +42,7 @@ coloane_portofoliu = [
     "Divid.", "Divid. / an (Est.)", "Div. %", "YoC %", "Profit / Pierdere",
     "Rand. %", "Pond. %", "DECIZIE", "PRIORITATE", "OBSERVAȚII / CE VERIFICI"
 ]
+
 date_portofoliu = [
     ["LYB", "LyondellBasell", 5.5, 51.39, "Materials", 32.6, -15.98, 53.04, "USD", 260.09, 268.44, 25.61, 13.97, 5.20, 5.37, 33.97, 13.06, 9.66, "NU MĂRI", "Ridicată", "Ciclicitate chimică; dividend redus anterior; reevaluează fluxul de numerar și datorie."],
     ["ARE", "Alexandria Real Estate", 7.0, 58.88, "Real Estate", 38.7, -16.60, 39.17, "USD", 379.30, 252.31, 15.90, 18.55, 7.35, 4.89, -111.09, -29.29, 9.08, "REEVALUARE / POSIBILĂ REDUCERE", "Foarte ridicată", "Pondere mare și pierdere importantă; verifică FFO, ocupare, refinanțări și datorie."],
@@ -66,29 +67,6 @@ date_portofoliu = [
     ["ABF.L", "Associated British Foods", 2.0, 18.83, "Consumer Staples", 39.1, -0.35, 19.19, "GBP", 45.13, 45.99, 1.92, 1.51, 3.28, 3.35, 2.78, 6.15, 1.66, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Diversificată, dar profit operațional sub presiune."],
     ["VZ", "Verizon", 1.0, 40.45, "Communication Services", 67.9, 6.46, 49.03, "USD", 37.22, 45.12, 2.06, 2.59, 5.74, 6.96, 9.96, 26.75, 1.62, "PĂSTREAZĂ; NU MĂRI", "Medie", "Dividend ridicat; urmărește datoria și fluxul de numerar."],
     ["NKE", "Nike", 1.4001, 48.65, "Consumer Discretionary", 42.8, -17.42, 34.38, "USD", 62.68, 44.29, 1.39, 2.11, 4.77, 3.37, -17.00, -27.12, 1.59, "AȘTEAPTĂ REDRESAREA", "Medie", "Redresare incompletă; urmărește stocurile, marjele și vânzările."],
-    ["TGT", "Target", 0.25, 87.12, "Consumer Discretionary", 59.3, 24.46, 173.68, "USD", 20.04, 39.96, 1.00, 1.06, 2.65, 5.28, 20.91, 104.35, 1.44, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Redresare comercială; separă îmbunătățirea operațională de efectele excepționale."],
-    ["PEP", "PepsiCo", 0.3, 134.83, "Consumer Staples", 45.9, -2.56, 137.10, "USD", 37.22, 37.85, 1.85, 1.62, 4.28, 4.35, 2.48, 6.65, 1.36, "PĂSTREAZĂ; ACUMULARE GRADUALĂ", "Scăzută", "Consum defensiv și dividend; cumpără la evaluare rezonabilă."],
-    ["CCCC", "C4 Therapeutics", 11.0, 2.21, "Healthcare", 52.0, -4.85, 3.18, "USD", 22.42, 32.19, 0.0, 0.0, None, None, 9.77, 43.60, 1.16, "REVIZUIRE SPECULATIVĂ", "Ridicată", "Poziție cu caracter speculativ; verifică lichiditatea și raportările."],
-    ["EGLN.L", "iShares Physical Gold ETC", 0.5, 63.19, "Commodities", 52.4, -8.03, 67.43, "USD", 29.07, 31.02, 0.0, 0.0, None, None, 1.95, 6.71, 1.12, "PĂSTREAZĂ; ALEGERE UNICĂ AUR", "Medie", "Expunere aur; evită dublarea inutilă cu SGLD."],
-    ["BMY", "Bristol-Myers Squibb", 0.5, 43.76, "Healthcare", 50.0, 4.01, 62.08, "USD", 20.13, 28.56, 1.11, 1.16, 4.06, 5.76, 9.54, 47.38, 1.03, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Urmărește pipeline-ul, expirările de brevete și fluxul de numerar."],
-    ["SXR8.DE", "iShares Core S&P 500 ETF", 0.0395, 601.51, "ETF", 46.7, 3.23, 718.30, "EUR", 23.76, 28.37, 0.0, 0.0, None, None, 4.61, 19.42, 1.02, "CUMPĂRARE PRIORITARĂ (80% PLAN 1)", "Scăzută", "ETF nucleu diversificat S&P 500; alimentează la retroceso."],
-    ["SXRV.DE", "iShares NASDAQ 100 ETF", 0.0187, 1138.39, "ETF", 45.8, -1.44, 1399.60, "EUR", 21.29, 26.17, 0.0, 0.0, None, None, 4.88, 22.95, 0.94, "PĂSTREAZĂ (20% PLAN 1)", "Medie", "Expunere tech în Planul 1 XTB alături de SXR8.DE."],
-    ["OXY", "Occidental Petroleum", 0.5, 40.03, "Energy", 40.3, -4.68, 54.42, "USD", 18.42, 25.04, 0.50, 0.48, 1.91, 2.60, 7.12, 38.66, 0.90, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Ciclicitate petrol; urmărește prețul petrolului și reducerea datoriei."],
-    ["SGLD.L", "Invesco Physical Gold ETC", 0.0731, 366.99, "Commodities", 49.4, -12.83, 363.21, "USD", 24.69, 24.43, 0.0, 0.0, None, None, -0.25, -1.03, 0.88, "ALEGE EGLN SAU SGLD", "Medie", "Dublură de expunere la aur; compară costul, spread-ul și structura."],
-    ["F", "Ford Motor", 2.0, 9.15, "Consumer Discretionary", 47.9, -8.20, 11.79, "USD", 16.84, 21.70, 1.82, 1.10, 5.09, 6.56, 6.68, 39.66, 0.78, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Ciclicitate auto, marje și tranziție EV."],
-    ["COPX.L", "Global X Copper Miners ETF", 0.3536, 55.48, "ETF", 44.3, -21.16, 49.65, "USD", 18.05, 16.15, 0.0, 0.0, None, None, -1.90, -10.51, 0.58, "PĂSTREAZĂ SPECULATIV", "Ridicată", "ETF mineri cupru; volatilitate și risc ciclic."],
-    ["URNU.DE", "Global X Uranium ETF", 0.9023, 19.19, "ETF", 45.0, -31.31, 15.83, "EUR", 17.32, 14.29, 0.0, 0.0, None, None, -3.03, -17.49, 0.51, "NU MĂRI", "Ridicată", "Expunere tematică uraniu; volatilitate și risc de evaluare."],
-    ["SAB.MC", "Banco Sabadell", 4.0, 2.97, "Financials", 48.0, 10.08, 3.55, "EUR", 11.88, 14.19, 1.62, 2.28, 16.07, 19.19, 3.93, 33.06, 0.51, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Bancă; urmărește marja netă de dobândă, creditele neperformante și evaluarea."],
-    ["SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."],
-    ["MPW", "Medical Properties Trust", 3.0, 4.74, "Real Estate", None, None, 1.94, "USD", 13.09, 5.36, 1.10, 0.0, None, None, -6.63, -50.67, 0.19, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Risc imobiliar/finanțare și istoric de dividend sub presiune."],
-    ["TISG.MI", "The Italian Sea Group", 6.0, 1.75, "Industrials", 24.2, -49.15, 0.605, "EUR", 10.50, 3.63, 0.0, 0.0, None, None, -6.87, -65.43, 0.13, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere mare în CSV; cere verificare fundamentală și lichiditate."],
-        ["ICU", "SeaStar Medical", 2.0, 5.68, "Healthcare", 23.9, -81.82, 0.576, "USD", 10.45, 1.06, 0.0, 0.0, None, None, -9.39, -89.85, 0.04, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică diluarea, numerarul și continuitatea activității."],
-    ["YYAI", "AiRWA", 0.0375, 1198.82, "Technology", 42.2, -99.71, 0.716, "USD", 41.37, 0.02, 0.0, 0.0, None, None, -41.34, -99.94, 0.00, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică dacă instrumentul mai este lichid și situația emitentului."]
-]
-
-df_recomandat_baza = pd.DataFrame(date_recomandat, columns=coloane_recomandat)
-df_portofoliu_baza = pd.DataFrame(date_portofoliu, columns=coloane_portofoliu)
-
 def curata_simbol(simbol):
     s = str(simbol).strip().upper()
     return s.split(".")[0] if "." in s else s
@@ -243,6 +221,7 @@ def afiseaza_tabel_antracit(df_in, formatari=None):
     df_show = df_show.fillna("—")
     html_tbl = df_show.to_html(index=False, classes="tabel-antracit", border=0)
     st.markdown(f"<div class='tabel-antracit-wrap'>{html_tbl}</div>", unsafe_allow_html=True)
+
 st.markdown("""
     <style>
         .stApp {
@@ -317,53 +296,6 @@ st.markdown("""
         }
         div.stButton > button {
             background-color: #000000 !important;
-            color: #ffffff !important;
-            border: 1px solid #000000 !important;
-        }
-        div.stButton > button:hover {
-            background-color: #141518 !important;
-            color: #ffffff !important;
-            border: 1px solid #4ade80 !important;
-        }
-        .tabel-antracit-wrap {
-            width: 100%;
-            overflow-x: auto;
-            border: 2px solid #000000;
-            border-radius: 6px;
-            background-color: #24262b;
-            margin-bottom: 1rem;
-        }
-        table.tabel-antracit {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: #24262b !important;
-            color: #ffffff !important;
-            font-size: 0.86rem;
-        }
-        table.tabel-antracit th {
-            background-color: #1b1d21 !important;
-            color: #ffffff !important;
-            font-weight: 700;
-            text-align: left;
-            padding: 8px 10px;
-            border-bottom: 2px solid #000000 !important;
-            border-right: 1px solid #000000 !important;
-            white-space: nowrap;
-        }
-        table.tabel-antracit td {
-            background-color: #24262b !important;
-            color: #ffffff !important;
-            padding: 7px 10px;
-            border-bottom: 1px solid #000000 !important;
-            border-right: 1px solid #000000 !important;
-            white-space: nowrap;
-        }
-        table.tabel-antracit tr:hover td {
-            background-color: #2e3138 !important;
-        }
-    </style>
-""", unsafe_allow_html=True)
-
 if "arata_import" not in st.session_state:
     st.session_state.arata_import = False
 if "sectiune_activa" not in st.session_state:
@@ -426,6 +358,7 @@ if preturi_live:
             if not match_port.empty:
                 df_recomandat.loc[idx, "Valoare Piață"] = float(match_port["Valoare piață"].iloc[0])
                 df_recomandat.loc[idx, "Profit / Pierdere"] = float(match_port["Profit / Pierdere"].iloc[0])
+
 azi = date.today()
 ani_t = azi.year - data_start_detectata.year
 luni_t = azi.month - data_start_detectata.month
@@ -482,17 +415,17 @@ with col_t:
             }
             #btn-timer:hover { background-color: #1d4ed8; }
         </style>
-        <button id="btn-timer" onclick="window.parent.location.reload()">🔄 Update în 60s</button>
+        <button id="btn-timer" onclick="window.parent.location.reload()">60s</button>
         <script>
             let sec = 60;
             const btn = document.getElementById("btn-timer");
             setInterval(() => {
                 sec--;
                 if (sec <= 0) {
-                    btn.innerText = "🔄 Se actualizează...";
+                    btn.innerText = "0s";
                     window.parent.location.reload();
                 } else {
-                    btn.innerText = "🔄 Update în " + sec + "s";
+                    btn.innerText = sec + "s";
                 }
             }, 1000);
         </script>
@@ -599,44 +532,3 @@ if st.session_state.sectiune_activa == "recomandat":
         if "RSI < 30 & sub SMA 200" in st.session_state.filtre_rec_selectate:
             masca = masca | ((df_rec_afis["RSI (14)"] < 30) & (df_rec_afis["vs SMA 200 %"] < 0))
         if "Scădere ≥ 5% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
-            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -5.0)
-        if "Scădere ≥ 10% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
-            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -10.0)
-        if "Scădere ≥ 15% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
-            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -15.0)
-        df_rec_afis = df_rec_afis[masca]
-
-    cols_afisare = [
-        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
-        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
-        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
-        "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent", "Scadere_Mediu_%",
-        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-    ]
-
-    if df_rec_afis.empty:
-        st.info("Nicio poziție din Portofoliul Recomandat nu îndeplinește criteriile selectate momentan.")
-    else:
-           afiseaza_tabel_antracit(
-        df_filtrat,
-        formatari={
-            "Preț mediu": "{:.2f}",
-            "Preț curent": "{:.2f}",
-            "Valoare investită": "{:.2f}",
-            "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}",
-            "Rand. %": "{:+.2f}%",
-            "Pond. %": "{:.2f}%"
-        }
-    )
-
-    st.subheader("Sumar pe Monede (Fără conversie FX)")
-    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
-    afiseaza_tabel_antracit(
-        sumar_fx,
-        formatari={
-            "Valoare investită": "{:.2f}",
-            "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}"
-        }
-    )
