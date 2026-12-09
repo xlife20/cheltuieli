@@ -453,30 +453,86 @@ nr_poz_rec_noi = nr_poz_rec - nr_poz_rec_active
 nr_poz_total = len(df_portofoliu)
 
 if st.session_state.sectiune_activa == "recomandat":
-    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
+    st.markdown(
+        f"<h3 style='text-align: center; margin-top: 0.4rem;'>⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții</h3>",
+        unsafe_allow_html=True
+    )
+
+    df_tech = df_portofoliu[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]].copy()
+    df_rec_ext = df_rec_calc.merge(df_tech, on="Tiker", how="left")
+    df_rec_ext["Scadere_Mediu_%"] = (
+        (df_rec_ext["Preț curent"] - df_rec_ext["Preț mediu"]) / df_rec_ext["Preț mediu"] * 100.0
+    )
+
+    optiuni_rec = [
+        "RSI < 30 & sub SMA 200",
+        "Scădere ≥ 5% vs Preț Mediu",
+        "Scădere ≥ 10% vs Preț Mediu",
+        "Scădere ≥ 15% vs Preț Mediu"
+    ]
+    if "filtre_rec_selectate" not in st.session_state:
+        st.session_state.filtre_rec_selectate = []
+
+    cols_r = st.columns(len(optiuni_rec))
+    for i, opt in enumerate(optiuni_rec):
+        este_activ = opt in st.session_state.filtre_rec_selectate
+        eticheta = f"✅ {opt}" if este_activ else opt
+        with cols_r[i]:
+            if st.button(eticheta, key=f"btn_rec_{i}", use_container_width=True):
+                if este_activ:
+                    st.session_state.filtre_rec_selectate.remove(opt)
+                else:
+                    st.session_state.filtre_rec_selectate.append(opt)
+                st.rerun()
+
+    df_rec_afis = df_rec_ext.copy()
+    if st.session_state.filtre_rec_selectate:
+        masca = pd.Series(False, index=df_rec_afis.index)
+        if "RSI < 30 & sub SMA 200" in st.session_state.filtre_rec_selectate:
+            masca = masca | ((df_rec_afis["RSI (14)"] < 30) & (df_rec_afis["vs SMA 200 %"] < 0))
+        if "Scădere ≥ 5% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
+            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -5.0)
+        if "Scădere ≥ 10% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
+            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -10.0)
+        if "Scădere ≥ 15% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
+            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -15.0)
+        df_rec_afis = df_rec_afis[masca]
 
     cols_afisare = [
         "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
         "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
         "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent", "Scadere_Mediu_%",
         "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
     ]
 
-    afiseaza_tabel_antracit(
-        df_rec_calc[cols_afisare],
-        formatari={
-            "Investit Real": "{:.2f}",
-            "Valoare Piață": "{:.2f}",
-            "Investit EUR (Real)": "{:.2f} €",
-            "Valoare EUR (Real)": "{:.2f} €",
-            "Profit / Pierdere": "{:+.2f}",
-            "Preț Ref.": "{:.2f}",
-            "Zona 1 (-3%)": "{:.2f}",
-            "Zona 2 (-6%)": "{:.2f}",
-        }
-    )
+    if df_rec_afis.empty:
+        st.info("Nicio poziție din Portofoliul Recomandat nu îndeplinește criteriile selectate momentan.")
+    else:
+        afiseaza_tabel_antracit(
+            df_rec_afis[cols_afisare].rename(columns={"Scadere_Mediu_%": "vs Preț Mediu %"}),
+            formatari={
+                "Investit Real": "{:.2f}",
+                "Valoare Piață": "{:.2f}",
+                "Investit EUR (Real)": "{:.2f} €",
+                "Valoare EUR (Real)": "{:.2f} €",
+                "Profit / Pierdere": "{:+.2f}",
+                "RSI (14)": "{:.1f}",
+                "vs SMA 200 %": "{:+.2f}%",
+                "Preț mediu": "{:.2f}",
+                "Preț curent": "{:.2f}",
+                "vs Preț Mediu %": "{:+.2f}%",
+                "Preț Ref.": "{:.2f}",
+                "Zona 1 (-3%)": "{:.2f}",
+                "Zona 2 (-6%)": "{:.2f}",
+            }
+        )
+
 elif st.session_state.sectiune_activa == "complet":
-    st.subheader(f"📁 Portofoliu Complet — {nr_poz_total} Poziții")
+    st.markdown(
+        f"<h3 style='text-align: center; margin-top: 0.4rem;'>📁 Portofoliu Complet — {nr_poz_total} Poziții</h3>",
+        unsafe_allow_html=True
+    )
 
     optiuni_prio = ["Foarte ridicată", "Ridicată", "Medie", "Scăzută"]
     if "prio_selectate" not in st.session_state:
