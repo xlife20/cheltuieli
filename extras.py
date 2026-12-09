@@ -192,11 +192,11 @@ def preia_date_piata_live(lista_tikere):
         df_hist = yf.download(toate, period="1y", interval="1d", group_by="ticker", progress=False, threads=True)
         if not df_hist.empty:
             if "EURUSD=X" in df_hist and not df_hist["EURUSD=X"]["Close"].dropna().empty:
-                eur_usd = float(df_hist["EURUSD=X"]["Close"].dropna().iloc[-1])
+                eur_usd = float(df_hist["EURUSD=X"]["Close"].dropna().values[-1])
                 if eur_usd > 0:
                     rezultate["fx_usd"] = round(1.0 / eur_usd, 4)
             if "EURGBP=X" in df_hist and not df_hist["EURGBP=X"]["Close"].dropna().empty:
-                eur_gbp = float(df_hist["EURGBP=X"]["Close"].dropna().iloc[-1])
+                eur_gbp = float(df_hist["EURGBP=X"]["Close"].dropna().values[-1])
                 if eur_gbp > 0:
                     rezultate["fx_gbp"] = round(1.0 / eur_gbp, 4)
 
@@ -204,7 +204,7 @@ def preia_date_piata_live(lista_tikere):
                 if tk in df_hist:
                     closes = df_hist[tk]["Close"].dropna()
                     if not closes.empty:
-                        pret = float(closes.iloc[-1])
+                        pret = float(closes.values[-1])
                         if tk.endswith(".L") and tk not in ["ISLN.L", "EGLN.L", "SGLD.L", "COPX.L"] and pret > 100:
                             pret = pret / 100.0
                         sma200 = float(closes.tail(200).mean()) if len(closes) >= 200 else float(closes.mean())
@@ -213,7 +213,7 @@ def preia_date_piata_live(lista_tikere):
                         gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
                         loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
                         rs = gain / loss
-                        rsi_val = float((100 - (100 / (1 + rs))).iloc[-1]) if not loss.empty and loss.iloc[-1] != 0 else 50.0
+                        rsi_val = float((100 - (100 / (1 + rs))).values[-1]) if not loss.empty and loss.values[-1] != 0 else 50.0
                         rezultate["preturi"][tk] = {
                             "pret": round(pret, 4),
                             "rsi": round(rsi_val, 1),
@@ -364,6 +364,7 @@ with col_prof:
     st.markdown(f"<div class='card-kpi'><div class='card-label'>Profit</div><div class='card-val' style='color: {culoare_profit};'>{real_profit_rec:+.2f} €</div></div>", unsafe_allow_html=True)
 
 st.divider()
+
 b_rec, b_comp, b_imp = st.columns(3)
 with b_rec:
     if st.button("⭐ Portofoliu Recomandat", use_container_width=True):
@@ -444,56 +445,3 @@ if st.session_state.sectiune_activa == "recomandat":
         "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
         "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent", "Scadere_Mediu_%",
         "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-    ]
-
-    if df_rec_afis.empty:
-        st.info("Nicio poziție din Portofoliul Recomandat nu îndeplinește criteriile selectate momentan.")
-    else:
-        afiseaza_tabel_antracit(
-            df_rec_afis[cols_afisare],
-            formatari={
-                "Investit Real": "{:.2f}",
-                "Valoare Piață": "{:.2f}",
-                "Investit EUR (Real)": "{:.2f}",
-                "Valoare EUR (Real)": "{:.2f}",
-                "Profit / Pierdere": "{:+.2f}",
-                "RSI (14)": "{:.1f}",
-                "vs SMA 200 %": "{:+.2f}%",
-                "Preț mediu": "{:.2f}",
-                "Preț curent": "{:.2f}",
-                "Scadere_Mediu_%": "{:+.2f}%",
-                "Preț Ref.": "{:.2f}",
-                "Zona 1 (-3%)": "{:.2f}",
-                "Zona 2 (-6%)": "{:.2f}"
-            }
-        )
-
-elif st.session_state.sectiune_activa == "complet":
-    st.markdown(
-        f"<h3 style='text-align: center; margin-top: 0.4rem;'>📁 Portofoliu Complet — {nr_poz_total} Poziții</h3>",
-        unsafe_allow_html=True
-    )
-    df_filtrat = df_portofoliu.copy()
-    afiseaza_tabel_antracit(
-        df_filtrat,
-        formatari={
-            "Preț mediu": "{:.2f}",
-            "Preț curent": "{:.2f}",
-            "Valoare investită": "{:.2f}",
-            "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}",
-            "Rand. %": "{:+.2f}%",
-            "Pond. %": "{:.2f}%"
-        }
-    )
-
-    st.subheader("Sumar pe Monede (Fără conversie FX)")
-    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
-    afiseaza_tabel_antracit(
-        sumar_fx,
-        formatari={
-            "Valoare investită": "{:.2f}",
-            "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}"
-        }
-    )
