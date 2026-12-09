@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 import io
 import zipfile
 import pandas as pd
@@ -7,11 +7,6 @@ import streamlit as st
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 
 DATA_PRIMA_INVESTITIE = date(2025, 2, 11)
-
-ISTORIC_PORTOFOLIU = [
-    ["2025-02-11", 0.00, 0.00],
-    ["2026-12-09", 923.23, 1041.96],
-]
 
 coloane_recomandat = [
     "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
@@ -115,7 +110,6 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
 
     prima_data = DATA_PRIMA_INVESTITIE
     actualizari = {}
-    tranzactii_ist = []
     foi_citite = 0
 
     for nume_foaie, df_raw in lista_df:
@@ -159,31 +153,20 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
             if baza not in toate_tikerele:
                 continue
 
-            inv_v = to_float(row.get(col_inv)) if col_inv else None
-            val_v = to_float(row.get(col_val)) if col_val else None
-            prof_v = to_float(row.get(col_prof)) if col_prof else None
-            vol_v = to_float(row.get(col_vol)) if col_vol else None
-
-            if col_date and inv_v is not None:
-                dt_tr = pd.to_datetime(row.get(col_date), dayfirst=True, errors="coerce")
-                if pd.notna(dt_tr) and date(2015, 1, 1) <= dt_tr.date() <= date.today():
-                    v_curent = val_v if val_v is not None else (inv_v + (prof_v or 0.0))
-                    tranzactii_ist.append((dt_tr.date(), inv_v, v_curent))
-
             if baza not in actualizari:
                 actualizari[baza] = {"inv": 0.0, "val": 0.0, "prof": 0.0, "vol": 0.0, "gasit_inv": False, "gasit_val": False, "gasit_prof": False}
 
-            if inv_v is not None:
-                actualizari[baza]["inv"] += inv_v
+            if col_inv and to_float(row.get(col_inv)) is not None:
+                actualizari[baza]["inv"] += to_float(row.get(col_inv))
                 actualizari[baza]["gasit_inv"] = True
-            if val_v is not None:
-                actualizari[baza]["val"] += val_v
+            if col_val and to_float(row.get(col_val)) is not None:
+                actualizari[baza]["val"] += to_float(row.get(col_val))
                 actualizari[baza]["gasit_val"] = True
-            if prof_v is not None:
-                actualizari[baza]["prof"] += prof_v
+            if col_prof and to_float(row.get(col_prof)) is not None:
+                actualizari[baza]["prof"] += to_float(row.get(col_prof))
                 actualizari[baza]["gasit_prof"] = True
-            if vol_v is not None:
-                actualizari[baza]["vol"] += vol_v
+            if col_vol and to_float(row.get(col_vol)) is not None:
+                actualizari[baza]["vol"] += to_float(row.get(col_vol))
 
     for baza, d in actualizari.items():
         if baza in tikere_rec:
@@ -205,28 +188,8 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
             if d["vol"] > 0:
                 df_port.loc[idx, "Acțiuni"] = round(d["vol"], 4)
 
-    istoric_auto = []
-    if tranzactii_ist:
-        df_tr = pd.DataFrame(tranzactii_ist, columns=["Data", "Inv", "Val"]).groupby("Data", as_index=False).sum().sort_values("Data")
-        df_tr["CumInv"] = df_tr["Inv"].cumsum().round(2)
-        df_tr["CumVal"] = df_tr["Val"].cumsum().round(2)
-        istoric_auto = [[r["Data"], r["CumInv"], r["CumVal"]] for _, r in df_tr.iterrows()]
+    return df_rec, df_port, prima_data, len(actualizari), foi_citite
 
-    return df_rec, df_port, prima_data, len(actualizari), foi_citite, istoric_auto
-
-def calculeaza_evolutie_reala(df_hist, zile_inapoi):
-    if len(df_hist) < 2:
-        return 0.0, 0.0
-    ultima_zi = df_hist["Data"].iloc[-1]
-    tinta_data = ultima_zi - timedelta(days=zile_inapoi)
-    anterioare = df_hist[df_hist["Data"] <= tinta_data]
-    ref = anterioare.iloc[-1] if not anterioare.empty else df_hist.iloc[0]
-    ult = df_hist.iloc[-1]
-    profit_ref = ref["Valoare Actuală (EUR)"] - ref["Total Investit (EUR)"]
-    profit_ult = ult["Valoare Actuală (EUR)"] - ult["Total Investit (EUR)"]
-    delta_eur = profit_ult - profit_ref
-    delta_pct = (delta_eur / ref["Valoare Actuală (EUR)"] * 100.0) if ref["Valoare Actuală (EUR)"] > 0 else 0.0
-    return delta_eur, delta_pct
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
 fisier_incarcat = st.file_uploader(
@@ -237,7 +200,6 @@ fisier_incarcat = st.file_uploader(
 df_recomandat = df_recomandat_baza.copy()
 df_portofoliu = df_portofoliu_baza.copy()
 data_start_detectata = DATA_PRIMA_INVESTITIE
-istoric_curent = [r[:] for r in ISTORIC_PORTOFOLIU]
 
 if fisier_incarcat is not None:
     tabele_gasite = []
@@ -261,14 +223,12 @@ if fisier_incarcat is not None:
         elif nume.endswith(".csv"):
             tabele_gasite.append((nume, pd.read_csv(fisier_incarcat, header=None)))
 
-        df_recomandat, df_portofoliu, data_start_detectata, nr_actualizate, nr_foi, istoric_auto = proceseaza_tabele_import(
+        df_recomandat, df_portofoliu, data_start_detectata, nr_actualizate, nr_foi = proceseaza_tabele_import(
             tabele_gasite, df_recomandat, df_portofoliu
         )
-        if istoric_auto:
-            istoric_curent = istoric_auto
         st.success(
             f"✅ Import finalizat din {nr_foi} foi Excel/CSV! Data primei investiții detectată: **{data_start_detectata}**. "
-            f"Au fost actualizate **{nr_actualizate} poziții existente** (istoric reconstruit automat)."
+            f"Au fost actualizate **{nr_actualizate} poziții existente**."
         )
     except Exception as e:
         st.error(f"Eroare la citirea fișierului: {e}")
@@ -320,104 +280,4 @@ with tab1:
     k3.metric(f"Total Investit Cont ({nr_poz_total} Poz.)", f"{total_investit_cont_eur:.2f} €", "Toate pozițiile în EUR")
     k4.metric(f"Valoare Totală Cont ({nr_poz_total} Poz.)", f"{total_valoare_cont_eur:.2f} €", f"{total_profit_cont_eur:+.2f} €")
 
-    df_istoric_baza = pd.DataFrame(
-        istoric_curent,
-        columns=["Data", "Total Investit (EUR)", "Valoare Actuală (EUR)"]
-    )
-    df_istoric_baza["Data"] = pd.to_datetime(df_istoric_baza["Data"]).dt.date
-    df_istoric_baza.loc[df_istoric_baza.index[-1], "Total Investit (EUR)"] = round(real_investit_rec, 2)
-    df_istoric_baza.loc[df_istoric_baza.index[-1], "Valoare Actuală (EUR)"] = round(real_valoare_rec, 2)
-
-    with st.expander("📝 Istoric Evoluție Automat (Din Raportul XTB)", expanded=False):
-        df_editat = st.data_editor(
-            df_istoric_baza,
-            num_rows="dynamic",
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Data": st.column_config.DateColumn("Data", format="YYYY-MM-DD", required=True),
-                "Total Investit (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
-                "Valoare Actuală (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
-            }
-        )
-
-    df_valid = df_editat.dropna().sort_values("Data").reset_index(drop=True)
-    if df_valid.empty:
-        df_valid = df_istoric_baza
-
-    d1_eur, d1_pct = calculeaza_evolutie_reala(df_valid, 1)
-    d7_eur, d7_pct = calculeaza_evolutie_reala(df_valid, 7)
-    d30_eur, d30_pct = calculeaza_evolutie_reala(df_valid, 30)
-    d365_eur, d365_pct = calculeaza_evolutie_reala(df_valid, 365)
-
-    st.markdown("**📈 Creștere Reală (Calculată Automat din Istoric):**")
-    g1, g2, g3, g4 = st.columns(4)
-    g1.metric("Creștere / 1 Zi", f"{d1_eur:+.2f} €", f"{d1_pct:+.2f}%")
-    g2.metric("Creștere / 7 Zile", f"{d7_eur:+.2f} €", f"{d7_pct:+.2f}%")
-    g3.metric("Creștere / Lună (30z)", f"{d30_eur:+.2f} €", f"{d30_pct:+.2f}%")
-    g4.metric("Creștere / An (365z)", f"{d365_eur:+.2f} €", f"{d365_pct:+.2f}%")
-
-    if len(df_valid) >= 2:
-        st.line_chart(df_valid.set_index("Data")[["Total Investit (EUR)", "Valoare Actuală (EUR)"]])
-
     st.divider()
-    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
-
-    cols_afisare = [
-        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
-        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
-        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
-        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-    ]
-
-    st.dataframe(
-        df_rec_calc[cols_afisare].set_index("Tiker"),
-        use_container_width=True,
-        column_config={
-            "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
-            "Investit Real": st.column_config.NumberColumn(format="%.2f"),
-            "Valoare Piață": st.column_config.NumberColumn(format="%.2f"),
-            "Investit EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
-            "Valoare EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
-            "Profit / Pierdere": st.column_config.NumberColumn(format="%+.2f")
-        }
-    )
-
-with tab2:
-    col1, col2 = st.columns(2)
-    with col1:
-        prioritati = st.multiselect(
-            "Filtrează după Prioritate:",
-            options=df_portofoliu["PRIORITATE"].unique(),
-            default=df_portofoliu["PRIORITATE"].unique()
-        )
-    with col2:
-        monede = st.multiselect(
-            "Filtrează după Monedă:",
-            options=df_portofoliu["Mon."].unique(),
-            default=df_portofoliu["Mon."].unique()
-        )
-
-    df_filtrat = df_portofoliu[
-        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
-        (df_portofoliu["Mon."].isin(monede))
-    ]
-
-    st.dataframe(
-        df_filtrat.set_index("Tiker"),
-        use_container_width=True,
-        column_config={
-            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
-        }
-    )
-
-    st.subheader("Sumar pe Monede (Fără conversie FX)")
-    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
-    st.dataframe(sumar_fx, hide_index=True)
-
-with tab3:
-    st.subheader("Reguli de Administrare și Fiscalitate (Spania)")
-    st.info("1. IMPORT RAPORT XTB: Încarcă arhiva .zip sau fișierele .xlsx/.csv descărcate din xStation 5; aplicația reconstruiește automat istoricul și actualizează doar pozițiile deja deținute.")
-    st.info("2. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE.")
-    st.info("3. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX).")
-    st.info("4. REGULĂ DE AUR: Nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu.")
