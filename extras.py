@@ -456,3 +456,68 @@ if st.session_state.sectiune_activa == "recomandat":
     st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
 
     cols_afisare = [
+        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
+        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
+        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    ]
+
+    afiseaza_tabel_antracit(
+        df_rec_calc[cols_afisare],
+        formatari={
+            "Investit Real": "{:.2f}",
+            "Valoare Piață": "{:.2f}",
+            "Investit EUR (Real)": "{:.2f} €",
+            "Valoare EUR (Real)": "{:.2f} €",
+            "Profit / Pierdere": "{:+.2f}",
+            "Preț Ref.": "{:.2f}",
+            "Zona 1 (-3%)": "{:.2f}",
+            "Zona 2 (-6%)": "{:.2f}",
+        }
+    )
+
+elif st.session_state.sectiune_activa == "complet":
+    st.subheader(f"📁 Portofoliu Complet — {nr_poz_total} Poziții")
+
+    col1, col2 = st.columns(2)
+    with col1:
+        prioritati = st.multiselect(
+            "Filtrează după Prioritate:",
+            options=df_portofoliu["PRIORITATE"].unique(),
+            default=df_portofoliu["PRIORITATE"].unique()
+        )
+    with col2:
+        monede = st.multiselect(
+            "Filtrează după Monedă:",
+            options=df_portofoliu["Mon."].unique(),
+            default=df_portofoliu["Mon."].unique()
+        )
+
+    df_filtrat = df_portofoliu[
+        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
+        (df_portofoliu["Mon."].isin(monede))
+    ]
+
+    afiseaza_tabel_antracit(
+        df_filtrat,
+        formatari={
+            "Preț mediu": "{:.2f}",
+            "Preț curent": "{:.2f}",
+            "Valoare investită": "{:.2f}",
+            "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}",
+            "Rand. %": "{:+.2f}%",
+            "Pond. %": "{:.2f}%"
+        }
+    )
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    afiseaza_tabel_antracit(
+        sumar_fx,
+        formatari={
+            "Valoare investită": "{:.2f}",
+            "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}"
+        }
+    )
