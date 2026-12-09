@@ -190,6 +190,24 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
 
     return df_rec, df_port, prima_data, len(actualizari), foi_citite
 
+st.markdown("""
+    <style>
+        .block-container {
+            padding-top: 1.2rem !important;
+            padding-bottom: 1rem !important;
+        }
+        h1 {
+            padding-top: 0rem !important;
+            margin-top: 0rem !important;
+            font-size: 2rem !important;
+        }
+        hr {
+            margin-top: 0.6rem !important;
+            margin-bottom: 0.6rem !important;
+        }
+    </style>
+""", unsafe_allow_html=True)
+
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
 if "arata_import" not in st.session_state:
@@ -230,25 +248,20 @@ if "fisier_bytes" in st.session_state:
     except Exception as e:
         st.error(f"Eroare la citirea fișierului: {e}")
 
-# --- 1. SUS DE TOT: DATA PRIMEI INVESTIȚII + CRONOMETRUL ---
-c_top1, c_top2, c_top3, c_top4 = st.columns([1.2, 1.4, 0.9, 0.9])
-with c_top1:
-    data_start = st.date_input("📅 Data primei investiții:", value=data_start_detectata)
-with c_top2:
-    zile_reale = max((date.today() - data_start).days, 0)
-    ani_t = zile_reale // 365
-    luni_t = (zile_reale % 365) // 30
-    zile_t = (zile_reale % 365) % 30
-    st.metric("⏱️ Cronometru Investiții", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
-with c_top3:
-    curs_usd_eur = st.number_input("Curs USD -> EUR:", min_value=0.50, max_value=1.50, value=0.92, step=0.01)
-with c_top4:
-    curs_gbp_eur = st.number_input("Curs GBP -> EUR:", min_value=0.80, max_value=1.80, value=1.17, step=0.01)
+# --- 1. SUS DE TOT: DATA PRIMEI INVESTIȚII (TEXT DIRECT) + CRONOMETRUL ---
+zile_reale = max((date.today() - data_start_detectata).days, 0)
+ani_t = zile_reale // 365
+luni_t = (zile_reale % 365) // 30
+zile_t = (zile_reale % 365) % 30
+
+c_top1, c_top2 = st.columns(2)
+c_top1.metric("📅 Data Primei Investiții", data_start_detectata.strftime("%d.%m.%Y"), "Prima tranzacție în XTB")
+c_top2.metric("⏱️ Timp Trecut de la Prima Investiție", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
 
 st.divider()
 
-# --- 2. DUPĂ PRIMUL TAB: SUMA REALĂ INVESTITĂ (17 POZIȚII) & RANDAMENTUL ---
-fx_map = {"EUR": 1.0, "USD": curs_usd_eur, "GBP": curs_gbp_eur}
+# --- 2. SUMA REALĂ INVESTITĂ (17 POZIȚII) & RANDAMENTUL ---
+fx_map = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17}
 
 df_rec_calc = df_recomandat.copy()
 df_rec_calc["Investit EUR (Real)"] = df_rec_calc.apply(lambda r: r["Investit Real"] * fx_map[r["Mon."]], axis=1)
@@ -271,7 +284,7 @@ m3.metric("📈 Randament (17 Poziții)", f"{real_pct_rec:+.2f}%", f"{real_profi
 
 st.divider()
 
-# --- 3. DUPĂ AL DOILEA TAB: BUTOANELE (IMPORTUL ULTIMUL ÎN DREAPTA) ---
+# --- 3. CELE 3 BUTOANE (IMPORTUL ULTIMUL ÎN DREAPTA) ---
 b_rec, b_comp, b_imp = st.columns(3)
 with b_rec:
     if st.button(f"⭐ Portofoliu Recomandat ({nr_poz_rec} Poziții)", use_container_width=True):
@@ -351,3 +364,4 @@ elif st.session_state.sectiune_activa == "complet":
     st.subheader("Sumar pe Monede (Fără conversie FX)")
     sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
     st.dataframe(sumar_fx, hide_index=True)
+
