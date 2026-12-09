@@ -4,7 +4,6 @@ import streamlit as st
 
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 
-# --- DATELE BRUTE ---
 csv_data = """Tiker,Companie,Acțiuni,"Preț
 mediu",Sector,"RSI
 (14)","vs SMA
@@ -70,3 +69,4 @@ REZERVĂ,15,0.05,Numerar,Păstrează pentru comisioane sau oportunități.
 TOTAL,300.00 €,100%,,Total lunar: 300 EUR."""
 
 preturi_data = """INSTRUMENT,PREȚ CSV / REFERINȚĂ,ZONA 1,ZONA 2,ZONA 3,MONEDĂ,NOTĂ
+SXR8.DE,718.3,700,675,646,EUR,Niveluri orientative discutate anterior; nu sunt cotații live sau valori intrinseci.
