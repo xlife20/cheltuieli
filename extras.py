@@ -193,13 +193,13 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
 st.markdown("""
     <style>
         .block-container {
-            padding-top: 1.2rem !important;
+            padding-top: 2.8rem !important;
             padding-bottom: 1rem !important;
         }
         h1 {
             padding-top: 0rem !important;
             margin-top: 0rem !important;
-            font-size: 2rem !important;
+            font-size: 1.9rem !important;
         }
         hr {
             margin-top: 0.6rem !important;
@@ -207,6 +207,7 @@ st.markdown("""
         }
     </style>
 """, unsafe_allow_html=True)
+
 
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
