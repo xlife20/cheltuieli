@@ -192,21 +192,42 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
 
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
-fisier_incarcat = st.file_uploader(
-    "📤 Importă Raport XTB (.zip, .xlsx, .csv) — actualizează automat data startului și doar pozițiile deja deținute:",
-    type=["zip", "xlsx", "csv"]
-)
+if "arata_import" not in st.session_state:
+    st.session_state.arata_import = False
+if "sectiune_activa" not in st.session_state:
+    st.session_state.sectiune_activa = None
+
+b_imp, b_rec, b_comp = st.columns(3)
+with b_imp:
+    if st.button("📤 Importă Raport XTB", use_container_width=True):
+        st.session_state.arata_import = not st.session_state.arata_import
+with b_rec:
+    if st.button(f"⭐ Portofoliu Recomandat ({len(df_recomandat_baza)} Poziții)", use_container_width=True):
+        st.session_state.sectiune_activa = None if st.session_state.sectiune_activa == "recomandat" else "recomandat"
+with b_comp:
+    if st.button(f"📁 Portofoliu Complet ({len(df_portofoliu_baza)} Poziții)", use_container_width=True):
+        st.session_state.sectiune_activa = None if st.session_state.sectiune_activa == "complet" else "complet"
 
 df_recomandat = df_recomandat_baza.copy()
 df_portofoliu = df_portofoliu_baza.copy()
 data_start_detectata = DATA_PRIMA_INVESTITIE
 
-if fisier_incarcat is not None:
+if st.session_state.arata_import:
+    fisier_incarcat = st.file_uploader(
+        "Încarcă arhiva .zip sau fișierele .xlsx / .csv descărcate din XTB:",
+        type=["zip", "xlsx", "csv"]
+    )
+    if fisier_incarcat is not None:
+        st.session_state["fisier_bytes"] = fisier_incarcat.getvalue()
+        st.session_state["fisier_nume"] = fisier_incarcat.name.lower()
+
+if "fisier_bytes" in st.session_state:
     tabele_gasite = []
-    nume = fisier_incarcat.name.lower()
+    nume = st.session_state["fisier_nume"]
+    buf = io.BytesIO(st.session_state["fisier_bytes"])
     try:
         if nume.endswith(".zip"):
-            with zipfile.ZipFile(fisier_incarcat) as zf:
+            with zipfile.ZipFile(buf) as zf:
                 for entry in zf.namelist():
                     if entry.lower().endswith(".xlsx") and not entry.startswith("__MACOSX"):
                         with zf.open(entry) as f:
@@ -217,68 +238,67 @@ if fisier_incarcat is not None:
                         with zf.open(entry) as f:
                             tabele_gasite.append((entry, pd.read_csv(f, header=None)))
         elif nume.endswith(".xlsx"):
-            xls = pd.ExcelFile(fisier_incarcat)
+            xls = pd.ExcelFile(buf)
             for sheet in xls.sheet_names:
                 tabele_gasite.append((sheet, pd.read_excel(xls, sheet_name=sheet, header=None)))
         elif nume.endswith(".csv"):
-            tabele_gasite.append((nume, pd.read_csv(fisier_incarcat, header=None)))
+            tabele_gasite.append((nume, pd.read_csv(buf, header=None)))
 
         df_recomandat, df_portofoliu, data_start_detectata, nr_actualizate, nr_foi = proceseaza_tabele_import(
             tabele_gasite, df_recomandat, df_portofoliu
         )
-        st.success(
-            f"✅ Import finalizat din {nr_foi} foi Excel/CSV! Data primei investiții detectată: **{data_start_detectata}**. "
-            f"Au fost actualizate **{nr_actualizate} poziții existente**."
-        )
+        if st.session_state.arata_import:
+            st.success(
+                f"✅ Raport activ ({st.session_state['fisier_nume']}) — Data start: **{data_start_detectata}**, "
+                f"**{nr_actualizate} poziții** actualizate."
+            )
     except Exception as e:
         st.error(f"Eroare la citirea fișierului: {e}")
+
+st.divider()
+
+c_set1, c_set2, c_set3 = st.columns(3)
+with c_set1:
+    data_start = st.date_input("Data primei investiții în XTB:", value=data_start_detectata)
+with c_set2:
+    curs_usd_eur = st.number_input("Curs conversie USD -> EUR:", min_value=0.50, max_value=1.50, value=0.92, step=0.01)
+with c_set3:
+    curs_gbp_eur = st.number_input("Curs conversie GBP -> EUR:", min_value=0.80, max_value=1.80, value=1.17, step=0.01)
+
+fx_map = {"EUR": 1.0, "USD": curs_usd_eur, "GBP": curs_gbp_eur}
+
+df_rec_calc = df_recomandat.copy()
+df_rec_calc["Investit EUR (Real)"] = df_rec_calc.apply(lambda r: r["Investit Real"] * fx_map[r["Mon."]], axis=1)
+df_rec_calc["Valoare EUR (Real)"] = df_rec_calc.apply(lambda r: r["Valoare Piață"] * fx_map[r["Mon."]], axis=1)
+
+real_investit_rec = float(df_rec_calc["Investit EUR (Real)"].sum())
+real_valoare_rec = float(df_rec_calc["Valoare EUR (Real)"].sum())
+real_profit_rec = real_valoare_rec - real_investit_rec
+
+total_investit_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare investită"] * fx_map[r["Mon."]], axis=1).sum())
+total_valoare_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare piață"] * fx_map[r["Mon."]], axis=1).sum())
+total_profit_cont_eur = total_valoare_cont_eur - total_investit_cont_eur
+
+zile_reale = max((date.today() - data_start).days, 0)
+ani_t = zile_reale // 365
+luni_t = (zile_reale % 365) // 30
+zile_t = (zile_reale % 365) % 30
 
 nr_poz_rec = len(df_recomandat)
 nr_poz_rec_active = int((df_recomandat["Investit Real"] > 0).sum())
 nr_poz_rec_noi = nr_poz_rec - nr_poz_rec_active
 nr_poz_total = len(df_portofoliu)
 
-tab1, tab2, tab3 = st.tabs([
-    f"⭐ Portofoliu Recomandat ({nr_poz_rec} Poziții) & Contor",
-    f"📁 Portofoliu Complet ({nr_poz_total} Poziții)",
-    "📖 Ghid & Reguli"
-])
+k1, k2, k3, k4 = st.columns(4)
+k1.metric("Durată de la Prima Investiție", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
+k2.metric(f"Investit Rec. ({nr_poz_rec} Poz.)", f"{real_investit_rec:.2f} €", f"Valoare: {real_valoare_rec:.2f} € ({real_profit_rec:+.2f} €)")
+k3.metric(f"Total Investit Cont ({nr_poz_total} Poz.)", f"{total_investit_cont_eur:.2f} €", "Toate pozițiile în EUR")
+k4.metric(f"Valoare Totală Cont ({nr_poz_total} Poz.)", f"{total_valoare_cont_eur:.2f} €", f"{total_profit_cont_eur:+.2f} €")
 
-with tab1:
-    st.subheader("⏱️ Contor & Valoare Reală Portofoliu")
+if st.session_state.sectiune_activa == "recomandat":
+    st.divider()
+    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
 
-    c_set1, c_set2, c_set3 = st.columns(3)
-    with c_set1:
-        data_start = st.date_input("Data primei investiții în XTB:", value=data_start_detectata)
-    with c_set2:
-        curs_usd_eur = st.number_input("Curs conversie USD -> EUR:", min_value=0.50, max_value=1.50, value=0.92, step=0.01)
-    with c_set3:
-        curs_gbp_eur = st.number_input("Curs conversie GBP -> EUR:", min_value=0.80, max_value=1.80, value=1.17, step=0.01)
-
-    fx_map = {"EUR": 1.0, "USD": curs_usd_eur, "GBP": curs_gbp_eur}
-
-    df_rec_calc = df_recomandat.copy()
-    df_rec_calc["Investit EUR (Real)"] = df_rec_calc.apply(lambda r: r["Investit Real"] * fx_map[r["Mon."]], axis=1)
-    df_rec_calc["Valoare EUR (Real)"] = df_rec_calc.apply(lambda r: r["Valoare Piață"] * fx_map[r["Mon."]], axis=1)
-
-    real_investit_rec = float(df_rec_calc["Investit EUR (Real)"].sum())
-    real_valoare_rec = float(df_rec_calc["Valoare EUR (Real)"].sum())
-    real_profit_rec = real_valoare_rec - real_investit_rec
-
-    total_investit_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare investită"] * fx_map[r["Mon."]], axis=1).sum())
-    total_valoare_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare piață"] * fx_map[r["Mon."]], axis=1).sum())
-    total_profit_cont_eur = total_valoare_cont_eur - total_investit_cont_eur
-
-    zile_reale = max((date.today() - data_start).days, 0)
-    ani_t = zile_reale // 365
-    luni_t = (zile_reale % 365) // 30
-    zile_t = (zile_reale % 365) % 30
-
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Durată de la Prima Investiție", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
-    k2.metric(f"Investit Rec. ({nr_poz_rec} Poz.)", f"{real_investit_rec:.2f} €", f"Valoare: {real_valoare_rec:.2f} € ({real_profit_rec:+.2f} €)")
-    k3.metric(f"Total Investit Cont ({nr_poz_total} Poz.)", f"{total_investit_cont_eur:.2f} €", "Toate pozițiile în EUR")
-    k4.metric(f"Valoare Totală Cont ({nr_poz_total} Poz.)", f"{total_valoare_cont_eur:.2f} €", f"{total_profit_cont_eur:+.2f} €")
     cols_afisare = [
         "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
         "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
@@ -299,7 +319,10 @@ with tab1:
         }
     )
 
-with tab2:
+elif st.session_state.sectiune_activa == "complet":
+    st.divider()
+    st.subheader(f"📁 Portofoliu Complet — {nr_poz_total} Poziții")
+
     col1, col2 = st.columns(2)
     with col1:
         prioritati = st.multiselect(
@@ -330,14 +353,3 @@ with tab2:
     st.subheader("Sumar pe Monede (Fără conversie FX)")
     sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
     st.dataframe(sumar_fx, hide_index=True)
-
-with tab3:
-    st.subheader("Reguli de Administrare și Fiscalitate (Spania)")
-    st.info("1. IMPORT RAPORT XTB: Încarcă arhiva .zip sau fișierele .xlsx/.csv descărcate din xStation 5; aplicația actualizează doar pozițiile deja deținute și data primei investiții.")
-    st.info("2. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE.")
-    st.info("3. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX).")
-    st.info("4. REGULĂ DE AUR: Nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu.")
-
-    st.divider()
-    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
-
