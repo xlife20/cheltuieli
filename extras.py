@@ -48,3 +48,86 @@ date_portofoliu = [
     ["URNU.DE", "Global X Uranium ETF", 0.9023, 19.19, "ETF", 45.0, -31.31, 15.83, "EUR", 17.32, 14.29, 0.0, 0.0, None, None, -3.03, -17.49, 0.51, "NU MĂRI", "Ridicată", "Expunere tematică uraniu; volatilitate și risc de evaluare."],
     ["SAB.MC", "Banco Sabadell", 4.0, 2.97, "Financials", 48.0, 10.08, 3.55, "EUR", 11.88, 14.19, 1.62, 2.28, 16.07, 19.19, 3.93, 33.06, 0.51, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Bancă; urmărește marja netă de dobândă, creditele neperformante și evaluarea."],
     ["SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."],
+    ["MPW", "Medical Properties Trust", 3.0, 4.74, "Real Estate", None, None, 1.94, "USD", 13.09, 5.36, 1.10, 0.0, None, None, -6.63, -50.67, 0.19, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Risc imobiliar/finanțare și istoric de dividend sub presiune."],
+    ["TISG.MI", "The Italian Sea Group", 6.0, 1.75, "Industrials", 24.2, -49.15, 0.605, "EUR", 10.50, 3.63, 0.0, 0.0, None, None, -6.87, -65.43, 0.13, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere mare în CSV; cere verificare fundamentală și lichiditate."],
+    ["ICU", "SeaStar Medical", 2.0, 5.68, "Healthcare", 23.9, -81.82, 0.576, "USD", 10.45, 1.06, 0.0, 0.0, None, None, -9.39, -89.85, 0.04, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică diluarea, numerarul și continuitatea activității."],
+    ["YYAI", "AiRWA", 0.0375, 1198.82, "Technology", 42.2, -99.71, 0.716, "USD", 41.37, 0.02, 0.0, 0.0, None, None, -41.34, -99.94, 0.00, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică dacă instrumentul mai este lichid și situația emitentului."]
+]
+df_portofoliu = pd.DataFrame(date_portofoliu, columns=coloane_portofoliu)
+
+df_plan = pd.DataFrame([
+    ["SXR8.DE", "165", "55%", "ETF S&P 500 – nucleu", "Cumpără lunar; fracțiuni dacă brokerul permite."],
+    ["SPYD.DE", "60", "20%", "ETF dividende", "Verifică distribuțiile, costurile și concentrarea."],
+    ["PEP", "30", "10%", "Acțiune defensivă", "Cumpără numai dacă prețul și evaluarea sunt rezonabile."],
+    ["VICI", "15", "5%", "REIT / venit", "Urmărește AFFO, leverage și refinanțări."],
+    ["EGLN.L", "15", "5%", "Aur / diversificare", "Nu dubla expunerea cu SGLD.L; alege un singur ETC."],
+    ["REZERVĂ", "15", "5%", "Numerar", "Păstrează pentru comisioane sau oportunități."],
+    ["TOTAL", "300.00 €", "100%", "", "Total lunar: 300 EUR."]
+], columns=["PLAN LUNAR – 300 EUR", "SUMĂ EUR", "PONDERE", "INSTRUMENT / ROL", "REGULĂ"])
+
+df_preturi = pd.DataFrame([
+    ["SXR8.DE", 718.30, 700.0, 675.0, 646.0, "EUR", "Niveluri orientative discutate anterior; nu sunt cotații live sau valori intrinseci."],
+    ["SPYD.DE", 82.82, 80.0, 77.0, 74.0, "EUR", "Niveluri orientative discutate anterior; verifică prețul actual și split/distribuții."],
+    ["PEP", 137.10, 134.0, 130.0, 125.0, "USD", "Niveluri orientative; confirmă cotația actuală și cursul USD/EUR."],
+    ["VICI", 24.27, 23.5, 22.5, 21.5, "USD", "Niveluri orientative; confirmă cotația actuală și AFFO."]
+], columns=["INSTRUMENT", "PREȚ CSV / REFERINȚĂ", "ZONA 1", "ZONA 2", "ZONA 3", "MONEDĂ", "NOTĂ"])
+
+ghid = [
+    "1. PORTOFOLIU_41: conține toate cele 41 de poziții din CSV și o decizie preliminară, prioritate și notă de verificare.",
+    "2. PLAN_300_EUR: alocare lunară propusă de 300 EUR. Poți modifica sumele; totalul este calculat automat.",
+    "3. PRETURI_INTRARE: niveluri orientative preluate din analiza anterioară, nu cotații în timp real și nu prețuri-țintă fundamentale.",
+    "4. Monede: CSV-ul conține instrumente în USD, EUR și GBP. Nu însuma valorile brute fără conversie valutară.",
+    "5. Atenție la totaluri: profit/pierdere din CSV nu se reconciliază cu Valoare piață minus Valoare investită. Verifică formulele și cursurile FX înainte de a lua decizii.",
+    "6. Clasificările BUY/HOLD/REDUCE sunt orientative, nu ordine de tranzacționare. Verifică cele mai recente raportări, prospectele ETC/ETN și comisioanele brokerului.",
+    "7. Pentru fiscalitatea din Spania, verifică impozitarea câștigurilor realizate, dividendele și compensarea pierderilor înainte de vânzări.",
+    "8. Fișierul nu include prețuri live, multipli actualizați pentru toate cele 41 de poziții sau conversie automată EUR/USD/GBP.",
+    "9. Recomandarea este să nu mărești pozițiile speculative sau cele cu risc fundamental ridicat doar pentru a reduce prețul mediu."
+]
+
+st.title("📊 Analiză Portofoliu & Plan Investiții")
+
+tab1, tab2, tab3, tab4 = st.tabs([
+    "📁 Portofoliu (41 Poziții)",
+    "💶 Plan Lunar (300 EUR)",
+    "🎯 Prețuri Intrare",
+    "📖 Ghid Utilizare"
+])
+
+with tab1:
+    col1, col2 = st.columns(2)
+    with col1:
+        prioritati = st.multiselect(
+            "Filtrează după Prioritate:",
+            options=df_portofoliu["PRIORITATE"].unique(),
+            default=df_portofoliu["PRIORITATE"].unique()
+        )
+    with col2:
+        monede = st.multiselect(
+            "Filtrează după Monedă:",
+            options=df_portofoliu["Mon."].unique(),
+            default=df_portofoliu["Mon."].unique()
+        )
+
+    df_filtrat = df_portofoliu[
+        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
+        (df_portofoliu["Mon."].isin(monede))
+    ]
+
+    st.dataframe(df_filtrat, use_container_width=True, hide_index=True)
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    st.dataframe(sumar_fx, hide_index=True)
+
+with tab2:
+    st.subheader("Alocare Lunară – 300 EUR")
+    st.dataframe(df_plan, use_container_width=True, hide_index=True)
+
+with tab3:
+    st.subheader("Niveluri Orientative de Intrare")
+    st.dataframe(df_preturi, use_container_width=True, hide_index=True)
+
+with tab4:
+    st.subheader("Reguli și Observații")
+    for regula in ghid:
+        st.info(regula)
