@@ -84,6 +84,9 @@ date_portofoliu = [
     ["SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."],
     ["MPW", "Medical Properties Trust", 3.0, 4.74, "Real Estate", None, None, 1.94, "USD", 13.09, 5.36, 1.10, 0.0, None, None, -6.63, -50.67, 0.19, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Risc imobiliar/finanțare și istoric de dividend sub presiune."],
     ["TISG.MI", "The Italian Sea Group", 6.0, 1.75, "Industrials", 24.2, -49.15, 0.605, "EUR", 10.50, 3.63, 0.0, 0.0, None, None, -6.87, -65.43, 0.13, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere mare în CSV; cere verificare fundamentală și lichiditate."],
+    ["ICU", "SeaStar Medical", 2.0, 5.68, "Healthcare", 23.9, -81.82, 0.576, "USD", 10.45, 1.06, 0.0, 0.0, None, None, -9.39, -89.85, 0.04, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică diluarea, numerarul și continuitatea activității."],
+    ["YYAI", "AiRWA", 0.0375, 1198.82, "Technology", 42.2, -99.71, 0.716, "USD", 41.37, 0.02, 0.0, 0.0, None, None, -41.34, -99.94, 0.00, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică dacă instrumentul mai este lichid și situația emitentului."]
+]
 df_recomandat_baza = pd.DataFrame(date_recomandat, columns=coloane_recomandat)
 df_portofoliu_baza = pd.DataFrame(date_portofoliu, columns=coloane_portofoliu)
 
@@ -204,7 +207,6 @@ def calculeaza_evolutie_reala(df_hist, zile_inapoi):
     delta_eur = profit_ult - profit_ref
     delta_pct = (delta_eur / ref["Valoare Actuală (EUR)"] * 100.0) if ref["Valoare Actuală (EUR)"] > 0 else 0.0
     return delta_eur, delta_pct
-
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
 fisier_incarcat = st.file_uploader(
@@ -279,7 +281,6 @@ with tab1:
     real_investit_rec = float(df_rec_calc["Investit EUR (Real)"].sum())
     real_valoare_rec = float(df_rec_calc["Valoare EUR (Real)"].sum())
     real_profit_rec = real_valoare_rec - real_investit_rec
-    real_pct_rec = (real_profit_rec / real_investit_rec * 100.0) if real_investit_rec > 0 else 0.0
 
     total_investit_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare investită"] * fx_map[r["Mon."]], axis=1).sum())
     total_valoare_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare piață"] * fx_map[r["Mon."]], axis=1).sum())
@@ -288,3 +289,112 @@ with tab1:
     zile_reale = max((date.today() - data_start).days, 0)
     ani_t = zile_reale // 365
     luni_t = (zile_reale % 365) // 30
+    zile_t = (zile_reale % 365) % 30
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Durată de la Prima Investiție", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
+    k2.metric(f"Investit Rec. ({nr_poz_rec} Poz.)", f"{real_investit_rec:.2f} €", f"Valoare: {real_valoare_rec:.2f} € ({real_profit_rec:+.2f} €)")
+    k3.metric(f"Total Investit Cont ({nr_poz_total} Poz.)", f"{total_investit_cont_eur:.2f} €", "Toate pozițiile în EUR")
+    k4.metric(f"Valoare Totală Cont ({nr_poz_total} Poz.)", f"{total_valoare_cont_eur:.2f} €", f"{total_profit_cont_eur:+.2f} €")
+
+    df_istoric_baza = pd.DataFrame(
+        ISTORIC_PORTOFOLIU,
+        columns=["Data", "Total Investit (EUR)", "Valoare Actuală (EUR)"]
+    )
+    df_istoric_baza["Data"] = pd.to_datetime(df_istoric_baza["Data"]).dt.date
+    df_istoric_baza.loc[df_istoric_baza.index[-1], "Total Investit (EUR)"] = round(real_investit_rec, 2)
+    df_istoric_baza.loc[df_istoric_baza.index[-1], "Valoare Actuală (EUR)"] = round(real_valoare_rec, 2)
+
+    with st.expander("📝 Istoric Evoluție pe Zile / Săptămâni / Luni (Adaugă înregistrări)", expanded=False):
+        df_editat = st.data_editor(
+            df_istoric_baza,
+            num_rows="dynamic",
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Data": st.column_config.DateColumn("Data", format="YYYY-MM-DD", required=True),
+                "Total Investit (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
+                "Valoare Actuală (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
+            }
+        )
+
+    df_valid = df_editat.dropna().sort_values("Data").reset_index(drop=True)
+    if df_valid.empty:
+        df_valid = df_istoric_baza
+
+    d1_eur, d1_pct = calculeaza_evolutie_reala(df_valid, 1)
+    d7_eur, d7_pct = calculeaza_evolutie_reala(df_valid, 7)
+    d30_eur, d30_pct = calculeaza_evolutie_reala(df_valid, 30)
+    d365_eur, d365_pct = calculeaza_evolutie_reala(df_valid, 365)
+
+    st.markdown("**📈 Creștere Reală (Din Istoricul Înregistrărilor):**")
+    g1, g2, g3, g4 = st.columns(4)
+    g1.metric("Creștere / 1 Zi", f"{d1_eur:+.2f} €", f"{d1_pct:+.2f}%")
+    g2.metric("Creștere / 7 Zile", f"{d7_eur:+.2f} €", f"{d7_pct:+.2f}%")
+    g3.metric("Creștere / Lună (30z)", f"{d30_eur:+.2f} €", f"{d30_pct:+.2f}%")
+    g4.metric("Creștere / An (365z)", f"{d365_eur:+.2f} €", f"{d365_pct:+.2f}%")
+
+    if len(df_valid) >= 2:
+        st.line_chart(df_valid.set_index("Data")[["Total Investit (EUR)", "Valoare Actuală (EUR)"]])
+
+    st.divider()
+    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
+
+    cols_afisare = [
+        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
+        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
+        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    ]
+
+    st.dataframe(
+        df_rec_calc[cols_afisare].set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
+            "Investit Real": st.column_config.NumberColumn(format="%.2f"),
+            "Valoare Piață": st.column_config.NumberColumn(format="%.2f"),
+            "Investit EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
+            "Valoare EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
+            "Profit / Pierdere": st.column_config.NumberColumn(format="%+.2f")
+        }
+    )
+
+with tab2:
+    col1, col2 = st.columns(2)
+    with col1:
+        prioritati = st.multiselect(
+            "Filtrează după Prioritate:",
+            options=df_portofoliu["PRIORITATE"].unique(),
+            default=df_portofoliu["PRIORITATE"].unique()
+        )
+    with col2:
+        monede = st.multiselect(
+            "Filtrează după Monedă:",
+            options=df_portofoliu["Mon."].unique(),
+            default=df_portofoliu["Mon."].unique()
+        )
+
+    df_filtrat = df_portofoliu[
+        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
+        (df_portofoliu["Mon."].isin(monede))
+    ]
+
+    st.dataframe(
+        df_filtrat.set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
+        }
+    )
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    st.dataframe(sumar_fx, hide_index=True)
+
+with tab3:
+    st.subheader("Reguli de Administrare și Fiscalitate (Spania)")
+    st.info("1. IMPORT RAPORT XTB: Încarcă arhiva .zip sau fișierele .xlsx/.csv descărcate din xStation 5; aplicația actualizează doar pozițiile deja deținute și data primei investiții.")
+    st.info("2. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE.")
+    st.info("3. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX).")
+    st.info("4. REGULĂ DE AUR: Nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu.")
