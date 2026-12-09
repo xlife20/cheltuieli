@@ -263,8 +263,56 @@ st.markdown("""
             color: #ffffff !important;
             border: 1px solid #4ade80 !important;
         }
+        .tabel-antracit-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 2px solid #000000;
+            border-radius: 6px;
+            background-color: #24262b;
+            margin-bottom: 1rem;
+        }
+        table.tabel-antracit {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #24262b !important;
+            color: #ffffff !important;
+            font-size: 0.86rem;
+        }
+        table.tabel-antracit th {
+            background-color: #1b1d21 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 2px solid #000000 !important;
+            border-right: 1px solid #000000 !important;
+            white-space: nowrap;
+        }
+        table.tabel-antracit td {
+            background-color: #24262b !important;
+            color: #ffffff !important;
+            padding: 7px 10px;
+            border-bottom: 1px solid #000000 !important;
+            border-right: 1px solid #000000 !important;
+            white-space: nowrap;
+        }
+        table.tabel-antracit tr:hover td {
+            background-color: #2e3138 !important;
+        }
     </style>
 """, unsafe_allow_html=True)
+
+def afiseaza_tabel_antracit(df_in, formatari=None):
+    df_show = df_in.copy()
+    if formatari:
+        for col, fmt in formatari.items():
+            if col in df_show.columns:
+                df_show[col] = df_show[col].apply(
+                    lambda v: fmt.format(v) if pd.notna(v) and isinstance(v, (int, float)) else ("—" if pd.isna(v) else v)
+                )
+    df_show = df_show.fillna("—")
+    html_tbl = df_show.to_html(index=False, classes="tabel-antracit", border=0)
+    st.markdown(f"<div class='tabel-antracit-wrap'>{html_tbl}</div>", unsafe_allow_html=True)
 
 if "arata_import" not in st.session_state:
     st.session_state.arata_import = False
@@ -408,52 +456,3 @@ if st.session_state.sectiune_activa == "recomandat":
     st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
 
     cols_afisare = [
-        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
-        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
-        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
-        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-    ]
-
-    st.dataframe(
-        df_rec_calc[cols_afisare].set_index("Tiker"),
-        use_container_width=True,
-        column_config={
-            "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
-            "Investit Real": st.column_config.NumberColumn(format="%.2f"),
-            "Valoare Piață": st.column_config.NumberColumn(format="%.2f"),
-            "Investit EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
-            "Valoare EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
-            "Profit / Pierdere": st.column_config.NumberColumn(format="%+.2f")
-        }
-    )
-
-elif st.session_state.sectiune_activa == "complet":
-    st.subheader(f"📁 Portofoliu Complet — {nr_poz_total} Poziții")
-
-    col1, col2 = st.columns(2)
-    with col1:
-        prioritati = st.multiselect(
-            "Filtrează după Prioritate:",
-            options=df_portofoliu["PRIORITATE"].unique(),
-            default=df_portofoliu["PRIORITATE"].unique()
-        )
-    with col2:
-        monede = st.multiselect(
-            "Filtrează după Monedă:",
-            options=df_portofoliu["Mon."].unique(),
-            default=df_portofoliu["Mon."].unique()
-        )
-
-    df_filtrat = df_portofoliu[
-        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
-        (df_portofoliu["Mon."].isin(monede))
-    ]
-
-    st.dataframe(
-        df_filtrat.set_index("Tiker"),
-        use_container_width=True,
-        column_config={
-            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
-        }
-    )
-
