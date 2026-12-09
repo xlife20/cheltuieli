@@ -392,11 +392,8 @@ with col_d:
     st.markdown(f"<div class='data-mare'>{data_start_detectata.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
 
 with col_t:
-    st.markdown(f"""
-        <div class='pill-stack'>
-            <div class='timp-pill'>↑ {text_ani}, {text_luni}, {text_zile}</div>
-        </div>
-    """, unsafe_allow_html=True)
+        st.markdown(f"<div class='pill-stack'><div class='timp-pill'>&uarr; {text_ani}, {text_luni}, {text_zile}</div></div>", unsafe_allow_html=True)
+
     components.html("""
         <style>
             body { margin: 0; padding: 0; background: transparent; overflow: hidden; font-family: sans-serif; }
