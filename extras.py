@@ -250,4 +250,53 @@ if st.session_state.sec == "rec":
         "Scădere ≥ 15% vs Preț Mediu": ext["vs Preț Mediu %"] <= -15.0
     }
     sel = st.session_state.setdefault("f_rec", list())
-    for i, (c, opt) in enumerate(zip(st.columns(4), cond)):
+        for i, (c, opt) in enumerate(zip(st.columns(4), cond)):
+        if c.button(f"{'✅ ' if opt in sel else ''}{opt}", key=f"fr_{i}", use_container_width=True):
+            if opt in sel:
+                sel.remove(opt)
+            else:
+                sel.append(opt)
+            st.rerun()
+    if sel:
+        ext = ext[pd.concat([cond[o] for o in sel], axis=1).any(axis=1)]
+    cols_afis = [
+        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
+        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
+        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent",
+        "vs Preț Mediu %", "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    ]
+    if ext.empty:
+        st.info("Nicio poziție nu îndeplinește criteriile selectate.")
+    else:
+        afiseaza_tabel(ext[cols_afis], {
+            "Investit Real": "{:.2f}", "Valoare Piață": "{:.2f}",
+            "Investit EUR (Real)": "{:.2f} €", "Valoare EUR (Real)": "{:.2f} €",
+            "Profit / Pierdere": "{:+.2f}", "RSI (14)": "{:.1f}",
+            "vs SMA 200 %": "{:+.2f}%", "Preț mediu": "{:.2f}",
+            "Preț curent": "{:.2f}", "vs Preț Mediu %": "{:+.2f}%",
+            "Preț Ref.": "{:.2f}", "Zona 1 (-3%)": "{:.2f}", "Zona 2 (-6%)": "{:.2f}"
+        })
+
+elif st.session_state.sec == "comp":
+    st.markdown(f"<h3 style='text-align:center;margin-top:0.4rem;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h3>", unsafe_allow_html=True)
+    opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
+    sel_p = st.session_state.setdefault("f_prio", list(opt_p))
+    for c, p in zip(st.columns(4), opt_p):
+        if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
+            if p in sel_p:
+                sel_p.remove(p)
+            else:
+                sel_p.append(p)
+            st.rerun()
+    df_f = df_port[df_port["PRIORITATE"].isin(sel_p)]
+    afiseaza_tabel(df_f, {
+        "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
+        "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
+        "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
+    })
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    afiseaza_tabel(
+        df_f.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum(),
+        {"Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
+    )
