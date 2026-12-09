@@ -207,7 +207,7 @@ cols = st.columns((1.05, 1.15, 1.15, 1.15, 1.05, 1.05))
 cols[0].markdown(f"<div style='font-size:1.65rem;font-weight:600;padding-top:20px;white-space:nowrap;'>{data_start.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
 with cols[1]:
     st.markdown(f"<div class='pill'>&uarr; {ani} {'an' if ani==1 else 'ani'}, {luni} {'lună' if luni==1 else 'luni'}, {zile} {'zi' if zile==1 else 'zile'}</div>", unsafe_allow_html=True)
-        if st.button("60s", key="btn_actualizare_date"):
+    if st.button("60s", key="btn_actualizare_date"):
         st.rerun()
     components.html("<script>const b=Array.from(window.parent.document.querySelectorAll('button')).find(x=>x.innerText.trim().endsWith('s')&&x.innerText.trim().length<=4);if(b){b.style.cssText='width:175px;padding:4px 10px;border-radius:14px;background:#2563eb;color:#fff;border:none;font-size:0.85rem;font-weight:600;margin-top:-10px;min-height:unset;line-height:1.4;';const p=b.querySelector('p');if(p)p.style.cssText='font-size:0.85rem;font-weight:600;margin:0;line-height:1.4;color:#fff;';let s=60;clearInterval(window._t);window._t=setInterval(()=>{s--;const t=(s<=0?0:s)+'s';if(p)p.innerText=t;else b.innerText=t;if(s<=0){clearInterval(window._t);b.click();}},1000);}</script>", height=0)
 
