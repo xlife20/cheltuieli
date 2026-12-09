@@ -392,41 +392,8 @@ with col_d:
     st.markdown(f"<div class='data-mare'>{data_start_detectata.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
 
 with col_t:
-        st.markdown(f"<div class='pill-stack'><div class='timp-pill'>&uarr; {text_ani}, {text_luni}, {text_zile}</div></div>", unsafe_allow_html=True)
-
-    components.html("""
-        <style>
-            body { margin: 0; padding: 0; background: transparent; overflow: hidden; font-family: sans-serif; }
-            #btn-timer {
-                width: 175px;
-                padding: 4px 12px;
-                border-radius: 14px;
-                background-color: #2563eb;
-                color: #ffffff;
-                border: none;
-                font-size: 0.85rem;
-                font-weight: 600;
-                cursor: pointer;
-                text-align: center;
-                white-space: nowrap;
-            }
-            #btn-timer:hover { background-color: #1d4ed8; }
-        </style>
-        <button id="btn-timer" onclick="window.parent.location.reload()">60s</button>
-        <script>
-            let sec = 60;
-            const btn = document.getElementById("btn-timer");
-            setInterval(() => {
-                sec--;
-                if (sec <= 0) {
-                    btn.innerText = "0s";
-                    window.parent.location.reload();
-                } else {
-                    btn.innerText = sec + "s";
-                }
-            }, 1000);
-        </script>
-    """, height=30)
+    st.markdown(f"<div class='pill-stack'><div class='timp-pill'>&uarr; {text_ani}, {text_luni}, {text_zile}</div></div>", unsafe_allow_html=True)
+    components.html("<style>body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:sans-serif;}#btn-timer{width:175px;padding:4px 12px;border-radius:14px;background-color:#2563eb;color:#ffffff;border:none;font-size:0.85rem;font-weight:600;cursor:pointer;text-align:center;white-space:nowrap;}#btn-timer:hover{background-color:#1d4ed8;}</style><button id='btn-timer' onclick='window.parent.location.reload()'>60s</button><script>let sec=60;const btn=document.getElementById('btn-timer');setInterval(()=>{sec--;if(sec<=0){btn.innerText='0s';window.parent.location.reload();}else{btn.innerText=sec+'s';}},1000);</script>", height=30)
 
 with col_inv:
     st.markdown(f"""
