@@ -259,7 +259,14 @@ css_stil = (
     "div.stButton > button { background-color: #000000 !important; color: #ffffff !important; border: 1px solid #000000 !important; }"
     "div.stButton > button:hover { background-color: #141518 !important; color: #ffffff !important; border: 1px solid #4ade80 !important; }"
     ".tabel-antracit-wrap { width: 100%; overflow-x: auto; border: 2px solid #000000; border-radius: 6px; background-color: #24262b; margin-bottom: 1rem; }"
-    "table.tabel-antracit { width: 100%; border-collapse: collapse; background-color: #24262b !important; color: #ffffff !important; font-size: 0.86rem; }"
+       "table.tabel-antracit { width: 100%; border-collapse: collapse; background-color: #24262b !important; color: #ffffff !important; font-size: 0.86rem; }"
+    "table.tabel-antracit th { background-color: #1b1d21 !important; color: #ffffff !important; font-weight: 700; text-align: left; padding: 8px 10px; border-bottom: 2px solid #000000 !important; border-right: 1px solid #000000 !important; white-space: nowrap; }"
+    "table.tabel-antracit td { background-color: #24262b !important; color: #ffffff !important; padding: 7px 10px; border-bottom: 1px solid #000000 !important; border-right: 1px solid #000000 !important; white-space: nowrap; }"
+    "table.tabel-antracit tr:hover td { background-color: #2e3138 !important; }"
+    "</style>"
+)
+st.markdown(css_stil, unsafe_allow_html=True)
+
 if "arata_import" not in st.session_state:
     st.session_state.arata_import = False
 if "sectiune_activa" not in st.session_state:
