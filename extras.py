@@ -475,28 +475,26 @@ if st.session_state.sectiune_activa == "recomandat":
             "Zona 2 (-6%)": "{:.2f}",
         }
     )
-
 elif st.session_state.sectiune_activa == "complet":
     st.subheader(f"📁 Portofoliu Complet — {nr_poz_total} Poziții")
 
-    col1, col2 = st.columns(2)
-    with col1:
-        prioritati = st.multiselect(
-            "Filtrează după Prioritate:",
-            options=df_portofoliu["PRIORITATE"].unique(),
-            default=df_portofoliu["PRIORITATE"].unique()
-        )
-    with col2:
-        monede = st.multiselect(
-            "Filtrează după Monedă:",
-            options=df_portofoliu["Mon."].unique(),
-            default=df_portofoliu["Mon."].unique()
-        )
+    optiuni_prio = ["Foarte ridicată", "Ridicată", "Medie", "Scăzută"]
+    if "prio_selectate" not in st.session_state:
+        st.session_state.prio_selectate = optiuni_prio.copy()
 
-    df_filtrat = df_portofoliu[
-        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
-        (df_portofoliu["Mon."].isin(monede))
-    ]
+    cols_p = st.columns(len(optiuni_prio))
+    for i, p in enumerate(optiuni_prio):
+        este_activ = p in st.session_state.prio_selectate
+        eticheta = f"✅ {p}" if este_activ else p
+        with cols_p[i]:
+            if st.button(eticheta, key=f"btn_prio_{p}", use_container_width=True):
+                if este_activ:
+                    st.session_state.prio_selectate.remove(p)
+                else:
+                    st.session_state.prio_selectate.append(p)
+                st.rerun()
+
+    df_filtrat = df_portofoliu[df_portofoliu["PRIORITATE"].isin(st.session_state.prio_selectate)]
 
     afiseaza_tabel_antracit(
         df_filtrat,
