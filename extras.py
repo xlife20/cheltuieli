@@ -113,7 +113,14 @@ with tab1:
         (df_portofoliu["Mon."].isin(monede))
     ]
 
-    st.dataframe(df_filtrat, use_container_width=True, hide_index=True)
+        st.dataframe(
+        df_filtrat.set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
+        }
+    )
+
 
     st.subheader("Sumar pe Monede (Fără conversie FX)")
     sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
