@@ -617,50 +617,7 @@ if st.session_state.sectiune_activa == "recomandat":
     if df_rec_afis.empty:
         st.info("Nicio poziție din Portofoliul Recomandat nu îndeplinește criteriile selectate momentan.")
     else:
-        afiseaza_tabel_antracit(
-            df_rec_afis[cols_afisare].rename(columns={"Scadere_Mediu_%": "vs Preț Mediu %"}),
-            formatari={
-                "Investit Real": "{:.2f}",
-                "Valoare Piață": "{:.2f}",
-                "Investit EUR (Real)": "{:.2f} €",
-                "Valoare EUR (Real)": "{:.2f} €",
-                "Profit / Pierdere": "{:+.2f}",
-                "RSI (14)": "{:.1f}",
-                "vs SMA 200 %": "{:+.2f}%",
-                "Preț mediu": "{:.2f}",
-                "Preț curent": "{:.2f}",
-                "vs Preț Mediu %": "{:+.2f}%",
-                "Preț Ref.": "{:.2f}",
-                "Zona 1 (-3%)": "{:.2f}",
-                "Zona 2 (-6%)": "{:.2f}",
-            }
-        )
-
-elif st.session_state.sectiune_activa == "complet":
-    st.markdown(
-        f"<h3 style='text-align: center; margin-top: 0.4rem;'>📁 Portofoliu Complet — {nr_poz_total} Poziții</h3>",
-        unsafe_allow_html=True
-    )
-
-    optiuni_prio = ["Foarte ridicată", "Ridicată", "Medie", "Scăzută"]
-    if "prio_selectate" not in st.session_state:
-        st.session_state.prio_selectate = optiuni_prio.copy()
-
-    cols_p = st.columns(len(optiuni_prio))
-    for i, p in enumerate(optiuni_prio):
-        este_activ = p in st.session_state.prio_selectate
-        eticheta = f"✅ {p}" if este_activ else p
-        with cols_p[i]:
-            if st.button(eticheta, key=f"btn_prio_{p}", use_container_width=True):
-                if este_activ:
-                    st.session_state.prio_selectate.remove(p)
-                else:
-                    st.session_state.prio_selectate.append(p)
-                st.rerun()
-
-    df_filtrat = df_portofoliu[df_portofoliu["PRIORITATE"].isin(st.session_state.prio_selectate)]
-
-    afiseaza_tabel_antracit(
+           afiseaza_tabel_antracit(
         df_filtrat,
         formatari={
             "Preț mediu": "{:.2f}",
@@ -669,3 +626,17 @@ elif st.session_state.sectiune_activa == "complet":
             "Valoare piață": "{:.2f}",
             "Profit / Pierdere": "{:+.2f}",
             "Rand. %": "{:+.2f}%",
+            "Pond. %": "{:.2f}%"
+        }
+    )
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    afiseaza_tabel_antracit(
+        sumar_fx,
+        formatari={
+            "Valoare investită": "{:.2f}",
+            "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}"
+        }
+    )
