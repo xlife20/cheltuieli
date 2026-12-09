@@ -35,7 +35,6 @@ date_recomandat = [
     ["BMY", "US1101221083", "Bristol-Myers Squibb", "Acțiune Pharma (Deținută)", "Individual", 20.13, 28.56, "USD", 9.54, 62.08, 60.0, 58.0, "Păstrează; monitorizează"],
     ["OXY", "US6745991058", "Occidental Petroleum", "Acțiune Energie (Deținută)", "Individual", 18.42, 25.04, "USD", 7.12, 54.42, 52.5, 50.5, "Păstrează; ciclicitate petrol"]
 ]
-
 coloane_portofoliu = [
     "Tiker", "Companie", "Acțiuni", "Preț mediu", "Sector", "RSI (14)",
     "vs SMA 200 %", "Preț curent", "Mon.", "Valoare investită", "Valoare piață",
@@ -67,6 +66,20 @@ date_portofoliu = [
     ["ABF.L", "Associated British Foods", 2.0, 18.83, "Consumer Staples", 39.1, -0.35, 19.19, "GBP", 45.13, 45.99, 1.92, 1.51, 3.28, 3.35, 2.78, 6.15, 1.66, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Diversificată, dar profit operațional sub presiune."],
     ["VZ", "Verizon", 1.0, 40.45, "Communication Services", 67.9, 6.46, 49.03, "USD", 37.22, 45.12, 2.06, 2.59, 5.74, 6.96, 9.96, 26.75, 1.62, "PĂSTREAZĂ; NU MĂRI", "Medie", "Dividend ridicat; urmărește datoria și fluxul de numerar."],
     ["NKE", "Nike", 1.4001, 48.65, "Consumer Discretionary", 42.8, -17.42, 34.38, "USD", 62.68, 44.29, 1.39, 2.11, 4.77, 3.37, -17.00, -27.12, 1.59, "AȘTEAPTĂ REDRESAREA", "Medie", "Redresare incompletă; urmărește stocurile, marjele și vânzările."],
+    ["TGT", "Target", 0.25, 87.12, "Consumer Discretionary", 59.3, 24.46, 173.68, "USD", 20.04, 39.96, 1.00, 1.06, 2.65, 5.28, 20.91, 104.35, 1.44, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Redresare comercială; separă îmbunătățirea operațională de efectele excepționale."],
+    ["PEP", "PepsiCo", 0.3, 134.83, "Consumer Staples", 45.9, -2.56, 137.10, "USD", 37.22, 37.85, 1.85, 1.62, 4.28, 4.35, 2.48, 6.65, 1.36, "PĂSTREAZĂ; ACUMULARE GRADUALĂ", "Scăzută", "Consum defensiv și dividend; cumpără la evaluare rezonabilă."],
+    ["CCCC", "C4 Therapeutics", 11.0, 2.21, "Healthcare", 52.0, -4.85, 3.18, "USD", 22.42, 32.19, 0.0, 0.0, None, None, 9.77, 43.60, 1.16, "REVIZUIRE SPECULATIVĂ", "Ridicată", "Poziție cu caracter speculativ; verifică lichiditatea și raportările."],
+    ["EGLN.L", "iShares Physical Gold ETC", 0.5, 63.19, "Commodities", 52.4, -8.03, 67.43, "USD", 29.07, 31.02, 0.0, 0.0, None, None, 1.95, 6.71, 1.12, "PĂSTREAZĂ; ALEGERE UNICĂ AUR", "Medie", "Expunere aur; evită dublarea inutilă cu SGLD."],
+    ["BMY", "Bristol-Myers Squibb", 0.5, 43.76, "Healthcare", 50.0, 4.01, 62.08, "USD", 20.13, 28.56, 1.11, 1.16, 4.06, 5.76, 9.54, 47.38, 1.03, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Urmărește pipeline-ul, expirările de brevete și fluxul de numerar."],
+    ["SXR8.DE", "iShares Core S&P 500 ETF", 0.0395, 601.51, "ETF", 46.7, 3.23, 718.30, "EUR", 23.76, 28.37, 0.0, 0.0, None, None, 4.61, 19.42, 1.02, "CUMPĂRARE PRIORITARĂ (80% PLAN 1)", "Scăzută", "ETF nucleu diversificat S&P 500; alimentează la retroceso."],
+    ["SXRV.DE", "iShares NASDAQ 100 ETF", 0.0187, 1138.39, "ETF", 45.8, -1.44, 1399.60, "EUR", 21.29, 26.17, 0.0, 0.0, None, None, 4.88, 22.95, 0.94, "PĂSTREAZĂ (20% PLAN 1)", "Medie", "Expunere tech în Planul 1 XTB alături de SXR8.DE."],
+    ["OXY", "Occidental Petroleum", 0.5, 40.03, "Energy", 40.3, -4.68, 54.42, "USD", 18.42, 25.04, 0.50, 0.48, 1.91, 2.60, 7.12, 38.66, 0.90, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Ciclicitate petrol; urmărește prețul petrolului și reducerea datoriei."],
+    ["SGLD.L", "Invesco Physical Gold ETC", 0.0731, 366.99, "Commodities", 49.4, -12.83, 363.21, "USD", 24.69, 24.43, 0.0, 0.0, None, None, -0.25, -1.03, 0.88, "ALEGE EGLN SAU SGLD", "Medie", "Dublură de expunere la aur; compară costul, spread-ul și structura."],
+    ["F", "Ford Motor", 2.0, 9.15, "Consumer Discretionary", 47.9, -8.20, 11.79, "USD", 16.84, 21.70, 1.82, 1.10, 5.09, 6.56, 6.68, 39.66, 0.78, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Ciclicitate auto, marje și tranziție EV."],
+    ["COPX.L", "Global X Copper Miners ETF", 0.3536, 55.48, "ETF", 44.3, -21.16, 49.65, "USD", 18.05, 16.15, 0.0, 0.0, None, None, -1.90, -10.51, 0.58, "PĂSTREAZĂ SPECULATIV", "Ridicată", "ETF mineri cupru; volatilitate și risc ciclic."],
+    ["URNU.DE", "Global X Uranium ETF", 0.9023, 19.19, "ETF", 45.0, -31.31, 15.83, "EUR", 17.32, 14.29, 0.0, 0.0, None, None, -3.03, -17.49, 0.51, "NU MĂRI", "Ridicată", "Expunere tematică uraniu; volatilitate și risc de evaluare."],
+    ["SAB.MC", "Banco Sabadell", 4.0, 2.97, "Financials", 48.0, 10.08, 3.55, "EUR", 11.88, 14.19, 1.62, 2.28, 16.07, 19.19, 3.93, 33.06, 0.51, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Bancă; urmărește marja netă de dobândă, creditele neperformante și evaluarea."],
+    ["SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."],
 def curata_simbol(simbol):
     s = str(simbol).strip().upper()
     return s.split(".")[0] if "." in s else s
@@ -222,80 +235,23 @@ def afiseaza_tabel_antracit(df_in, formatari=None):
     html_tbl = df_show.to_html(index=False, classes="tabel-antracit", border=0)
     st.markdown(f"<div class='tabel-antracit-wrap'>{html_tbl}</div>", unsafe_allow_html=True)
 
-st.markdown("""
-    <style>
-        .stApp {
-            background-color: #24262b !important;
-            color: #ffffff !important;
-        }
-        [data-testid="stHeader"] {
-            background-color: #24262b !important;
-        }
-        .block-container {
-            padding-top: 2.6rem !important;
-            padding-bottom: 1rem !important;
-            color: #ffffff !important;
-        }
-        h1, h2, h3, p, span, label, div {
-            color: #ffffff;
-        }
-        hr {
-            margin-top: 0.8rem !important;
-            margin-bottom: 0.8rem !important;
-            border-color: #3f434a !important;
-        }
-        .card-kpi {
-            border: 2px solid #000000;
-            border-radius: 6px;
-            padding: 8px 12px;
-            text-align: center;
-            background-color: #000000;
-            height: 76px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .card-label {
-            font-size: 0.82rem;
-            color: #ffffff !important;
-            opacity: 0.85;
-            margin-bottom: 2px;
-        }
-        .card-val {
-            font-size: 1.55rem;
-            font-weight: 700;
-            line-height: 1.15;
-            color: #ffffff;
-        }
-        .data-mare {
-            font-size: 1.65rem;
-            font-weight: 600;
-            padding-top: 20px;
-            white-space: nowrap;
-            color: #ffffff !important;
-        }
-        .pill-stack {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 6px;
-            padding-top: 10px;
-        }
-        .timp-pill {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background-color: rgba(34, 197, 94, 0.2);
-            color: #4ade80 !important;
-            padding: 4px 12px;
-            border-radius: 14px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            width: 175px;
-            white-space: nowrap;
-        }
-        div.stButton > button {
-            background-color: #000000 !important;
+css_stil = (
+    "<style>"
+    ".stApp { background-color: #24262b !important; color: #ffffff !important; }"
+    "[data-testid='stHeader'] { background-color: #24262b !important; }"
+    ".block-container { padding-top: 2.6rem !important; padding-bottom: 1rem !important; color: #ffffff !important; }"
+    "h1, h2, h3, p, span, label, div { color: #ffffff; }"
+    "hr { margin-top: 0.8rem !important; margin-bottom: 0.8rem !important; border-color: #3f434a !important; }"
+    ".card-kpi { border: 2px solid #000000; border-radius: 6px; padding: 8px 12px; text-align: center; background-color: #000000; height: 76px; display: flex; flex-direction: column; justify-content: center; }"
+    ".card-label { font-size: 0.82rem; color: #ffffff !important; opacity: 0.85; margin-bottom: 2px; }"
+    ".card-val { font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: #ffffff; }"
+    ".data-mare { font-size: 1.65rem; font-weight: 600; padding-top: 20px; white-space: nowrap; color: #ffffff !important; }"
+    ".pill-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 10px; }"
+    ".timp-pill { display: inline-flex; align-items: center; justify-content: center; background-color: rgba(34, 197, 94, 0.2); color: #4ade80 !important; padding: 4px 12px; border-radius: 14px; font-size: 0.85rem; font-weight: 600; width: 175px; white-space: nowrap; }"
+    "div.stButton > button { background-color: #000000 !important; color: #ffffff !important; border: 1px solid #000000 !important; }"
+    "div.stButton > button:hover { background-color: #141518 !important; color: #ffffff !important; border: 1px solid #4ade80 !important; }"
+    ".tabel-antracit-wrap { width: 100%; overflow-x: auto; border: 2px solid #000000; border-radius: 6px; background-color: #24262b; margin-bottom: 1rem; }"
+    "table.tabel-antracit { width: 100%; border-collapse: collapse; background-color: #24262b !important; color: #ffffff !important; font-size: 0.86rem; }"
 if "arata_import" not in st.session_state:
     st.session_state.arata_import = False
 if "sectiune_activa" not in st.session_state:
@@ -306,7 +262,7 @@ df_portofoliu = df_portofoliu_baza.copy()
 data_start_detectata = DATA_PRIMA_INVESTITIE
 
 if "fisier_bytes" in st.session_state:
-    tabele_gasite = []
+    tabele_gasite = list()
     nume = st.session_state["fisier_nume"]
     buf = io.BytesIO(st.session_state["fisier_bytes"])
     try:
@@ -356,8 +312,8 @@ if preturi_live:
         if tk in preturi_live and row["Investit Real"] > 0:
             match_port = df_portofoliu[df_portofoliu["Tiker"] == tk]
             if not match_port.empty:
-                df_recomandat.loc[idx, "Valoare Piață"] = float(match_port["Valoare piață"].iloc[0])
-                df_recomandat.loc[idx, "Profit / Pierdere"] = float(match_port["Profit / Pierdere"].iloc[0])
+                df_recomandat.loc[idx, "Valoare Piață"] = float(match_port["Valoare piață"].values[0])
+                df_recomandat.loc[idx, "Profit / Pierdere"] = float(match_port["Profit / Pierdere"].values[0])
 
 azi = date.today()
 ani_t = azi.year - data_start_detectata.year
@@ -386,7 +342,7 @@ real_pct_rec = (real_profit_rec / real_investit_rec * 100.0) if real_investit_re
 
 culoare_profit = "#22c55e" if real_profit_rec >= 0 else "#ef4444"
 
-col_d, col_t, col_inv, col_val, col_rand, col_prof = st.columns([1.05, 1.15, 1.15, 1.15, 1.05, 1.05])
+col_d, col_t, col_inv, col_val, col_rand, col_prof = st.columns((1.05, 1.15, 1.15, 1.15, 1.05, 1.05))
 
 with col_d:
     st.markdown(f"<div class='data-mare'>{data_start_detectata.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
@@ -396,39 +352,18 @@ with col_t:
     components.html("<style>body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:sans-serif;}#btn-timer{width:175px;padding:4px 12px;border-radius:14px;background-color:#2563eb;color:#ffffff;border:none;font-size:0.85rem;font-weight:600;cursor:pointer;text-align:center;white-space:nowrap;}#btn-timer:hover{background-color:#1d4ed8;}</style><button id='btn-timer' onclick='window.parent.location.reload()'>60s</button><script>let sec=60;const btn=document.getElementById('btn-timer');setInterval(()=>{sec--;if(sec<=0){btn.innerText='0s';window.parent.location.reload();}else{btn.innerText=sec+'s';}},1000);</script>", height=30)
 
 with col_inv:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Sumă Reală Investită</div>
-            <div class='card-val'>{real_investit_rec:.2f} €</div>
-        </div>
-    """, unsafe_allow_html=True)
+    st.markdown(f"<div class='card-kpi'><div class='card-label'>Sumă Reală Investită</div><div class='card-val'>{real_investit_rec:.2f} €</div></div>", unsafe_allow_html=True)
 
 with col_val:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Valoare Actuală</div>
-            <div class='card-val'>{real_valoare_rec:.2f} €</div>
-        </div>
-    """, unsafe_allow_html=True)
+    st.markdown(f"<div class='card-kpi'><div class='card-label'>Valoare Actuală</div><div class='card-val'>{real_valoare_rec:.2f} €</div></div>", unsafe_allow_html=True)
 
 with col_rand:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Randament</div>
-            <div class='card-val'>{real_pct_rec:+.2f}%</div>
-        </div>
-    """, unsafe_allow_html=True)
+    st.markdown(f"<div class='card-kpi'><div class='card-label'>Randament</div><div class='card-val'>{real_pct_rec:+.2f}%</div></div>", unsafe_allow_html=True)
 
 with col_prof:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Profit</div>
-            <div class='card-val' style='color: {culoare_profit};'>{real_profit_rec:+.2f} €</div>
-        </div>
-    """, unsafe_allow_html=True)
+    st.markdown(f"<div class='card-kpi'><div class='card-label'>Profit</div><div class='card-val' style='color: {culoare_profit};'>{real_profit_rec:+.2f} €</div></div>", unsafe_allow_html=True)
 
 st.divider()
-
 b_rec, b_comp, b_imp = st.columns(3)
 with b_rec:
     if st.button("⭐ Portofoliu Recomandat", use_container_width=True):
@@ -476,7 +411,7 @@ if st.session_state.sectiune_activa == "recomandat":
         "Scădere ≥ 15% vs Preț Mediu"
     ]
     if "filtre_rec_selectate" not in st.session_state:
-        st.session_state.filtre_rec_selectate = []
+        st.session_state.filtre_rec_selectate = list()
 
     cols_r = st.columns(len(optiuni_rec))
     for i, opt in enumerate(optiuni_rec):
@@ -496,3 +431,69 @@ if st.session_state.sectiune_activa == "recomandat":
         if "RSI < 30 & sub SMA 200" in st.session_state.filtre_rec_selectate:
             masca = masca | ((df_rec_afis["RSI (14)"] < 30) & (df_rec_afis["vs SMA 200 %"] < 0))
         if "Scădere ≥ 5% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
+            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -5.0)
+        if "Scădere ≥ 10% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
+            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -10.0)
+        if "Scădere ≥ 15% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
+            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -15.0)
+        df_rec_afis = df_rec_afis[masca]
+
+    cols_afisare = [
+        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
+        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
+        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent", "Scadere_Mediu_%",
+        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    ]
+
+    if df_rec_afis.empty:
+        st.info("Nicio poziție din Portofoliul Recomandat nu îndeplinește criteriile selectate momentan.")
+    else:
+        afiseaza_tabel_antracit(
+            df_rec_afis[cols_afisare],
+            formatari={
+                "Investit Real": "{:.2f}",
+                "Valoare Piață": "{:.2f}",
+                "Investit EUR (Real)": "{:.2f}",
+                "Valoare EUR (Real)": "{:.2f}",
+                "Profit / Pierdere": "{:+.2f}",
+                "RSI (14)": "{:.1f}",
+                "vs SMA 200 %": "{:+.2f}%",
+                "Preț mediu": "{:.2f}",
+                "Preț curent": "{:.2f}",
+                "Scadere_Mediu_%": "{:+.2f}%",
+                "Preț Ref.": "{:.2f}",
+                "Zona 1 (-3%)": "{:.2f}",
+                "Zona 2 (-6%)": "{:.2f}"
+            }
+        )
+
+elif st.session_state.sectiune_activa == "complet":
+    st.markdown(
+        f"<h3 style='text-align: center; margin-top: 0.4rem;'>📁 Portofoliu Complet — {nr_poz_total} Poziții</h3>",
+        unsafe_allow_html=True
+    )
+    df_filtrat = df_portofoliu.copy()
+    afiseaza_tabel_antracit(
+        df_filtrat,
+        formatari={
+            "Preț mediu": "{:.2f}",
+            "Preț curent": "{:.2f}",
+            "Valoare investită": "{:.2f}",
+            "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}",
+            "Rand. %": "{:+.2f}%",
+            "Pond. %": "{:.2f}%"
+        }
+    )
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    afiseaza_tabel_antracit(
+        sumar_fx,
+        formatari={
+            "Valoare investită": "{:.2f}",
+            "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}"
+        }
+    )
