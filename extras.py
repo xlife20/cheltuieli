@@ -238,12 +238,6 @@ nr_poz_rec_active = int((df_recomandat["Investit Real"] > 0).sum())
 nr_poz_rec_noi = nr_poz_rec - nr_poz_rec_active
 nr_poz_total = len(df_portofoliu)
 
-tab1, tab2, tab3 = st.tabs([
-    f"⭐ Portofoliu Recomandat ({nr_poz_rec} Poziții) & Contor",
-    f"📁 Portofoliu Complet ({nr_poz_total} Poziții)",
-    "📖 Ghid & Reguli"
-])
-
 with tab1:
     st.subheader("⏱️ Contor & Valoare Reală Portofoliu")
 
@@ -281,3 +275,63 @@ with tab1:
     k4.metric(f"Valoare Totală Cont ({nr_poz_total} Poz.)", f"{total_valoare_cont_eur:.2f} €", f"{total_profit_cont_eur:+.2f} €")
 
     st.divider()
+    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
+
+    cols_afisare = [
+        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
+        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
+        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    ]
+
+    st.dataframe(
+        df_rec_calc[cols_afisare].set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
+            "Investit Real": st.column_config.NumberColumn(format="%.2f"),
+            "Valoare Piață": st.column_config.NumberColumn(format="%.2f"),
+            "Investit EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
+            "Valoare EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
+            "Profit / Pierdere": st.column_config.NumberColumn(format="%+.2f")
+        }
+    )
+
+with tab2:
+    col1, col2 = st.columns(2)
+    with col1:
+        prioritati = st.multiselect(
+            "Filtrează după Prioritate:",
+            options=df_portofoliu["PRIORITATE"].unique(),
+            default=df_portofoliu["PRIORITATE"].unique()
+        )
+    with col2:
+        monede = st.multiselect(
+            "Filtrează după Monedă:",
+            options=df_portofoliu["Mon."].unique(),
+            default=df_portofoliu["Mon."].unique()
+        )
+
+    df_filtrat = df_portofoliu[
+        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
+        (df_portofoliu["Mon."].isin(monede))
+    ]
+
+    st.dataframe(
+        df_filtrat.set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
+        }
+    )
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    st.dataframe(sumar_fx, hide_index=True)
+
+with tab3:
+    st.subheader("Reguli de Administrare și Fiscalitate (Spania)")
+    st.info("1. IMPORT RAPORT XTB: Încarcă arhiva .zip sau fișierele .xlsx/.csv descărcate din xStation 5; aplicația actualizează doar pozițiile deja deținute și data primei investiții.")
+    st.info("2. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE.")
+    st.info("3. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX).")
+    st.info("4. REGULĂ DE AUR: Nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu.")
