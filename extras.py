@@ -1,203 +1,72 @@
-import streamlit as st
-import pandas as pd
 import io
+import pandas as pd
+import streamlit as st
 
-st.set_page_config(page_title="Extras Bancar CaixaBank", page_icon="💳", layout="wide")
-st.title("💳 Analiză Extras Bancar CaixaBank (Anual & Lunar)")
+st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 
-# 1. Funcție de clasificare pe categorii
-def clasifica_categorie(concepto, suma):
-    c = str(concepto).upper()
-    
-    # VENITURI
-    if suma > 0:
-        if "NOMINA" in c or "TRANSF. A SU FAVOR" in c:
-            return "💰 Salariu / Venit Principal"
-        elif "BIZUM" in c:
-            return "📲 Bizum Primit"
-        elif "INGRESO CAJERO" in c:
-            return "🏧 Depunere Numerar (Bancomat)"
-        elif "CONSTIT. PRESTAMO" in c:
-            return "🏦 Împrumut Bancar Primit"
-        elif "TRANSFER" in c:
-            return "🔄 Transfer Primit"
-        elif "AMAZON" in c or "PAYU" in c:
-            return "↩️ Rambursare Cumpărături"
-        else:
-            return "➕ Alte Venituri"
-            
-    # CHELTUIELI
-    else:
-        if "AEAT" in c or "EMBARGOS" in c or "AJUNTAMENT" in c or "REGISTRO PROPIEDA" in c:
-            return "🏛️ Taxe și Impozite (AEAT / Stat)"
-        elif "APLAZAM" in c or "PRESTAMO" in c or "PRS326" in c or "MYCARD" in c or "CRED " in c or "FINANCIE" in c:
-            return "🏦 Rate, Credite și Carduri"
-        elif "BIZUM" in c:
-            return "📲 Bizum Trimis"
-        elif "PAG NOMINAS" in c or "NOMINA" in c:
-            return "💼 Plăți Salarii / Transferuri"
-        elif any(k in c for k in ["ALDI", "MERCADONA", "CONSUM", "LIDL", "SUPER ", "MASYMAS", "UNIDE", "FORN"]):
-            return "🛒 Supermarket și Alimente"
-        elif any(k in c for k in ["ESTANC", "TABACOS", "EXPENDEDURIA", "MAQUINA VENDING"]):
-            return "🚬 Tutun / Estanco"
-        elif any(k in c for k in ["GENERALI", "MULTISEGUROS", "MYBOX"]):
-            return "🛡️ Asigurări"
-        elif any(k in c for k in ["PLENERGY", "E.S.", "PARKING", "ORA BENIDORM"]):
-            return "⛽ Combustibil și Parcare"
-        elif any(k in c for k in ["MCDONALD", "KFC", "BAR ", "KEBAB", "CAFE", "COPACABANA", "JIAN FANG", "DUMBRAVA", "PELUQUER", "ARENAL", "OCEANOGRA", "DELFINARIO", "HUMEDALES"]):
-            return "🍔 Restaurante, Timp Liber și Îngrijire"
-        elif any(k in c for k in ["AMAZON", "LEROY MERLIN", "PEPCO", "AZULEJOS", "PAYU", "NETFLIX"]):
-            return "📦 Cumpărături Online, Casă și Abonamente"
-        elif "REINT.CAJERO" in c:
-            return "🏧 Retragere Numerar"
-        elif "REVOLUT" in c or "TRANSFER" in c or c.startswith("IRF") or c.startswith("OBA") or c == "A":
-            return "🔄 Transferuri / Revolut"
-        else:
-            return "📌 Alte Cheltuieli"
+# --- DATELE BRUTE ---
+csv_data = """Tiker,Companie,Acțiuni,"Preț
+mediu",Sector,"RSI
+(14)","vs SMA
+200 %","Preț
+curent",Mon.,"Valoare
+investită","Valoare
+piață",Divid.,"Divid. /
+an (Est.)","Div.
+%","YoC
+%","Profit /
+Pierdere","Rand.
+%","Pond.
+%",DECIZIE,PRIORITATE,OBSERVAȚII / CE VERIFICI
+LYB,LyondellBasell,5.5,51.39,Materials,32.6,-15.98%,53.04,USD,260.09,268.44,25.61,13.97,5.20%,5.37%,33.97,+13.06%,+9.66%,NU MĂRI,Ridicată,Ciclicitate chimică; dividend redus anterior; reevaluează fluxul de numerar și datorie.
+ARE,Alexandria Real Estate,7,58.88,Real Estate,38.7,-16.60%,39.17,USD,379.3,252.31,15.9,18.55,7.35%,4.89%,-111.09,-29.29%,+9.08%,REEVALUARE / POSIBILĂ REDUCERE,Foarte ridicată,"Pondere mare și pierdere importantă; verifică FFO, ocupare, refinanțări și datorie."
+GLAD,Gladstone Capital,12,18.11,Financials,38.1,-3.03%,17.59,USD,199.98,194.24,1.69,21.86,11.26%,10.93%,-4.06,-2.03%,+6.99%,NU MĂRI,Ridicată,"Randament mare; urmărește NII, NAV, credite neperformante și acoperirea dividendului."
+NVO,Novo Nordisk,5,43.41,Healthcare,51.6,-3.00%,40.74,USD,199.74,187.44,6.17,8.53,4.55%,4.27%,-6.13,-3.07%,+6.75%,PĂSTREAZĂ; ACUMULARE GRADUALĂ,Medie,"Creștere și competiție; urmărește vânzările, marjele și cota de piață."
+RHM.DE,Rheinmetall,0.2,923.84,Industrials,43.8,-31.59%,778.20,EUR,184.77,155.64,0.35,2.3,1.48%,1.24%,-28.78,-15.58%,+5.60%,PĂSTREAZĂ; NU MĂRI AUTOMAT,Medie,Expunere industrială/de apărare; risc de evaluare și volatilitate.
+INTC,Intel,3,19.81,Technology,39.8,-37.24%,55.35,USD,54.69,152.8,0,0,,,98.11,+179.40%,+5.50%,PĂSTREAZĂ,Medie,"Redresare operațională, dar investiții mari și risc de execuție."
+CMCSA,Comcast,6,24.77,Communication Services,69.3,+9.71%,27.31,USD,136.75,150.78,4.17,7.29,4.83%,5.33%,18.2,+13.31%,+5.43%,PĂSTREAZĂ; NU MĂRI,Medie,Afacere matură; urmărește fluxul de numerar și pierderea abonaților.
+KHC,Kraft Heinz,5,23.65,Consumer Staples,55.2,+8.94%,25.34,USD,108.82,116.59,4.58,7.36,6.31%,6.76%,12.35,+11.35%,+4.20%,NU MĂRI,Ridicată,Presiune pe vânzări și profit operațional; verifică sustenabilitatea dividendului.
+BATS.L,British American Tobacco,2,30.50,Consumer Staples,55.5,+4.67%,46.24,GBP,73.09,110.81,9.83,5.84,5.27%,7.99%,47.55,+65.06%,+3.99%,PĂSTREAZĂ,Medie,Dividend și numerar atractive; risc de reglementare și tranziție de produs.
+ZTS,Zoetis,1,85.07,Healthcare,57.6,-3.39%,83.98,USD,78.28,77.28,0.79,1.95,2.52%,2.49%,-0.21,-0.27%,+2.78%,PĂSTREAZĂ; AȘTEAPTĂ,Medie,"Companie de calitate, dar urmărește redresarea creșterii și marjelor."
+ISLN.L,iShares Physical Silver ETC,1.869,50.02,Commodities,45.1,-30.57%,42.97,USD,86.03,73.9,0,0,,,-12.13,-14.10%,+2.66%,PĂSTREAZĂ LIMITAT,Medie,Expunere la argint; volatilă și fără venit din dividende.
+VETH.DE,VanEck Ethereum ETN,9,10.64,Crypto / ETN,29.2,-27.54%,8.01,EUR,95.8,72.13,0,0,,,-23.67,-24.71%,+2.60%,NU MĂRI,Ridicată,ETN crypto cu risc ridicat și costuri; verifică prospectul și emitentul.
+VICI,VICI Properties,3,29.07,Real Estate,46.4,-6.06%,24.27,USD,80.25,67,3.98,5,7.46%,6.23%,-9.27,-11.55%,+2.41%,PĂSTREAZĂ; ACUMULARE MICĂ,Medie,"REIT cu venituri contractuale; urmărește AFFO, leverage și dobânzi."
+MCD,McDonald's,0.25,278.00,Consumer Discretionary,64.1,+3.50%,283.35,USD,63.95,65.18,0.68,1.73,2.65%,2.70%,1.91,+2.99%,+2.35%,PĂSTREAZĂ,Scăzută,Afacere globală matură; urmărește evaluarea și creșterea comparabilă.
+SPYD.DE,SPDR S&P US Dividend Aristocrats,0.75,68.01,ETF,60.4,+12.45%,82.82,EUR,51.01,62.11,1.86,1.13,1.82%,2.22%,12.97,+25.42%,+2.24%,PĂSTREAZĂ; ACUMULARE SELECTIVĂ,Medie,"ETF orientat spre dividende; verifică indexul, costul și concentrarea."
+UGI,UGI Corporation,2,31.89,Utilities,27.4,-7.68%,33.15,USD,58.68,61.01,3.32,2.76,4.52%,4.70%,5.65,+9.63%,+2.20%,PĂSTREAZĂ; NU MĂRI,Medie,"Utilități/energie; urmărește datorie, flux de numerar și profit ajustat."
+VT0P.DE,VanEck Crypto Leaders ETN,12,5.74,Crypto / ETN,28.6,-25.65%,4.89,EUR,68.89,58.67,0,0,,,-10.22,-14.84%,+2.11%,REDU / VERIFICĂ PROSPECTUL,Ridicată,Instrument cu risc de emitent/structură; verifică exact activul suport și leverage.
+O,Realty Income,1,57.20,Real Estate,54.7,-0.86%,59.26,USD,52.63,54.53,3.38,2.99,5.49%,5.69%,5.28,+10.03%,+1.96%,PĂSTREAZĂ,Medie,"REIT lunar; monitorizează AFFO, datorie și costul finanțării."
+PFE,Pfizer,2,23.62,Healthcare,51.4,+8.80%,28.73,USD,43.48,52.87,3.84,3.17,5.99%,7.28%,13.24,+30.44%,+1.90%,PĂSTREAZĂ; NU MĂRI,Medie,"Dividend atractiv, dar creștere și expirări de brevete de urmărit."
+VBTC.DE,VanEck Bitcoin ETN,2,30.58,Crypto / ETN,27.4,-28.61%,23.44,EUR,61.17,46.88,0,0,,,-14.28,-23.35%,+1.69%,PĂSTREAZĂ LIMITAT,Ridicată,Expunere Bitcoin; volatilitate mare. Nu depăși limita crypto stabilită.
+ABF.L,Associated British Foods,2,18.83,Consumer Staples,39.1,-0.35%,19.19,GBP,45.13,45.99,1.92,1.51,3.28%,3.35%,2.78,+6.15%,+1.66%,PĂSTREAZĂ; MONITORIZEAZĂ,Medie,"Diversificată, dar profit operațional sub presiune."
+VZ,Verizon,1,40.45,Communication Services,67.9,+6.46%,49.03,USD,37.22,45.12,2.06,2.59,5.74%,6.96%,9.96,+26.75%,+1.62%,PĂSTREAZĂ; NU MĂRI,Medie,Dividend ridicat; urmărește datoria și fluxul de numerar.
+NKE,Nike,1.4001,48.65,Consumer Discretionary,42.8,-17.42%,34.38,USD,62.68,44.29,1.39,2.11,4.77%,3.37%,-17,-27.12%,+1.59%,AȘTEAPTĂ REDRESAREA,Medie,"Redresare incompletă; urmărește stocurile, marjele și vânzările."
+TGT,Target,0.25,87.12,Consumer Discretionary,59.3,+24.46%,173.68,USD,20.04,39.96,1,1.06,2.65%,5.28%,20.91,+104.35%,+1.44%,PĂSTREAZĂ; MONITORIZEAZĂ,Medie,Redresare comercială; separă îmbunătățirea operațională de efectele excepționale.
+PEP,PepsiCo,0.3,134.83,Consumer Staples,45.9,-2.56%,137.10,USD,37.22,37.85,1.85,1.62,4.28%,4.35%,2.48,+6.65%,+1.36%,PĂSTREAZĂ; ACUMULARE GRADUALĂ,Scăzută,Consum defensiv și dividend; cumpără la evaluare rezonabilă.
+CCCC,C4 Therapeutics,11,2.21,Healthcare,52,-4.85%,3.18,USD,22.42,32.19,0,0,,,9.77,+43.60%,+1.16%,REVIZUIRE SPECULATIVĂ,Ridicată,Poziție cu caracter speculativ; verifică lichiditatea și raportările.
+EGLN.L,iShares Physical Gold ETC,0.5,63.19,Commodities,52.4,-8.03%,67.43,USD,29.07,31.02,0,0,,,1.95,+6.71%,+1.12%,PĂSTREAZĂ; ALEGERE UNICĂ AUR,Medie,Expunere aur; evită dublarea inutilă cu SGLD.
+BMY,Bristol-Myers Squibb,0.5,43.76,Healthcare,50,+4.01%,62.08,USD,20.13,28.56,1.11,1.16,4.06%,5.76%,9.54,+47.38%,+1.03%,PĂSTREAZĂ; MONITORIZEAZĂ,Medie,"Urmărește pipeline-ul, expirările de brevete și fluxul de numerar."
+SXR8.DE,iShares Core S&P 500 ETF,0.0395,601.51,ETF,46.7,+3.23%,718.30,EUR,23.76,28.37,0,0,,,4.61,+19.42%,+1.02%,CUMPĂRARE PRIORITARĂ,Scăzută,ETF nucleu diversificat S&P 500; atenție la concentrarea pe mega-cap.
+SXRV.DE,iShares NASDAQ 100 ETF,0.0187,"1,138.39",ETF,45.8,-1.44%,"1,399.60",EUR,21.29,26.17,0,0,,,4.88,+22.95%,+0.94%,PĂSTREAZĂ; NU PRIORITIZA,Medie,Suprapunere importantă cu SXR8 și concentrare tehnologică.
+OXY,Occidental Petroleum,0.5,40.03,Energy,40.3,-4.68%,54.42,USD,18.42,25.04,0.5,0.48,1.91%,2.60%,7.12,+38.66%,+0.90%,PĂSTREAZĂ; MONITORIZEAZĂ,Medie,Ciclicitate petrol; urmărește prețul petrolului și reducerea datoriei.
+SGLD.L,Invesco Physical Gold ETC,0.0731,366.99,Commodities,49.4,-12.83%,363.21,USD,24.69,24.43,0,0,,,-0.25,-1.03%,+0.88%,ALEGE EGLN SAU SGLD,Medie,"Dublură de expunere la aur; compară costul, spread-ul și structura."
+F,Ford Motor,2,9.15,Consumer Discretionary,47.9,-8.20%,11.79,USD,16.84,21.7,1.82,1.1,5.09%,6.56%,6.68,+39.66%,+0.78%,PĂSTREAZĂ MIC; NU MĂRI,Ridicată,"Ciclicitate auto, marje și tranziție EV."
+COPX.L,Global X Copper Miners ETF,0.3536,55.48,ETF,44.3,-21.16%,49.65,USD,18.05,16.15,0,0,,,-1.9,-10.51%,+0.58%,PĂSTREAZĂ SPECULATIV,Ridicată,ETF mineri cupru; volatilitate și risc ciclic.
+URNU.DE,Global X Uranium ETF,0.9023,19.19,ETF,45,-31.31%,15.83,EUR,17.32,14.29,0,0,,,-3.03,-17.49%,+0.51%,NU MĂRI,Ridicată,Expunere tematică uraniu; volatilitate și risc de evaluare.
+SAB.MC,Banco Sabadell,4,2.97,Financials,48,+10.08%,3.55,EUR,11.88,14.19,1.62,2.28,16.07%,19.19%,3.93,+33.06%,+0.51%,PĂSTREAZĂ; MONITORIZEAZĂ,Medie,"Bancă; urmărește marja netă de dobândă, creditele neperformante și evaluarea."
+SOFI,SoFi Technologies,1,18.67,Financials,39.2,-22.01%,13.08,USD,17.18,12.04,0,0,,,-5.14,-29.94%,+0.43%,PĂSTREAZĂ MIC; NU MĂRI,Ridicată,"Creștere, dar volatilitate și risc de evaluare; poziție speculativă."
+MPW,Medical Properties Trust,3,4.74,Real Estate,,,1.9400,USD,13.09,5.36,1.1,0,,,-6.63,-50.67%,+0.19%,REEVALUARE / POSIBILĂ IEȘIRE,Foarte ridicată,Risc imobiliar/finanțare și istoric de dividend sub presiune.
+TISG.MI,The Italian Sea Group,6,1.7500,Industrials,24.2,-49.15%,0.6050,EUR,10.5,3.63,0,0,,,-6.87,-65.43%,+0.13%,REEVALUARE / POSIBILĂ IEȘIRE,Foarte ridicată,Pierdere mare în CSV; cere verificare fundamentală și lichiditate.
+ICU,SeaStar Medical,2,5.68,Healthcare,23.9,-81.82%,0.5760,USD,10.45,1.06,0,0,,,-9.39,-89.85%,+0.04%,REEVALUARE / POSIBILĂ IEȘIRE,Foarte ridicată,"Pierdere extremă; verifică diluarea, numerarul și continuitatea activității."
+YYAI,AiRWA,0.0375,"1,198.82",Technology,42.2,-99.71%,0.7160,USD,41.37,0.02,0,0,,,-41.34,-99.94%,+0.00%,REEVALUARE / POSIBILĂ IEȘIRE,Foarte ridicată,Pierdere extremă; verifică dacă instrumentul mai este lichid și situația emitentului."""
 
-# 2. Procesare CSV CaixaBank
-def proceseaza_fisiere_csv(lista_fisiere):
-    toate_df = []
-    
-    for fisier in lista_fisiere:
-        continut = fisier.getvalue().decode("utf-8", errors="ignore")
-        linii = [l for l in continut.splitlines() if l.strip() and l.strip() != ";;;"]
-        
-        start_row = 0
-        for i, linie in enumerate(linii):
-            if "Concepto;Fecha;Importe" in linie or "Concepto,Fecha,Importe" in linie:
-                start_row = i
-                break
-                
-        sep = ";" if ";" in linii[start_row] else ","
-        df = pd.read_csv(io.StringIO("\n".join(linii[start_row:])), sep=sep)
-        df = df.dropna(subset=["Concepto", "Fecha", "Importe"])
-        toate_df.append(df)
-        
-    df_total = pd.concat(toate_df, ignore_index=True)
-    
-    def curata_numar(val):
-        s = str(val).replace("EUR", "").replace("€", "").strip()
-        if "," in s and "." in s:
-            s = s.replace(".", "").replace(",", ".")
-        elif "," in s:
-            s = s.replace(",", ".")
-        return float(s)
+plan_data = """PLAN LUNAR – 300 EUR,SUMĂ EUR,PONDERE,INSTRUMENT / ROL,REGULĂ
+SXR8.DE,165,0.55,ETF S&P 500 – nucleu,Cumpără lunar; fracțiuni dacă brokerul permite.
+SPYD.DE,60,0.2,ETF dividende,"Verifică distribuțiile, costurile și concentrarea."
+PEP,30,0.1,Acțiune defensivă,Cumpără numai dacă prețul și evaluarea sunt rezonabile.
+VICI,15,0.05,REIT / venit,"Urmărește AFFO, leverage și refinanțări."
+EGLN.L,15,0.05,Aur / diversificare,Nu dubla expunerea cu SGLD.L; alege un singur ETC.
+REZERVĂ,15,0.05,Numerar,Păstrează pentru comisioane sau oportunități.
+TOTAL,300.00 €,100%,,Total lunar: 300 EUR."""
 
-    df_total["Suma (€)"] = df_total["Importe"].apply(curata_numar)
-    if "Saldo" in df_total.columns:
-        df_total["Sold Banca (€)"] = df_total["Saldo"].apply(curata_numar)
-        
-    df_total["Tip"] = df_total["Suma (€)"].apply(lambda x: "Venit" if x > 0 else "Cheltuiala")
-    df_total["Categorie"] = df_total.apply(lambda r: clasifica_categorie(r["Concepto"], r["Suma (€)"]), axis=1)
-    df_total["Data_dt"] = pd.to_datetime(df_total["Fecha"], format="%d/%m/%Y", errors="coerce")
-    df_total = df_total.dropna(subset=["Data_dt"])
-    
-    df_total["An"] = df_total["Data_dt"].dt.year.astype(str)
-    df_total["Nr_Luna"] = df_total["Data_dt"].dt.month
-    
-    nume_luni = {
-        1: "01 - Ianuarie", 2: "02 - Februarie", 3: "03 - Martie", 4: "04 - Aprilie",
-        5: "05 - Mai", 6: "06 - Iunie", 7: "07 - Iulie", 8: "08 - August",
-        9: "09 - Septembrie", 10: "10 - Octombrie", 11: "11 - Noiembrie", 12: "12 - Decembrie"
-    }
-    df_total["Luna"] = df_total["Nr_Luna"].map(nume_luni)
-    
-    coloane_dup = ["Fecha", "Concepto", "Suma (€)"]
-    if "Sold Banca (€)" in df_total.columns:
-        coloane_dup.append("Sold Banca (€)")
-    df_total = df_total.drop_duplicates(subset=coloane_dup)
-    
-    coloane_finale = ["Fecha", "An", "Luna", "Concepto", "Categorie", "Tip", "Suma (€)"]
-    if "Sold Banca (€)" in df_total.columns:
-        coloane_finale.append("Sold Banca (€)")
-        
-    return df_total[coloane_finale].rename(columns={"Fecha": "Data", "Concepto": "Descriere"})
-
-# 3. Interfața de încărcare
-fisiere = st.file_uploader("📂 Încarcă unul sau mai multe fișiere CSV de la CaixaBank", type=["csv"], accept_multiple_files=True)
-
-if fisiere:
-    df = proceseaza_fisiere_csv(fisiere)
-    
-    # PASUL 1: Alegerea Anului
-    ani_disponibili = sorted(df["An"].unique().tolist(), reverse=True)
-    an_selectat = st.selectbox("📆 1. Alege Anul:", ani_disponibili)
-    df_an = df[df["An"] == an_selectat].copy()
-    
-    st.subheader(f"📊 Situația Lunară pe Anul {an_selectat}")
-    sumar_lunar = df_an.groupby("Luna").apply(lambda g: pd.Series({"Venituri (€)": g[g["Suma (€)"] > 0]["Suma (€)"].sum(), "Cheltuieli (€)": g[g["Suma (€)"] < 0]["Suma (€)"].sum(), "Diferență Netă (€)": g["Suma (€)"].sum(), "Nr. Tranzacții": len(g)})).reset_index().sort_values("Luna")
-    
-    col_tabel_an, col_grafic_an = st.columns([1.2, 1])
-    with col_tabel_an:
-        st.dataframe(sumar_lunar, use_container_width=True, hide_index=True)
-    with col_grafic_an:
-        grafic_df = sumar_lunar.set_index("Luna")[["Venituri (€)", "Cheltuieli (€)"]].copy()
-        grafic_df["Cheltuieli (€)"] = grafic_df["Cheltuieli (€)"].abs()
-        st.bar_chart(grafic_df)
-
-    st.divider()
-
-    # PASUL 2: Alegerea Lunii
-    luni_din_an = ["Tot anul " + an_selectat] + sorted(df_an["Luna"].unique().tolist(), reverse=True)
-    luna_selectata = st.selectbox(f"📅 2. Intră pe o lună din {an_selectat} pentru detalii:", luni_din_an)
-    
-    if luna_selectata.startswith("Tot anul"):
-        df_afisat = df_an.copy()
-    else:
-        df_afisat = df_an[df_an["Luna"] == luna_selectata].copy()
-
-    # Metrici
-    venituri = df_afisat[df_afisat["Suma (€)"] > 0]["Suma (€)"].sum()
-    cheltuieli = df_afisat[df_afisat["Suma (€)"] < 0]["Suma (€)"].sum()
-    balanta = venituri + cheltuieli
-
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Venituri", f"{venituri:,.2f} €")
-    c2.metric("Total Cheltuieli", f"{cheltuieli:,.2f} €")
-    c3.metric("Diferență Netă", f"{balanta:,.2f} €")
-    if "Sold Banca (€)" in df_afisat.columns and not df_afisat.empty:
-        sold_ultim = float(next(iter(df_afisat["Sold Banca (€)"])))
-        c4.metric("Sold Final Perioadă", f"{sold_ultim:,.2f} €")
-
-    st.info("💡 **Sfat:** Dă click pe căsuța din stânga oricărei categorii din tabelele de mai jos pentru a vedea exact ce plăți sau încasări conține!")
-
-    # Tabele interactive pe categorii
-    col_st, col_dr = st.columns(2)
-    
-    with col_st:
-        st.subheader(f"📉 Cheltuieli pe Categorii ({luna_selectata})")
-        df_ch = df_afisat[df_afisat["Suma (€)"] < 0].groupby("Categorie")["Suma (€)"].agg(["count", "sum"]).reset_index()
-        df_ch.columns = ["Categorie", "Nr. Plăți", "Total (€)"]
-        df_ch = df_ch.sort_values(by="Total (€)", ascending=True).reset_index(drop=True)
-        event_ch = st.dataframe(df_ch, use_container_width=True, hide_index=True, on_select="rerun", selection_mode="single-row", key="tabel_cheltuieli")
-
-    with col_dr:
-        st.subheader(f"📈 Venituri pe Categorii ({luna_selectata})")
-        df_ven = df_afisat[df_afisat["Suma (€)"] > 0].groupby("Categorie")["Suma (€)"].agg(["count", "sum"]).reset_index()
-        df_ven.columns = ["Categorie", "Nr. Încasări", "Total (€)"]
-        df_ven = df_ven.sort_values(by="Total (€)", ascending=False).reset_index(drop=True)
-        event_ven = st.dataframe(df_ven, use_container_width=True, hide_index=True, on_select="rerun", selection_mode="single-row", key="tabel_venituri")
-
-    # Afișarea detaliilor pentru categoria selectată cu click
-    cat_selectata = None
-    if len(event_ch.selection.rows) > 0:
-        idx = next(iter(event_ch.selection.rows))
-        cat_selectata = df_ch.loc[idx, "Categorie"]
-    elif len(event_ven.selection.rows) > 0:
-        idx = next(iter(event_ven.selection.rows))
-        cat_selectata = df_ven.loc[idx, "Categorie"]
-
-    if cat_selectata:
-        st.success(f"🔍 **Detalii pentru categoria: {cat_selectata}**")
-        df_detalii = df_afisat[df_afisat["Categorie"] == cat_selectata]
-        st.dataframe(df_detalii, use_container_width=True, hide_index=True)
-
-    st.divider()
-
-    # Tabelul complet al tranzacțiilor și buton descărcare
-    st.subheader(f"📋 Toate Tranzacțiile ({luna_selectata})")
-    st.dataframe(df_afisat, use_container_width=True, hide_index=True)
-    st.download_button("📥 Descarcă Raport CSV", data=df_afisat.to_csv(index=False, sep=";").encode("utf-8-sig"), file_name="Raport_CaixaBank.csv", mime="text/csv")
-else:
-    st.info("Încarcă unul sau mai multe fișiere CSV descărcate din CaixaBank pentru a vedea situația pe ani și luni.")
+preturi_data = """INSTRUMENT,PREȚ CSV / REFERINȚĂ,ZONA 1,ZONA 2,ZONA 3,MONEDĂ,NOTĂ
