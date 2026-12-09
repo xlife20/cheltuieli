@@ -3,8 +3,6 @@ import io
 import zipfile
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
-import yfinance as yf
 
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 
@@ -35,13 +33,13 @@ date_recomandat = [
     ["BMY", "US1101221083", "Bristol-Myers Squibb", "Acțiune Pharma (Deținută)", "Individual", 20.13, 28.56, "USD", 9.54, 62.08, 60.0, 58.0, "Păstrează; monitorizează"],
     ["OXY", "US6745991058", "Occidental Petroleum", "Acțiune Energie (Deținută)", "Individual", 18.42, 25.04, "USD", 7.12, 54.42, 52.5, 50.5, "Păstrează; ciclicitate petrol"]
 ]
+
 coloane_portofoliu = [
     "Tiker", "Companie", "Acțiuni", "Preț mediu", "Sector", "RSI (14)",
     "vs SMA 200 %", "Preț curent", "Mon.", "Valoare investită", "Valoare piață",
     "Divid.", "Divid. / an (Est.)", "Div. %", "YoC %", "Profit / Pierdere",
     "Rand. %", "Pond. %", "DECIZIE", "PRIORITATE", "OBSERVAȚII / CE VERIFICI"
 ]
-
 date_portofoliu = [
     ["LYB", "LyondellBasell", 5.5, 51.39, "Materials", 32.6, -15.98, 53.04, "USD", 260.09, 268.44, 25.61, 13.97, 5.20, 5.37, 33.97, 13.06, 9.66, "NU MĂRI", "Ridicată", "Ciclicitate chimică; dividend redus anterior; reevaluează fluxul de numerar și datorie."],
     ["ARE", "Alexandria Real Estate", 7.0, 58.88, "Real Estate", 38.7, -16.60, 39.17, "USD", 379.30, 252.31, 15.90, 18.55, 7.35, 4.89, -111.09, -29.29, 9.08, "REEVALUARE / POSIBILĂ REDUCERE", "Foarte ridicată", "Pondere mare și pierdere importantă; verifică FFO, ocupare, refinanțări și datorie."],
@@ -79,15 +77,15 @@ date_portofoliu = [
     ["COPX.L", "Global X Copper Miners ETF", 0.3536, 55.48, "ETF", 44.3, -21.16, 49.65, "USD", 18.05, 16.15, 0.0, 0.0, None, None, -1.90, -10.51, 0.58, "PĂSTREAZĂ SPECULATIV", "Ridicată", "ETF mineri cupru; volatilitate și risc ciclic."],
     ["URNU.DE", "Global X Uranium ETF", 0.9023, 19.19, "ETF", 45.0, -31.31, 15.83, "EUR", 17.32, 14.29, 0.0, 0.0, None, None, -3.03, -17.49, 0.51, "NU MĂRI", "Ridicată", "Expunere tematică uraniu; volatilitate și risc de evaluare."],
     ["SAB.MC", "Banco Sabadell", 4.0, 2.97, "Financials", 48.0, 10.08, 3.55, "EUR", 11.88, 14.19, 1.62, 2.28, 16.07, 19.19, 3.93, 33.06, 0.51, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Bancă; urmărește marja netă de dobândă, creditele neperformante și evaluarea."],
-        ["SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."],
+    ["SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."],
     ["MPW", "Medical Properties Trust", 3.0, 4.74, "Real Estate", None, None, 1.94, "USD", 13.09, 5.36, 1.10, 0.0, None, None, -6.63, -50.67, 0.19, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Risc imobiliar/finanțare și istoric de dividend sub presiune."],
     ["TISG.MI", "The Italian Sea Group", 6.0, 1.75, "Industrials", 24.2, -49.15, 0.605, "EUR", 10.50, 3.63, 0.0, 0.0, None, None, -6.87, -65.43, 0.13, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere mare în CSV; cere verificare fundamentală și lichiditate."],
     ["ICU", "SeaStar Medical", 2.0, 5.68, "Healthcare", 23.9, -81.82, 0.576, "USD", 10.45, 1.06, 0.0, 0.0, None, None, -9.39, -89.85, 0.04, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică diluarea, numerarul și continuitatea activității."],
     ["YYAI", "AiRWA", 0.0375, 1198.82, "Technology", 42.2, -99.71, 0.716, "USD", 41.37, 0.02, 0.0, 0.0, None, None, -41.34, -99.94, 0.00, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică dacă instrumentul mai este lichid și situația emitentului."]
 ]
-
 df_recomandat_baza = pd.DataFrame(date_recomandat, columns=coloane_recomandat)
 df_portofoliu_baza = pd.DataFrame(date_portofoliu, columns=coloane_portofoliu)
+
 def curata_simbol(simbol):
     s = str(simbol).strip().upper()
     return s.split(".")[0] if "." in s else s
@@ -192,97 +190,23 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
 
     return df_rec, df_port, prima_data, len(actualizari), foi_citite
 
-@st.cache_data(ttl=60, show_spinner=False)
-def preia_date_piata_live(lista_tikere):
-    rezultate = {"fx_usd": 0.92, "fx_gbp": 1.17, "preturi": {}}
-    toate = list(set(lista_tikere + ["EURUSD=X", "EURGBP=X"]))
-    try:
-        df_hist = yf.download(toate, period="1y", interval="1d", group_by="ticker", progress=False, threads=True)
-        if not df_hist.empty:
-            if "EURUSD=X" in df_hist and not df_hist["EURUSD=X"]["Close"].dropna().empty:
-                eur_usd = float(df_hist["EURUSD=X"]["Close"].dropna().values[-1])
-                if eur_usd > 0:
-                    rezultate["fx_usd"] = round(1.0 / eur_usd, 4)
-            if "EURGBP=X" in df_hist and not df_hist["EURGBP=X"]["Close"].dropna().empty:
-                eur_gbp = float(df_hist["EURGBP=X"]["Close"].dropna().values[-1])
-                if eur_gbp > 0:
-                    rezultate["fx_gbp"] = round(1.0 / eur_gbp, 4)
+st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
-            for tk in lista_tikere:
-                if tk in df_hist:
-                    closes = df_hist[tk]["Close"].dropna()
-                    if not closes.empty:
-                        pret = float(closes.values[-1])
-                        if tk.endswith(".L") and tk not in ["ISLN.L", "EGLN.L", "SGLD.L", "COPX.L"] and pret > 100:
-                            pret = pret / 100.0
-                        sma200 = float(closes.tail(200).mean()) if len(closes) >= 200 else float(closes.mean())
-                        vs_sma = ((pret - sma200) / sma200 * 100.0) if sma200 > 0 else 0.0
-                        delta = closes.diff()
-                        gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
-                        loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
-                        rs = gain / loss
-                        rsi_val = float((100 - (100 / (1 + rs))).values[-1]) if not loss.empty and loss.values[-1] != 0 else 50.0
-                        rezultate["preturi"][tk] = {
-                            "pret": round(pret, 4),
-                            "rsi": round(rsi_val, 1),
-                            "vs_sma": round(vs_sma, 2)
-                        }
-    except Exception:
-        pass
-    return rezultate
-
-def afiseaza_tabel_antracit(df_in, formatari=None):
-    df_show = df_in.copy()
-    if formatari:
-        for col, fmt in formatari.items():
-            if col in df_show.columns:
-                df_show[col] = df_show[col].apply(
-                    lambda v: fmt.format(v) if pd.notna(v) and isinstance(v, (int, float)) else ("—" if pd.isna(v) else v)
-                )
-    df_show = df_show.fillna("—")
-    html_tbl = df_show.to_html(index=False, classes="tabel-antracit", border=0)
-    st.markdown(f"<div class='tabel-antracit-wrap'>{html_tbl}</div>", unsafe_allow_html=True)
-
-css_stil = (
-    "<style>"
-    ".stApp { background-color: #24262b !important; color: #ffffff !important; }"
-    "[data-testid='stHeader'] { background-color: #24262b !important; }"
-    ".block-container { padding-top: 2.6rem !important; padding-bottom: 1rem !important; color: #ffffff !important; }"
-    "h1, h2, h3, p, span, label, div { color: #ffffff; }"
-    "hr { margin-top: 0.8rem !important; margin-bottom: 0.8rem !important; border-color: #3f434a !important; }"
-    ".card-kpi { border: 2px solid #000000; border-radius: 6px; padding: 8px 12px; text-align: center; background-color: #000000; height: 76px; display: flex; flex-direction: column; justify-content: center; }"
-    ".card-label { font-size: 0.82rem; color: #ffffff !important; opacity: 0.85; margin-bottom: 2px; }"
-    ".card-val { font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: #ffffff; }"
-    ".data-mare { font-size: 1.65rem; font-weight: 600; padding-top: 20px; white-space: nowrap; color: #ffffff !important; }"
-    ".pill-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 10px; }"
-    ".timp-pill { display: inline-flex; align-items: center; justify-content: center; background-color: rgba(34, 197, 94, 0.2); color: #4ade80 !important; padding: 4px 12px; border-radius: 14px; font-size: 0.85rem; font-weight: 600; width: 175px; white-space: nowrap; }"
-    "div.stButton > button { background-color: #000000 !important; color: #ffffff !important; border: 1px solid #000000 !important; }"
-    "div.stButton > button:hover { background-color: #141518 !important; color: #ffffff !important; border: 1px solid #4ade80 !important; }"
-    ".tabel-antracit-wrap { width: 100%; overflow-x: auto; border: 2px solid #000000; border-radius: 6px; background-color: #24262b; margin-bottom: 1rem; }"
-       "table.tabel-antracit { width: 100%; border-collapse: collapse; background-color: #24262b !important; color: #ffffff !important; font-size: 0.86rem; }"
-    "table.tabel-antracit th { background-color: #1b1d21 !important; color: #ffffff !important; font-weight: 700; text-align: left; padding: 8px 10px; border-bottom: 2px solid #000000 !important; border-right: 1px solid #000000 !important; white-space: nowrap; }"
-    "table.tabel-antracit td { background-color: #24262b !important; color: #ffffff !important; padding: 7px 10px; border-bottom: 1px solid #000000 !important; border-right: 1px solid #000000 !important; white-space: nowrap; }"
-    "table.tabel-antracit tr:hover td { background-color: #2e3138 !important; }"
-    "</style>"
+fisier_incarcat = st.file_uploader(
+    "📤 Importă Raport XTB (.zip, .xlsx, .csv) — actualizează automat data startului și doar pozițiile deja deținute:",
+    type=["zip", "xlsx", "csv"]
 )
-st.markdown(css_stil, unsafe_allow_html=True)
-
-if "arata_import" not in st.session_state:
-    st.session_state.arata_import = False
-if "sectiune_activa" not in st.session_state:
-    st.session_state.sectiune_activa = None
 
 df_recomandat = df_recomandat_baza.copy()
 df_portofoliu = df_portofoliu_baza.copy()
 data_start_detectata = DATA_PRIMA_INVESTITIE
 
-if "fisier_bytes" in st.session_state:
-    tabele_gasite = list()
-    nume = st.session_state["fisier_nume"]
-    buf = io.BytesIO(st.session_state["fisier_bytes"])
+if fisier_incarcat is not None:
+    tabele_gasite = []
+    nume = fisier_incarcat.name.lower()
     try:
         if nume.endswith(".zip"):
-            with zipfile.ZipFile(buf) as zf:
+            with zipfile.ZipFile(fisier_incarcat) as zf:
                 for entry in zf.namelist():
                     if entry.lower().endswith(".xlsx") and not entry.startswith("__MACOSX"):
                         with zf.open(entry) as f:
@@ -293,223 +217,69 @@ if "fisier_bytes" in st.session_state:
                         with zf.open(entry) as f:
                             tabele_gasite.append((entry, pd.read_csv(f, header=None)))
         elif nume.endswith(".xlsx"):
-            xls = pd.ExcelFile(buf)
+            xls = pd.ExcelFile(fisier_incarcat)
             for sheet in xls.sheet_names:
                 tabele_gasite.append((sheet, pd.read_excel(xls, sheet_name=sheet, header=None)))
         elif nume.endswith(".csv"):
-            tabele_gasite.append((nume, pd.read_csv(buf, header=None)))
+            tabele_gasite.append((nume, pd.read_csv(fisier_incarcat, header=None)))
 
         df_recomandat, df_portofoliu, data_start_detectata, nr_actualizate, nr_foi = proceseaza_tabele_import(
             tabele_gasite, df_recomandat, df_portofoliu
         )
+        st.success(
+            f"✅ Import finalizat din {nr_foi} foi Excel/CSV! Data primei investiții detectată: **{data_start_detectata}**. "
+            f"Au fost actualizate **{nr_actualizate} poziții existente**."
+        )
     except Exception as e:
         st.error(f"Eroare la citirea fișierului: {e}")
-
-toate_tikerele_live = list(set(df_portofoliu["Tiker"].tolist() + df_recomandat["Tiker"].tolist()))
-date_live = preia_date_piata_live(toate_tikerele_live)
-preturi_live = date_live.get("preturi", {})
-
-if preturi_live:
-    for idx, row in df_portofoliu.iterrows():
-        tk = row["Tiker"]
-        if tk in preturi_live:
-            p_nou = preturi_live[tk]["pret"]
-            df_portofoliu.loc[idx, "Preț curent"] = p_nou
-            df_portofoliu.loc[idx, "RSI (14)"] = preturi_live[tk]["rsi"]
-            df_portofoliu.loc[idx, "vs SMA 200 %"] = preturi_live[tk]["vs_sma"]
-            if row["Acțiuni"] > 0 and row["Preț mediu"] > 0:
-                val_noua = row["Valoare investită"] * (p_nou / row["Preț mediu"])
-                df_portofoliu.loc[idx, "Valoare piață"] = round(val_noua, 2)
-                df_portofoliu.loc[idx, "Profit / Pierdere"] = round(val_noua - row["Valoare investită"], 2)
-
-    for idx, row in df_recomandat.iterrows():
-        tk = row["Tiker"]
-        if tk in preturi_live and row["Investit Real"] > 0:
-            match_port = df_portofoliu[df_portofoliu["Tiker"] == tk]
-            if not match_port.empty:
-                df_recomandat.loc[idx, "Valoare Piață"] = float(match_port["Valoare piață"].values[0])
-                df_recomandat.loc[idx, "Profit / Pierdere"] = float(match_port["Profit / Pierdere"].values[0])
-
-azi = date.today()
-ani_t = azi.year - data_start_detectata.year
-luni_t = azi.month - data_start_detectata.month
-zile_t = azi.day - data_start_detectata.day
-if zile_t < 0:
-    luni_t -= 1
-    zile_t += 30
-if luni_t < 0:
-    ani_t -= 1
-    luni_t += 12
-
-text_ani = f"{ani_t} an" if ani_t == 1 else f"{ani_t} ani"
-text_luni = f"{luni_t} lună" if luni_t == 1 else f"{luni_t} luni"
-text_zile = f"{zile_t} zi" if zile_t == 1 else f"{zile_t} zile"
-
-fx_map = {"EUR": 1.0, "USD": date_live["fx_usd"], "GBP": date_live["fx_gbp"]}
-df_rec_calc = df_recomandat.copy()
-df_rec_calc["Investit EUR (Real)"] = df_rec_calc.apply(lambda r: r["Investit Real"] * fx_map[r["Mon."]], axis=1)
-df_rec_calc["Valoare EUR (Real)"] = df_rec_calc.apply(lambda r: r["Valoare Piață"] * fx_map[r["Mon."]], axis=1)
-
-real_investit_rec = float(df_rec_calc["Investit EUR (Real)"].sum())
-real_valoare_rec = float(df_rec_calc["Valoare EUR (Real)"].sum())
-real_profit_rec = real_valoare_rec - real_investit_rec
-real_pct_rec = (real_profit_rec / real_investit_rec * 100.0) if real_investit_rec > 0 else 0.0
-
-culoare_profit = "#22c55e" if real_profit_rec >= 0 else "#ef4444"
-
-col_d, col_t, col_inv, col_val, col_rand, col_prof = st.columns((1.05, 1.15, 1.15, 1.15, 1.05, 1.05))
-
-with col_d:
-    st.markdown(f"<div class='data-mare'>{data_start_detectata.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
-
-with col_t:
-    st.markdown(f"<div class='pill-stack'><div class='timp-pill'>&uarr; {text_ani}, {text_luni}, {text_zile}</div></div>", unsafe_allow_html=True)
-    components.html("<style>body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:sans-serif;}#btn-timer{width:175px;padding:4px 12px;border-radius:14px;background-color:#2563eb;color:#ffffff;border:none;font-size:0.85rem;font-weight:600;cursor:pointer;text-align:center;white-space:nowrap;}#btn-timer:hover{background-color:#1d4ed8;}</style><button id='btn-timer' onclick='window.parent.location.reload()'>60s</button><script>let sec=60;const btn=document.getElementById('btn-timer');setInterval(()=>{sec--;if(sec<=0){btn.innerText='0s';window.parent.location.reload();}else{btn.innerText=sec+'s';}},1000);</script>", height=30)
-
-with col_inv:
-    st.markdown(f"<div class='card-kpi'><div class='card-label'>Sumă Reală Investită</div><div class='card-val'>{real_investit_rec:.2f} €</div></div>", unsafe_allow_html=True)
-
-with col_val:
-    st.markdown(f"<div class='card-kpi'><div class='card-label'>Valoare Actuală</div><div class='card-val'>{real_valoare_rec:.2f} €</div></div>", unsafe_allow_html=True)
-
-with col_rand:
-    st.markdown(f"<div class='card-kpi'><div class='card-label'>Randament</div><div class='card-val'>{real_pct_rec:+.2f}%</div></div>", unsafe_allow_html=True)
-
-with col_prof:
-    st.markdown(f"<div class='card-kpi'><div class='card-label'>Profit</div><div class='card-val' style='color: {culoare_profit};'>{real_profit_rec:+.2f} €</div></div>", unsafe_allow_html=True)
-
-st.divider()
-
-b_rec, b_comp, b_imp = st.columns(3)
-with b_rec:
-    if st.button("⭐ Portofoliu Recomandat", use_container_width=True):
-        st.session_state.sectiune_activa = None if st.session_state.sectiune_activa == "recomandat" else "recomandat"
-with b_comp:
-    if st.button("📁 Portofoliu Complet", use_container_width=True):
-        st.session_state.sectiune_activa = None if st.session_state.sectiune_activa == "complet" else "complet"
-with b_imp:
-    if st.button("📤 Importă Raport XTB", use_container_width=True):
-        st.session_state.arata_import = not st.session_state.arata_import
-
-if st.session_state.arata_import:
-    fisier_incarcat = st.file_uploader(
-        "Încarcă arhiva .zip sau fișierele .xlsx / .csv descărcate din XTB:",
-        type=["zip", "xlsx", "csv"]
-    )
-    if fisier_incarcat is not None:
-        st.session_state["fisier_bytes"] = fisier_incarcat.getvalue()
-        st.session_state["fisier_nume"] = fisier_incarcat.name.lower()
-        st.rerun()
-    if "fisier_nume" in st.session_state:
-        st.success(f"✅ Raport încărcat: **{st.session_state['fisier_nume']}** (Data start: **{data_start_detectata}**)")
 
 nr_poz_rec = len(df_recomandat)
 nr_poz_rec_active = int((df_recomandat["Investit Real"] > 0).sum())
 nr_poz_rec_noi = nr_poz_rec - nr_poz_rec_active
 nr_poz_total = len(df_portofoliu)
 
-if st.session_state.sectiune_activa == "recomandat":
-    st.markdown(
-        f"<h3 style='text-align: center; margin-top: 0.4rem;'>⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții</h3>",
-        unsafe_allow_html=True
-    )
+tab1, tab2, tab3 = st.tabs([
+    f"⭐ Portofoliu Recomandat ({nr_poz_rec} Poziții) & Contor",
+    f"📁 Portofoliu Complet ({nr_poz_total} Poziții)",
+    "📖 Ghid & Reguli"
+])
 
-    df_tech = df_portofoliu[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]].copy()
-    df_rec_ext = df_rec_calc.merge(df_tech, on="Tiker", how="left")
-    df_rec_ext["Scadere_Mediu_%"] = (
-        (df_rec_ext["Preț curent"] - df_rec_ext["Preț mediu"]) / df_rec_ext["Preț mediu"] * 100.0
-    )
+with tab1:
+    st.subheader("⏱️ Contor & Valoare Reală Portofoliu")
 
-    optiuni_rec = [
-        "RSI < 30 & sub SMA 200",
-        "Scădere ≥ 5% vs Preț Mediu",
-        "Scădere ≥ 10% vs Preț Mediu",
-        "Scădere ≥ 15% vs Preț Mediu"
-    ]
-    if "filtre_rec_selectate" not in st.session_state:
-        st.session_state.filtre_rec_selectate = list()
+    c_set1, c_set2, c_set3 = st.columns(3)
+    with c_set1:
+        data_start = st.date_input("Data primei investiții în XTB:", value=data_start_detectata)
+    with c_set2:
+        curs_usd_eur = st.number_input("Curs conversie USD -> EUR:", min_value=0.50, max_value=1.50, value=0.92, step=0.01)
+    with c_set3:
+        curs_gbp_eur = st.number_input("Curs conversie GBP -> EUR:", min_value=0.80, max_value=1.80, value=1.17, step=0.01)
 
-    cols_r = st.columns(len(optiuni_rec))
-    for i, opt in enumerate(optiuni_rec):
-        este_activ = opt in st.session_state.filtre_rec_selectate
-        eticheta = f"✅ {opt}" if este_activ else opt
-        with cols_r[i]:
-            if st.button(eticheta, key=f"btn_rec_{i}", use_container_width=True):
-                if este_activ:
-                    st.session_state.filtre_rec_selectate.remove(opt)
-                else:
-                    st.session_state.filtre_rec_selectate.append(opt)
-                st.rerun()
+    fx_map = {"EUR": 1.0, "USD": curs_usd_eur, "GBP": curs_gbp_eur}
 
-    df_rec_afis = df_rec_ext.copy()
-    if st.session_state.filtre_rec_selectate:
-        masca = pd.Series(False, index=df_rec_afis.index)
-        if "RSI < 30 & sub SMA 200" in st.session_state.filtre_rec_selectate:
-            masca = masca | ((df_rec_afis["RSI (14)"] < 30) & (df_rec_afis["vs SMA 200 %"] < 0))
-        if "Scădere ≥ 5% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
-            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -5.0)
-        if "Scădere ≥ 10% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
-            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -10.0)
-        if "Scădere ≥ 15% vs Preț Mediu" in st.session_state.filtre_rec_selectate:
-            masca = masca | (df_rec_afis["Scadere_Mediu_%"] <= -15.0)
-        df_rec_afis = df_rec_afis[masca]
+    df_rec_calc = df_recomandat.copy()
+    df_rec_calc["Investit EUR (Real)"] = df_rec_calc.apply(lambda r: r["Investit Real"] * fx_map[r["Mon."]], axis=1)
+    df_rec_calc["Valoare EUR (Real)"] = df_rec_calc.apply(lambda r: r["Valoare Piață"] * fx_map[r["Mon."]], axis=1)
 
-        cols_afisare = [
-        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
-        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
-        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
-        "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent", "Scadere_Mediu_%",
-        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-    ]
+    real_investit_rec = float(df_rec_calc["Investit EUR (Real)"].sum())
+    real_valoare_rec = float(df_rec_calc["Valoare EUR (Real)"].sum())
+    real_profit_rec = real_valoare_rec - real_investit_rec
 
-    if df_rec_afis.empty:
-        st.info("Nicio poziție din Portofoliul Recomandat nu îndeplinește criteriile selectate momentan.")
-    else:
-        afiseaza_tabel_antracit(
-            df_rec_afis[cols_afisare],
-            formatari={
-                "Investit Real": "{:.2f}",
-                "Valoare Piață": "{:.2f}",
-                "Investit EUR (Real)": "{:.2f}",
-                "Valoare EUR (Real)": "{:.2f}",
-                "Profit / Pierdere": "{:+.2f}",
-                "RSI (14)": "{:.1f}",
-                "vs SMA 200 %": "{:+.2f}%",
-                "Preț mediu": "{:.2f}",
-                "Preț curent": "{:.2f}",
-                "Scadere_Mediu_%": "{:+.2f}%",
-                "Preț Ref.": "{:.2f}",
-                "Zona 1 (-3%)": "{:.2f}",
-                "Zona 2 (-6%)": "{:.2f}"
-            }
-        )
+    total_investit_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare investită"] * fx_map[r["Mon."]], axis=1).sum())
+    total_valoare_cont_eur = float(df_portofoliu.apply(lambda r: r["Valoare piață"] * fx_map[r["Mon."]], axis=1).sum())
+    total_profit_cont_eur = total_valoare_cont_eur - total_investit_cont_eur
 
-elif st.session_state.sectiune_activa == "complet":
-    st.markdown(
-        f"<h3 style='text-align: center; margin-top: 0.4rem;'>📁 Portofoliu Complet — {nr_poz_total} Poziții</h3>",
-        unsafe_allow_html=True
-    )
-    df_filtrat = df_portofoliu.copy()
-    afiseaza_tabel_antracit(
-        df_filtrat,
-        formatari={
-            "Preț mediu": "{:.2f}",
-            "Preț curent": "{:.2f}",
-            "Valoare investită": "{:.2f}",
-            "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}",
-            "Rand. %": "{:+.2f}%",
-            "Pond. %": "{:.2f}%"
-        }
-    )
+    zile_reale = max((date.today() - data_start).days, 0)
+    ani_t = zile_reale // 365
+    luni_t = (zile_reale % 365) // 30
+    zile_t = (zile_reale % 365) % 30
 
-    st.subheader("Sumar pe Monede (Fără conversie FX)")
-    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
-    afiseaza_tabel_antracit(
-        sumar_fx,
-        formatari={
-            "Valoare investită": "{:.2f}",
-            "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}"
-        }
-    )
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Durată de la Prima Investiție", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
+    k2.metric(f"Investit Rec. ({nr_poz_rec} Poz.)", f"{real_investit_rec:.2f} €", f"Valoare: {real_valoare_rec:.2f} € ({real_profit_rec:+.2f} €)")
+    k3.metric(f"Total Investit Cont ({nr_poz_total} Poz.)", f"{total_investit_cont_eur:.2f} €", "Toate pozițiile în EUR")
+    k4.metric(f"Valoare Totală Cont ({nr_poz_total} Poz.)", f"{total_valoare_cont_eur:.2f} €", f"{total_profit_cont_eur:+.2f} €")
+
+    st.divider()
+    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
+
