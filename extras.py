@@ -37,7 +37,6 @@ date_recomandat = [
     ["BMY", "US1101221083", "Bristol-Myers Squibb", "Acțiune Pharma (Deținută)", "Individual", 20.13, 28.56, "USD", 9.54, 62.08, 60.0, 58.0, "Păstrează; monitorizează"],
     ["OXY", "US6745991058", "Occidental Petroleum", "Acțiune Energie (Deținută)", "Individual", 18.42, 25.04, "USD", 7.12, 54.42, 52.5, 50.5, "Păstrează; ciclicitate petrol"]
 ]
-
 coloane_portofoliu = [
     "Tiker", "Companie", "Acțiuni", "Preț mediu", "Sector", "RSI (14)",
     "vs SMA 200 %", "Preț curent", "Mon.", "Valoare investită", "Valoare piață",
@@ -103,50 +102,46 @@ def to_float(val):
     except ValueError:
         return None
 
-def proceseaza_tabele_import(lista_df, df_rec, df_port, data_curenta):
+def proceseaza_tabele_import(lista_df, df_rec, df_port):
     tikere_rec = {curata_simbol(t): t for t in df_rec["Tiker"]}
     tikere_port = {curata_simbol(t): t for t in df_port["Tiker"]}
     toate_tikerele = set(tikere_rec.keys()) | set(tikere_port.keys())
 
-    prima_data = data_curenta
+    prima_data = date.today()
     actualizari = {}
     foi_citite = 0
 
-    for df_raw in lista_df:
+    for nume_foaie, df_raw in lista_df:
         if df_raw is None or df_raw.empty:
             continue
         foi_citite += 1
         df_sub = None
         for i in range(min(50, len(df_raw))):
             rand_str = " ".join(str(x).lower() for x in df_raw.iloc[i].values if pd.notna(x))
-            if any(k in rand_str for k in ["symbol", "símbolo", "simbolo", "tiker", "ticker", "instrument"]):
+            if any(k in rand_str for k in ["symbol", "símbolo", "simbolo", "tiker", "ticker"]):
                 df_sub = df_raw.iloc[i + 1:].copy()
                 df_sub.columns = [str(c).strip() for c in df_raw.iloc[i].values]
                 break
 
         if df_sub is None:
-            for col in df_raw.columns:
-                date_p = pd.to_datetime(df_raw[col], errors="coerce").dropna()
-                date_v = [d.date() for d in date_p if date(2006, 1, 1) <= d.date() <= date.today()]
-                if date_v and min(date_v) < prima_data:
-                    prima_data = min(date_v)
             continue
 
         cols_lower = {c.lower(): c for c in df_sub.columns}
-        col_sym = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["symbol", "símbolo", "simbolo", "tiker", "ticker", "instrument"])), None)
+        col_sym = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["symbol", "símbolo", "simbolo", "tiker", "ticker"])), None)
         col_date = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["open time", "hora de apertura", "fecha", "data", "date", "time"])), None)
         col_inv = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["purchase value", "valor de compra", "investit", "invested"])), None)
-        col_val = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["market value", "valor de mercado", "valoare pia", "sale value"])), None)
+        col_val = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["market value", "valor de mercado", "valoare pia"])), None)
         col_prof = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["profit", "beneficio", "pierdere", "gross p/l", "net p/l"])), None)
         col_vol = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["volume", "volumen", "acțiuni", "actiuni", "shares"])), None)
 
         if col_date:
-            date_parsate = pd.to_datetime(df_sub[col_date], errors="coerce").dropna()
-            date_valide = [d.date() for d in date_parsate if date(2006, 1, 1) <= d.date() <= date.today()]
+            date_parsate = pd.to_datetime(df_sub[col_date], dayfirst=True, errors="coerce").dropna()
+            date_valide = [d.date() for d in date_parsate if date(2015, 1, 1) <= d.date() <= date.today()]
             if date_valide and min(date_valide) < prima_data:
                 prima_data = min(date_valide)
 
-        if not col_sym:
+        este_inchis = any(x in nume_foaie.lower() for x in ["closed", "cerrad", "cash", "efectivo"])
+        if not col_sym or este_inchis:
             continue
 
         for _, row in df_sub.iterrows():
@@ -207,7 +202,6 @@ def calculeaza_evolutie_reala(df_hist, zile_inapoi):
     delta_eur = profit_ult - profit_ref
     delta_pct = (delta_eur / ref["Valoare Actuală (EUR)"] * 100.0) if ref["Valoare Actuală (EUR)"] > 0 else 0.0
     return delta_eur, delta_pct
-
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
 fisier_incarcat = st.file_uploader(
@@ -230,19 +224,19 @@ if fisier_incarcat is not None:
                         with zf.open(entry) as f:
                             xls = pd.ExcelFile(io.BytesIO(f.read()))
                             for sheet in xls.sheet_names:
-                                tabele_gasite.append(pd.read_excel(xls, sheet_name=sheet, header=None))
+                                tabele_gasite.append((sheet, pd.read_excel(xls, sheet_name=sheet, header=None)))
                     elif entry.lower().endswith(".csv") and not entry.startswith("__MACOSX"):
                         with zf.open(entry) as f:
-                            tabele_gasite.append(pd.read_csv(f, header=None))
+                            tabele_gasite.append((entry, pd.read_csv(f, header=None)))
         elif nume.endswith(".xlsx"):
             xls = pd.ExcelFile(fisier_incarcat)
             for sheet in xls.sheet_names:
-                tabele_gasite.append(pd.read_excel(xls, sheet_name=sheet, header=None))
+                tabele_gasite.append((sheet, pd.read_excel(xls, sheet_name=sheet, header=None)))
         elif nume.endswith(".csv"):
-            tabele_gasite.append(pd.read_csv(fisier_incarcat, header=None))
+            tabele_gasite.append((nume, pd.read_csv(fisier_incarcat, header=None)))
 
         df_recomandat, df_portofoliu, data_start_detectata, nr_actualizate, nr_foi = proceseaza_tabele_import(
-            tabele_gasite, df_recomandat, df_portofoliu, data_start_detectata
+            tabele_gasite, df_recomandat, df_portofoliu
         )
         st.success(
             f"✅ Import finalizat din {nr_foi} foi Excel/CSV! Data primei investiții detectată: **{data_start_detectata}**. "
@@ -287,3 +281,109 @@ with tab1:
     zile_t = (zile_reale % 365) % 30
 
     k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Durată de la Prima Investiție", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
+    k2.metric("Investit Real (Recomandat)", f"{real_investit_rec:.2f} €", "Sume reale depuse")
+    k3.metric("Valoare Reală (Recomandat)", f"{real_valoare_rec:.2f} €", f"{real_profit_rec:+.2f} € ({real_pct_rec:+.2f}%)")
+    k4.metric("Valoare Totală Cont XTB", f"{total_cont_eur:.2f} €", "Toate pozițiile active")
+
+    df_istoric_baza = pd.DataFrame(
+        ISTORIC_PORTOFOLIU,
+        columns=["Data", "Total Investit (EUR)", "Valoare Actuală (EUR)"]
+    )
+    df_istoric_baza["Data"] = pd.to_datetime(df_istoric_baza["Data"]).dt.date
+    df_istoric_baza.loc[df_istoric_baza.index[-1], "Total Investit (EUR)"] = round(real_investit_rec, 2)
+    df_istoric_baza.loc[df_istoric_baza.index[-1], "Valoare Actuală (EUR)"] = round(real_valoare_rec, 2)
+
+    with st.expander("📝 Istoric Evoluție pe Zile / Săptămâni / Luni (Adaugă înregistrări)", expanded=False):
+        df_editat = st.data_editor(
+            df_istoric_baza,
+            num_rows="dynamic",
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Data": st.column_config.DateColumn("Data", format="YYYY-MM-DD", required=True),
+                "Total Investit (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
+                "Valoare Actuală (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
+            }
+        )
+
+    df_valid = df_editat.dropna().sort_values("Data").reset_index(drop=True)
+    if df_valid.empty:
+        df_valid = df_istoric_baza
+
+    d1_eur, d1_pct = calculeaza_evolutie_reala(df_valid, 1)
+    d7_eur, d7_pct = calculeaza_evolutie_reala(df_valid, 7)
+    d30_eur, d30_pct = calculeaza_evolutie_reala(df_valid, 30)
+    d365_eur, d365_pct = calculeaza_evolutie_reala(df_valid, 365)
+
+    st.markdown("**📈 Creștere Reală (Din Istoricul Înregistrărilor):**")
+    g1, g2, g3, g4 = st.columns(4)
+    g1.metric("Creștere / 1 Zi", f"{d1_eur:+.2f} €", f"{d1_pct:+.2f}%")
+    g2.metric("Creștere / 7 Zile", f"{d7_eur:+.2f} €", f"{d7_pct:+.2f}%")
+    g3.metric("Creștere / Lună (30z)", f"{d30_eur:+.2f} €", f"{d30_pct:+.2f}%")
+    g4.metric("Creștere / An (365z)", f"{d365_eur:+.2f} €", f"{d365_pct:+.2f}%")
+
+    if len(df_valid) >= 2:
+        st.line_chart(df_valid.set_index("Data")[["Total Investit (EUR)", "Valoare Actuală (EUR)"]])
+
+    st.divider()
+    st.subheader("⭐ Portofoliu Recomandat (Date Reale + Planul Nou Creat)")
+
+    cols_afisare = [
+        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
+        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
+        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    ]
+
+    st.dataframe(
+        df_rec_calc[cols_afisare].set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
+            "Investit Real": st.column_config.NumberColumn(format="%.2f"),
+            "Valoare Piață": st.column_config.NumberColumn(format="%.2f"),
+            "Investit EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
+            "Valoare EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
+            "Profit / Pierdere": st.column_config.NumberColumn(format="%+.2f")
+        }
+    )
+
+with tab2:
+    col1, col2 = st.columns(2)
+    with col1:
+        prioritati = st.multiselect(
+            "Filtrează după Prioritate:",
+            options=df_portofoliu["PRIORITATE"].unique(),
+            default=df_portofoliu["PRIORITATE"].unique()
+        )
+    with col2:
+        monede = st.multiselect(
+            "Filtrează după Monedă:",
+            options=df_portofoliu["Mon."].unique(),
+            default=df_portofoliu["Mon."].unique()
+        )
+
+    df_filtrat = df_portofoliu[
+        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
+        (df_portofoliu["Mon."].isin(monede))
+    ]
+
+    st.dataframe(
+        df_filtrat.set_index("Tiker"),
+        use_container_width=True,
+        column_config={
+            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
+        }
+    )
+
+    st.subheader("Sumar pe Monede (Fără conversie FX)")
+    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
+    st.dataframe(sumar_fx, hide_index=True)
+
+with tab3:
+    st.subheader("Reguli de Administrare și Fiscalitate (Spania)")
+    st.info("1. IMPORT RAPORT XTB: Încarcă arhiva .zip sau fișierele .xlsx/.csv descărcate din xStation 5; aplicația actualizează doar pozițiile deja deținute și data primei investiții.")
+    st.info("2. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE.")
+    st.info("3. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX).")
+    st.info("4. REGULĂ DE AUR: Nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu.")
