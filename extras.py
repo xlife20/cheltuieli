@@ -192,20 +192,32 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port):
 
 st.markdown("""
     <style>
+        .stApp {
+            background-color: #24262b !important;
+            color: #ffffff !important;
+        }
+        [data-testid="stHeader"] {
+            background-color: #24262b !important;
+        }
         .block-container {
             padding-top: 2.6rem !important;
             padding-bottom: 1rem !important;
+            color: #ffffff !important;
+        }
+        h1, h2, h3, p, span, label, div {
+            color: #ffffff;
         }
         hr {
             margin-top: 0.8rem !important;
             margin-bottom: 0.8rem !important;
+            border-color: #3f434a !important;
         }
         .card-kpi {
-            border: 1px solid #333;
+            border: 2px solid #000000;
             border-radius: 6px;
             padding: 8px 12px;
             text-align: center;
-            background-color: transparent;
+            background-color: #000000;
             height: 76px;
             display: flex;
             flex-direction: column;
@@ -213,30 +225,43 @@ st.markdown("""
         }
         .card-label {
             font-size: 0.82rem;
-            opacity: 0.8;
+            color: #ffffff !important;
+            opacity: 0.85;
             margin-bottom: 2px;
         }
         .card-val {
             font-size: 1.55rem;
             font-weight: 700;
             line-height: 1.15;
+            color: #ffffff;
         }
         .data-mare {
             font-size: 1.65rem;
             font-weight: 600;
             padding-top: 20px;
             white-space: nowrap;
+            color: #ffffff !important;
         }
         .timp-pill {
             display: inline-block;
-            background-color: rgba(33, 195, 84, 0.14);
-            color: #15803d;
+            background-color: rgba(34, 197, 94, 0.2);
+            color: #4ade80 !important;
             padding: 4px 10px;
             border-radius: 14px;
             font-size: 0.85rem;
             font-weight: 600;
             margin-top: 24px;
             white-space: nowrap;
+        }
+        div.stButton > button {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            border: 1px solid #000000 !important;
+        }
+        div.stButton > button:hover {
+            background-color: #141518 !important;
+            color: #ffffff !important;
+            border: 1px solid #4ade80 !important;
         }
     </style>
 """, unsafe_allow_html=True)
@@ -305,9 +330,9 @@ real_valoare_rec = float(df_rec_calc["Valoare EUR (Real)"].sum())
 real_profit_rec = real_valoare_rec - real_investit_rec
 real_pct_rec = (real_profit_rec / real_investit_rec * 100.0) if real_investit_rec > 0 else 0.0
 
-culoare_profit = "#eab308" if real_profit_rec >= 0 else "#ef4444"
+culoare_profit = "#22c55e" if real_profit_rec >= 0 else "#ef4444"
 
-# --- RÂNDUL 1 EXACT CA ÎN SCHIȚĂ (6 COLOANE PE UN SINGUR RÂND) ---
+# --- RÂNDUL 1 (6 COLOANE PE UN SINGUR RÂND) ---
 col_d, col_t, col_inv, col_val, col_rand, col_prof = st.columns([1.05, 1.15, 1.15, 1.15, 1.05, 1.05])
 
 with col_d:
@@ -350,7 +375,7 @@ with col_prof:
 
 st.divider()
 
-# --- RÂNDUL 2: CELE 3 BUTOANE EXACT CA ÎN SCHIȚĂ ---
+# --- RÂNDUL 2: CELE 3 BUTOANE ---
 b_rec, b_comp, b_imp = st.columns(3)
 with b_rec:
     if st.button("⭐ Portofoliu Recomandat", use_container_width=True):
@@ -432,136 +457,3 @@ elif st.session_state.sectiune_activa == "complet":
         }
     )
 
-    st.subheader("Sumar pe Monede (Fără conversie FX)")
-    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
-    st.dataframe(sumar_fx, hide_index=True)
-
-
-# --- RÂNDUL 1 EXACT CA ÎN SCHIȚĂ (6 COLOANE PE UN SINGUR RÂND) ---
-col_d, col_t, col_inv, col_val, col_rand, col_prof = st.columns([1.05, 1.15, 1.15, 1.15, 1.05, 1.05])
-
-with col_d:
-    st.markdown(f"<div class='data-mare'>{data_start_detectata.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
-
-with col_t:
-    st.markdown(f"<div class='timp-pill'>↑ {text_ani}, {text_luni}, {text_zile}</div>", unsafe_allow_html=True)
-
-with col_inv:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Sumă Reală Investită</div>
-            <div class='card-val'>{real_investit_rec:.2f} €</div>
-        </div>
-    """, unsafe_allow_html=True)
-
-with col_val:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Valoare Actuală</div>
-            <div class='card-val'>{real_valoare_rec:.2f} €</div>
-        </div>
-    """, unsafe_allow_html=True)
-
-with col_rand:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Randament</div>
-            <div class='card-val'>{real_pct_rec:+.2f}%</div>
-        </div>
-    """, unsafe_allow_html=True)
-
-with col_prof:
-    st.markdown(f"""
-        <div class='card-kpi'>
-            <div class='card-label'>Profit</div>
-            <div class='card-val' style='color: {culoare_profit};'>{real_profit_rec:+.2f} €</div>
-        </div>
-    """, unsafe_allow_html=True)
-
-st.divider()
-
-# --- RÂNDUL 2: CELE 3 BUTOANE EXACT CA ÎN SCHIȚĂ ---
-b_rec, b_comp, b_imp = st.columns(3)
-with b_rec:
-    if st.button("⭐ Portofoliu Recomandat", use_container_width=True):
-        st.session_state.sectiune_activa = None if st.session_state.sectiune_activa == "recomandat" else "recomandat"
-with b_comp:
-    if st.button("📁 Portofoliu Complet", use_container_width=True):
-        st.session_state.sectiune_activa = None if st.session_state.sectiune_activa == "complet" else "complet"
-with b_imp:
-    if st.button("📤 Importă Raport XTB", use_container_width=True):
-        st.session_state.arata_import = not st.session_state.arata_import
-
-if st.session_state.arata_import:
-    fisier_incarcat = st.file_uploader(
-        "Încarcă arhiva .zip sau fișierele .xlsx / .csv descărcate din XTB:",
-        type=["zip", "xlsx", "csv"]
-    )
-    if fisier_incarcat is not None:
-        st.session_state["fisier_bytes"] = fisier_incarcat.getvalue()
-        st.session_state["fisier_nume"] = fisier_incarcat.name.lower()
-        st.rerun()
-    if "fisier_nume" in st.session_state:
-        st.success(f"✅ Raport încărcat: **{st.session_state['fisier_nume']}** (Data start: **{data_start_detectata}**)")
-
-nr_poz_rec = len(df_recomandat)
-nr_poz_rec_active = int((df_recomandat["Investit Real"] > 0).sum())
-nr_poz_rec_noi = nr_poz_rec - nr_poz_rec_active
-nr_poz_total = len(df_portofoliu)
-
-if st.session_state.sectiune_activa == "recomandat":
-    st.subheader(f"⭐ Portofoliu Recomandat — {nr_poz_rec} Poziții ({nr_poz_rec_active} active + {nr_poz_rec_noi} noi în Planul 2)")
-
-    cols_afisare = [
-        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
-        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
-        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
-        "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-    ]
-
-    st.dataframe(
-        df_rec_calc[cols_afisare].set_index("Tiker"),
-        use_container_width=True,
-        column_config={
-            "Tiker": st.column_config.TextColumn("Tiker", pinned=True),
-            "Investit Real": st.column_config.NumberColumn(format="%.2f"),
-            "Valoare Piață": st.column_config.NumberColumn(format="%.2f"),
-            "Investit EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
-            "Valoare EUR (Real)": st.column_config.NumberColumn(format="%.2f €"),
-            "Profit / Pierdere": st.column_config.NumberColumn(format="%+.2f")
-        }
-    )
-
-elif st.session_state.sectiune_activa == "complet":
-    st.subheader(f"📁 Portofoliu Complet — {nr_poz_total} Poziții")
-
-    col1, col2 = st.columns(2)
-    with col1:
-        prioritati = st.multiselect(
-            "Filtrează după Prioritate:",
-            options=df_portofoliu["PRIORITATE"].unique(),
-            default=df_portofoliu["PRIORITATE"].unique()
-        )
-    with col2:
-        monede = st.multiselect(
-            "Filtrează după Monedă:",
-            options=df_portofoliu["Mon."].unique(),
-            default=df_portofoliu["Mon."].unique()
-        )
-
-    df_filtrat = df_portofoliu[
-        (df_portofoliu["PRIORITATE"].isin(prioritati)) &
-        (df_portofoliu["Mon."].isin(monede))
-    ]
-
-    st.dataframe(
-        df_filtrat.set_index("Tiker"),
-        use_container_width=True,
-        column_config={
-            "Tiker": st.column_config.TextColumn("Tiker", pinned=True)
-        }
-    )
-
-    st.subheader("Sumar pe Monede (Fără conversie FX)")
-    sumar_fx = df_filtrat.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum()
-    st.dataframe(sumar_fx, hide_index=True)
