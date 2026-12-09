@@ -1,13 +1,14 @@
-from datetime import date
+from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 
-# --- SETĂRI CONTOR PORTOFOLIU (Le poți actualiza oricând) ---
-DATA_START_IMPLICITA = date(2026, 12, 9)
-TOTAL_INVESTIT_IMPLICIT = 300.00
-VALOARE_ACTUALA_IMPLICITA = 300.00
+# --- ISTORIC REAL PORTOFOLIU (Adaugă un rând nou aici când actualizezi datele) ---
+# Format: ["AAAA-LL-ZZ", Total_Investit_EUR, Valoare_Actuala_EUR]
+ISTORIC_PORTOFOLIU = [
+    ["2026-12-09", 300.00, 300.00],
+]
 
 coloane_recomandat = [
     "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Secțiune",
@@ -52,6 +53,7 @@ date_portofoliu = [
     ["MCD", "McDonald's", 0.25, 278.00, "Consumer Discretionary", 64.1, 3.50, 283.35, "USD", 63.95, 65.18, 0.68, 1.73, 2.65, 2.70, 1.91, 2.99, 2.35, "PĂSTREAZĂ", "Scăzută", "Afacere globală matură; urmărește evaluarea și creșterea comparabilă."],
     ["SPYD.DE", "SPDR S&P US Dividend Aristocrats", 0.75, 68.01, "ETF", 60.4, 12.45, 82.82, "EUR", 51.01, 62.11, 1.86, 1.13, 1.82, 2.22, 12.97, 25.42, 2.24, "PĂSTREAZĂ", "Medie", "ETF orientat spre dividende; înlocuit în planul nou de FGEA.DE + VGWE.DE (Acc)."],
     ["UGI", "UGI Corporation", 2.0, 31.89, "Utilities", 27.4, -7.68, 33.15, "USD", 58.68, 61.01, 3.32, 2.76, 4.52, 4.70, 5.65, 9.63, 2.20, "PĂSTREAZĂ; NU MĂRI", "Medie", "Utilități/energie; urmărește datorie, flux de numerar și profit ajustat."],
+
     ["VT0P.DE", "VanEck Crypto Leaders ETN", 12.0, 5.74, "Crypto / ETN", 28.6, -25.65, 4.89, "EUR", 68.89, 58.67, 0.0, 0.0, None, None, -10.22, -14.84, 2.11, "REDU / VERIFICĂ PROSPECTUL", "Ridicată", "Instrument cu risc de emitent/structură; verifică exact activul suport și leverage."],
     ["O", "Realty Income", 1.0, 57.20, "Real Estate", 54.7, -0.86, 59.26, "USD", 52.63, 54.53, 3.38, 2.99, 5.49, 5.69, 5.28, 10.03, 1.96, "PĂSTREAZĂ", "Medie", "REIT lunar; monitorizează AFFO, datorie și costul finanțării."],
     ["PFE", "Pfizer", 2.0, 23.62, "Healthcare", 51.4, 8.80, 28.73, "USD", 43.48, 52.87, 3.84, 3.17, 5.99, 7.28, 13.24, 30.44, 1.90, "PĂSTREAZĂ; NU MĂRI", "Medie", "Dividend atractiv, dar creștere și expirări de brevete de urmărit."],
@@ -74,15 +76,30 @@ date_portofoliu = [
     ["ICU", "SeaStar Medical", 2.0, 5.68, "Healthcare", 23.9, -81.82, 0.576, "USD", 10.45, 1.06, 0.0, 0.0, None, None, -9.39, -89.85, 0.04, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică diluarea, numerarul și continuitatea activității."],
     ["YYAI", "AiRWA", 0.0375, 1198.82, "Technology", 42.2, -99.71, 0.716, "USD", 41.37, 0.02, 0.0, 0.0, None, None, -41.34, -99.94, 0.00, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică dacă instrumentul mai este lichid și situația emitentului."]
 ]
+
 df_portofoliu = pd.DataFrame(date_portofoliu, columns=coloane_portofoliu)
 
 ghid = [
-    "1. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE (700 € / 675 € / 646 €).",
-    "2. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX). Ideal pentru alimentare automată lunară.",
-    "3. AVANTAJ FISCAL SPANIA (IRPF): Toate ETF-urile din cele 2 planuri sunt cu Acumulare (Acc) — nu plătești impozit anual pe dividende în Renta până la vânzare.",
-    "4. MONEDE: CSV-ul conține instrumente în USD, EUR și GBP. Nu însuma valorile brute fără conversie valutară.",
+    "1. CUM ACTUALIZEZI ISTORICUL PERMANENT: Deschide extras.py pe GitHub și adaugă un rând nou în ISTORIC_PORTOFOLIU (ex: ['2026-12-16', 300.00, 304.50]).",
+    "2. PLAN 1 XTB (sp500 nasdaq100): 80% SXR8.DE + 20% SXRV.DE (100% EUR, Acc). Alimentează manual la retroceso urmărind SXR8.DE (700 € / 675 € / 646 €).",
+    "3. PLAN 2 XTB (Global Calitate & Aur): 50% FGEA.DE + 30% VGWE.DE + 20% 4GLD.DE (100% EUR, Acc, 0% FX). Ideal pentru alimentare automată lunară.",
+    "4. AVANTAJ FISCAL SPANIA (IRPF): Toate ETF-urile din cele 2 planuri sunt cu Acumulare (Acc) — nu plătești impozit anual pe dividende în Renta până la vânzare.",
     "5. REGULĂ DE AUR: Nu mări pozițiile speculative sau cu prioritate 'Foarte ridicată' doar pentru a scădea prețul mediu."
 ]
+
+def calculeaza_evolutie_reala(df_hist, zile_inapoi):
+    if len(df_hist) < 2:
+        return 0.0, 0.0
+    ultima_zi = df_hist["Data"].iloc[-1]
+    tinta_data = ultima_zi - timedelta(days=zile_inapoi)
+    anterioare = df_hist[df_hist["Data"] <= tinta_data]
+    ref = anterioare.iloc[-1] if not anterioare.empty else df_hist.iloc[0]
+    ult = df_hist.iloc[-1]
+    profit_ref = ref["Valoare Actuală (EUR)"] - ref["Total Investit (EUR)"]
+    profit_ult = ult["Valoare Actuală (EUR)"] - ult["Total Investit (EUR)"]
+    delta_eur = profit_ult - profit_ref
+    delta_pct = (delta_eur / ref["Valoare Actuală (EUR)"] * 100.0) if ref["Valoare Actuală (EUR)"] > 0 else 0.0
+    return delta_eur, delta_pct
 
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
@@ -93,59 +110,67 @@ tab1, tab2, tab3 = st.tabs([
 ])
 
 with tab1:
-    st.subheader("⏱️ Contor & Performanță Portofoliu Nou")
-    c_in1, c_in2, c_in3 = st.columns(3)
-    with c_in1:
-        data_start = st.date_input("Data începerii portofoliului:", value=DATA_START_IMPLICITA)
-    with c_in2:
-        total_investit = st.number_input("Total investit până azi (EUR):", min_value=0.0, value=TOTAL_INVESTIT_IMPLICIT, step=15.0)
-    with c_in3:
-        valoare_actuala = st.number_input("Valoare actuală portofoliu (EUR):", min_value=0.0, value=VALOARE_ACTUALA_IMPLICITA, step=5.0)
+    st.subheader("⏱️ Contor & Istoric Evoluție Portofoliu")
 
-    zile_trecute = max((date.today() - data_start).days, 1)
-    ani_trecuti = zile_trecute // 365
-    luni_ramase = (zile_trecute % 365) // 30
-    zile_ramase = (zile_trecute % 365) % 30
+    df_istoric_baza = pd.DataFrame(
+        ISTORIC_PORTOFOLIU,
+        columns=["Data", "Total Investit (EUR)", "Valoare Actuală (EUR)"]
+    )
+    df_istoric_baza["Data"] = pd.to_datetime(df_istoric_baza["Data"]).dt.date
 
-    profit_eur = valoare_actuala - total_investit
-    profit_pct = (profit_eur / total_investit * 100.0) if total_investit > 0 else 0.0
+    with st.expander("📝 Vezi / Testează Înregistrările din Istoric (Poți adăuga rânduri noi)", expanded=False):
+        df_editat = st.data_editor(
+            df_istoric_baza,
+            num_rows="dynamic",
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Data": st.column_config.DateColumn("Data", format="YYYY-MM-DD", required=True),
+                "Total Investit (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
+                "Valoare Actuală (EUR)": st.column_config.NumberColumn(format="%.2f €", min_value=0.0, required=True),
+            }
+        )
 
-    # Ritm mediu de creștere (EUR și %) raportat la zilele active
-    crestere_zi_eur = profit_eur / zile_trecute
-    crestere_zi_pct = profit_pct / zile_trecute
+    df_valid = df_editat.dropna().sort_values("Data").reset_index(drop=True)
+    if df_valid.empty:
+        df_valid = df_istoric_baza
 
-    crestere_7z_eur = crestere_zi_eur * 7
-    crestere_7z_pct = crestere_zi_pct * 7
+    df_valid["Profit (EUR)"] = df_valid["Valoare Actuală (EUR)"] - df_valid["Total Investit (EUR)"]
+    df_valid["Randament %"] = df_valid.apply(
+        lambda r: (r["Profit (EUR)"] / r["Total Investit (EUR)"] * 100.0) if r["Total Investit (EUR)"] > 0 else 0.0,
+        axis=1
+    )
 
-    crestere_luna_eur = crestere_zi_eur * 30.44
-    crestere_luna_pct = crestere_zi_pct * 30.44
+    data_start = df_valid["Data"].iloc[0]
+    total_investit = float(df_valid["Total Investit (EUR)"].iloc[-1])
+    valoare_actuala = float(df_valid["Valoare Actuală (EUR)"].iloc[-1])
+    profit_total_eur = valoare_actuala - total_investit
+    profit_total_pct = (profit_total_eur / total_investit * 100.0) if total_investit > 0 else 0.0
 
-    crestere_an_eur = crestere_zi_eur * 365
-    crestere_an_pct = crestere_zi_pct * 365
+    zile_reale = (date.today() - data_start).days
+    ani_t = max(zile_reale, 0) // 365
+    luni_t = (max(zile_reale, 0) % 365) // 30
+    zile_t = (max(zile_reale, 0) % 365) % 30
 
     k1, k2, k3 = st.columns(3)
-    k1.metric(
-        "Durată Portofoliu",
-        f"{(date.today() - data_start).days} zile",
-        f"{ani_trecuti} ani, {luni_ramase} luni, {zile_ramase} zile"
-    )
-    k2.metric(
-        "Total Investit",
-        f"{total_investit:.2f} €",
-        f"Valoare actuală: {valoare_actuala:.2f} €"
-    )
-    k3.metric(
-        "Profit / Pierdere Totală",
-        f"{profit_eur:+.2f} €",
-        f"{profit_pct:+.2f}%"
-    )
+    k1.metric("Durată Portofoliu", f"{max(zile_reale, 0)} zile", f"Start: {data_start} ({ani_t}a {luni_t}l {zile_t}z)")
+    k2.metric("Total Investit", f"{total_investit:.2f} €", f"Valoare actuală: {valoare_actuala:.2f} €")
+    k3.metric("Profit / Pierdere Totală", f"{profit_total_eur:+.2f} €", f"{profit_total_pct:+.2f}%")
 
-    st.markdown("**📈 Ritm Mediu de Creștere (Proiecție & Medie Zilnică):**")
+    d1_eur, d1_pct = calculeaza_evolutie_reala(df_valid, 1)
+    d7_eur, d7_pct = calculeaza_evolutie_reala(df_valid, 7)
+    d30_eur, d30_pct = calculeaza_evolutie_reala(df_valid, 30)
+    d365_eur, d365_pct = calculeaza_evolutie_reala(df_valid, 365)
+
+    st.markdown("**📈 Creștere Reală (Din Istoricul Înregistrărilor):**")
     g1, g2, g3, g4 = st.columns(4)
-    g1.metric("Creștere / Zi (1d)", f"{crestere_zi_eur:+.2f} €", f"{crestere_zi_pct:+.3f}%")
-    g2.metric("Creștere / 7 Zile (7d)", f"{crestere_7z_eur:+.2f} €", f"{crestere_7z_pct:+.2f}%")
-    g3.metric("Creștere / Lună (30d)", f"{crestere_luna_eur:+.2f} €", f"{crestere_luna_pct:+.2f}%")
-    g4.metric("Creștere / An (365d)", f"{crestere_an_eur:+.2f} €", f"{crestere_an_pct:+.2f}%")
+    g1.metric("Creștere / 1 Zi", f"{d1_eur:+.2f} €", f"{d1_pct:+.2f}%")
+    g2.metric("Creștere / 7 Zile", f"{d7_eur:+.2f} €", f"{d7_pct:+.2f}%")
+    g3.metric("Creștere / Lună (30z)", f"{d30_eur:+.2f} €", f"{d30_pct:+.2f}%")
+    g4.metric("Creștere / An (365z)", f"{d365_eur:+.2f} €", f"{d365_pct:+.2f}%")
+
+    if len(df_valid) >= 2:
+        st.line_chart(df_valid.set_index("Data")[["Total Investit (EUR)", "Valoare Actuală (EUR)"]])
 
     st.divider()
     st.subheader("🎯 Simulator Buget Lunar (Planuri XTB + Acțiuni)")
@@ -201,3 +226,4 @@ with tab3:
     st.subheader("Reguli de Administrare și Fiscalitate (Spania)")
     for regula in ghid:
         st.info(regula)
+
