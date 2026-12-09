@@ -9,7 +9,7 @@ st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 DATA_PRIMA_INVESTITIE = date(2025, 1, 15)
 
 ISTORIC_PORTOFOLIU = [
-    ["2026-12-09", 1072.81, 1186.18],
+    ["2026-12-09", 923.23, 1041.96],
 ]
 
 coloane_recomandat = [
@@ -116,27 +116,33 @@ def proceseaza_tabele_import(lista_df, df_rec, df_port, data_curenta):
         if df_raw is None or df_raw.empty:
             continue
         foi_citite += 1
-        for i in range(min(25, len(df_raw))):
+        df_sub = None
+        for i in range(min(50, len(df_raw))):
             rand_str = " ".join(str(x).lower() for x in df_raw.iloc[i].values if pd.notna(x))
-            if any(k in rand_str for k in ["symbol", "tiker", "ticker", "instrument"]):
+            if any(k in rand_str for k in ["symbol", "símbolo", "simbolo", "tiker", "ticker", "instrument"]):
                 df_sub = df_raw.iloc[i + 1:].copy()
                 df_sub.columns = [str(c).strip() for c in df_raw.iloc[i].values]
                 break
-        else:
-            df_sub = df_raw.copy()
-            df_sub.columns = [str(c).strip() for c in df_sub.columns]
+
+        if df_sub is None:
+            for col in df_raw.columns:
+                date_p = pd.to_datetime(df_raw[col], errors="coerce").dropna()
+                date_v = [d.date() for d in date_p if date(2006, 1, 1) <= d.date() <= date.today()]
+                if date_v and min(date_v) < prima_data:
+                    prima_data = min(date_v)
+            continue
 
         cols_lower = {c.lower(): c for c in df_sub.columns}
-        col_sym = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["symbol", "tiker", "ticker", "instrument"])), None)
-        col_date = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["open time", "data", "date", "time"])), None)
-        col_inv = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["purchase value", "investit", "invested", "open price"])), None)
-        col_val = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["market value", "valoare pia", "sale value"])), None)
-        col_prof = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["profit", "pierdere", "gross p/l", "net p/l"])), None)
-        col_vol = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["volume", "acțiuni", "actiuni", "shares", "qty"])), None)
+        col_sym = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["symbol", "símbolo", "simbolo", "tiker", "ticker", "instrument"])), None)
+        col_date = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["open time", "hora de apertura", "fecha", "data", "date", "time"])), None)
+        col_inv = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["purchase value", "valor de compra", "investit", "invested"])), None)
+        col_val = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["market value", "valor de mercado", "valoare pia", "sale value"])), None)
+        col_prof = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["profit", "beneficio", "pierdere", "gross p/l", "net p/l"])), None)
+        col_vol = next((cols_lower[k] for k in cols_lower if any(x in k for x in ["volume", "volumen", "acțiuni", "actiuni", "shares"])), None)
 
         if col_date:
             date_parsate = pd.to_datetime(df_sub[col_date], errors="coerce").dropna()
-            date_valide = [d.date() for d in date_parsate if date(2005, 1, 1) <= d.date() <= date.today()]
+            date_valide = [d.date() for d in date_parsate if date(2006, 1, 1) <= d.date() <= date.today()]
             if date_valide and min(date_valide) < prima_data:
                 prima_data = min(date_valide)
 
@@ -204,7 +210,6 @@ def calculeaza_evolutie_reala(df_hist, zile_inapoi):
 
 st.title("📊 Portofoliu & Planuri de Investiții XTB")
 
-# --- UN SINGUR BUTON DE IMPORT (.zip, .xlsx, .csv) ---
 fisier_incarcat = st.file_uploader(
     "📤 Importă Raport XTB (.zip, .xlsx, .csv) — actualizează automat data startului și doar pozițiile deja deținute:",
     type=["zip", "xlsx", "csv"]
@@ -240,7 +245,7 @@ if fisier_incarcat is not None:
             tabele_gasite, df_recomandat, df_portofoliu, data_start_detectata
         )
         st.success(
-            f"✅ Import finalizat din {nr_foi} tabele! Data primei investiții detectată: **{data_start_detectata}**. "
+            f"✅ Import finalizat din {nr_foi} foi Excel/CSV! Data primei investiții detectată: **{data_start_detectata}**. "
             f"Au fost actualizate **{nr_actualizate} poziții existente** (nu s-au adăugat acțiuni noi)."
         )
     except Exception as e:
@@ -282,6 +287,3 @@ with tab1:
     zile_t = (zile_reale % 365) % 30
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Durată de la Prima Investiție", f"{zile_reale} zile", f"{ani_t} ani, {luni_t} luni, {zile_t} zile")
-    k2.metric("Investit Real (Recomandat)", f"{real_investit_rec:.2f} €", "Sume reale depuse")
-    k3.metric("Valoare Reală (Recomandat)", f"{real_valoare_rec:.2f} €", f"{real_profit_rec:+.2f} € ({real_pct_rec:+.2f}%)")
