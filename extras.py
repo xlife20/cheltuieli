@@ -250,7 +250,7 @@ if st.session_state.sec == "rec":
         "Scădere ≥ 15% vs Preț Mediu": ext["vs Preț Mediu %"] <= -15.0
     }
     sel = st.session_state.setdefault("f_rec", list())
-        for i, (c, opt) in enumerate(zip(st.columns(4), cond)):
+    for i, (c, opt) in enumerate(zip(st.columns(4), cond)):
         if c.button(f"{'✅ ' if opt in sel else ''}{opt}", key=f"fr_{i}", use_container_width=True):
             if opt in sel:
                 sel.remove(opt)
