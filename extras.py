@@ -368,9 +368,11 @@ def panou_live():
         col.markdown(f"<div class='kpi'><div style='font-size:0.74rem;color:#94a3b8;text-transform:uppercase;margin-bottom:2px;'>{titlu}</div><div style='font-size:1.45rem;font-weight:700;line-height:1.15;color:{clr};'>{val}</div></div>", unsafe_allow_html=True)
 
     st.divider()
-    sec = st.session_state.setdefault("sec", "rec")
+        sec = st.session_state.setdefault("sec", "rec")
     imp = st.session_state.setdefault("imp", False)
-    b1, b2, b3 = st.columns(3)
+    exp = st.session_state.setdefault("exp", False)
+
+    b1, b2, b3, b4 = st.columns(4)
     if b1.button("⭐ Portofoliu Recomandat", use_container_width=True):
         st.session_state.sec = None if sec == "rec" else "rec"
         st.rerun(scope="fragment")
@@ -380,6 +382,9 @@ def panou_live():
     if b3.button("📤 Importă Raport XTB", use_container_width=True):
         st.session_state.imp = not imp
         st.rerun(scope="fragment")
+    if b4.button("📥 Exportă Date", use_container_width=True):
+        st.session_state.exp = not exp
+        st.rerun(scope="fragment")
 
     if st.session_state.imp:
         fis = st.file_uploader("Încarcă arhiva .zip sau fișierele .xlsx / .csv descărcate din XTB:", type=("zip", "xlsx", "csv"))
@@ -388,6 +393,78 @@ def panou_live():
             st.rerun(scope="fragment")
         if "fisier_nume" in st.session_state:
             st.success(f"✅ Raport încărcat: **{st.session_state['fisier_nume']}** (Data start: **{data_start}**)")
+
+    if st.session_state.exp:
+        c_sel, c_csv, c_xls = st.columns((2.2, 1.0, 1.0))
+        with c_sel:
+            alegere_exp = st.selectbox(
+                "Alege tabelul pentru export",
+                (
+                    "⭐ Portofoliu Recomandat (Planuri Unite)",
+                    "📋 Plan XTB Investiții (5 Poziții)",
+                    "📁 Portofoliu Complet (Toate Pozițiile)",
+                ),
+                label_visibility="collapsed",
+                key="sel_export_tbl",
+            )
+
+        if alegere_exp.startswith("⭐"):
+            df_exp = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
+            df_exp["vs Preț Mediu %"] = ((df_exp["Preț curent"] - df_exp["Preț mediu"]) / df_exp["Preț mediu"] * 100.0).round(2)
+            m1 = df_exp["Plan XTB / Categorie"].str.startswith("Plan 1")
+            m2 = df_exp["Plan XTB / Categorie"].str.startswith("Plan 2")
+            unite = list()
+            for nume_p, m in (("PLAN 1", m1), ("PLAN 2", m2)):
+                sp = df_exp[m]
+                if not sp.empty:
+                    unite.append({
+                        "Tiker": nume_p, "ISIN": "Plan XTB",
+                        "Instrument / Companie": " + ".join(sp["Tiker"]),
+                        "Plan XTB / Categorie": sp["Plan XTB / Categorie"].iloc[0],
+                        "Alocare Plan": "100% plan",
+                        "Investit Real": round(sp["Investit Real"].sum(), 2),
+                        "Valoare Piață": round(sp["Valoare Piață"].sum(), 2),
+                        "Mon.": "EUR",
+                        "Investit EUR (Real)": round(sp["Investit EUR (Real)"].sum(), 2),
+                        "Valoare EUR (Real)": round(sp["Valoare EUR (Real)"].sum(), 2),
+                        "Profit / Pierdere": round(sp["Profit / Pierdere"].sum(), 2),
+                        "RSI (14)": round(sp["RSI (14)"].mean(), 1) if sp["RSI (14)"].notna().any() else None,
+                        "vs SMA 200 %": round(sp["vs SMA 200 %"].mean(), 2) if sp["vs SMA 200 %"].notna().any() else None,
+                        "Mod Execuție": sp["Mod Execuție"].iloc[0],
+                    })
+            df_exp = pd.concat([pd.DataFrame(unite), df_exp[~(m1 | m2)]], ignore_index=True)
+            nume_fis = f"portofoliu_recomandat_{azi}"
+        elif alegere_exp.startswith("📋"):
+            df_exp = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan ")].merge(
+                df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left"
+            )
+            df_exp["vs Preț Mediu %"] = ((df_exp["Preț curent"] - df_exp["Preț mediu"]) / df_exp["Preț mediu"] * 100.0).round(2)
+            nume_fis = f"plan_xtb_investitii_{azi}"
+        else:
+            df_exp = df_port.copy()
+            nume_fis = f"portofoliu_complet_{azi}"
+
+        with c_csv:
+            st.download_button(
+                "⬇️ Descarcă CSV",
+                data=df_exp.to_csv(index=False).encode("utf-8-sig"),
+                file_name=f"{nume_fis}.csv",
+                mime="text/csv",
+                use_container_width=True,
+                key="dl_csv_btn",
+            )
+        with c_xls:
+            buf_xls = io.BytesIO()
+            with pd.ExcelWriter(buf_xls, engine="openpyxl") as writer:
+                df_exp.to_excel(writer, index=False, sheet_name="Portofoliu")
+            st.download_button(
+                "⬇️ Descarcă Excel",
+                data=buf_xls.getvalue(),
+                file_name=f"{nume_fis}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                use_container_width=True,
+                key="dl_xls_btn",
+            )
 
     cols_std = (
         "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
