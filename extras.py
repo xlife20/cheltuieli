@@ -144,11 +144,12 @@ def salveaza_csv_pe_github(nume_fisier, df):
     try:
         token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
         repo = str(st.secrets.get("GITHUB_REPO", "xlife20/cheltuieli")).strip()
-        repo = repo.replace("https://github.com", "").replace("http://github.com", "").strip("/")
+        repo = repo.replace("https://" + "github.com", "").replace("http://" + "github.com", "").strip("/")
         if not token:
             return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
 
-        url = f"https://github.com{repo}/contents/{nume_fisier}"
+        api_base = "https://api." + "https://github.com"
+        url = f"{api_base}/{repo}/contents/{nume_fisier}"
         headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
         r_get = requests.get(url, headers=headers, timeout=10)
         sha = r_get.json().get("sha") if r_get.status_code == 200 else None
@@ -162,6 +163,9 @@ def salveaza_csv_pe_github(nume_fisier, df):
         if r_put.status_code in (200, 201):
             return True, "Salvat permanent pe GitHub."
         return False, f"Eroare GitHub ({r_put.status_code})"
+    except Exception as e:
+        return False, f"Eroare conexiune GitHub: {e}"
+
     except Exception as e:
         return False, f"Eroare conexiune GitHub: {e}"
 
@@ -265,7 +269,7 @@ def incarca_date_portofoliu():
                     df_rec.loc[idx, "Valoare Piață"] = round(d["val"], 2)
                 if d["fp"]:
                     df_rec.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
-            elif d["vol"] > 0 or d["val"] > 0:
+                        elif baza not in map_port and (d["vol"] > 0 or d["val"] > 0):
                 noi_rec.append({
                     "Tiker": d["tiker"], "ISIN": "Import XTB",
                     "Instrument / Companie": d["tiker"],
