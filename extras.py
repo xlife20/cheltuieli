@@ -314,7 +314,7 @@ def panou_live():
         if q_rec:
             q = q_rec.strip().lower()
             ext = ext[ext["Tiker"].str.lower().str.contains(q, na=False) | ext["Instrument / Companie"].str.lower().str.contains(q, na=False) | ext["ISIN"].str.lower().str.contains(q, na=False)]
-                cols_afis = [
+        cols_afis = [
             "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
             "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
             "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
