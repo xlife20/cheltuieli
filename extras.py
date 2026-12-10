@@ -86,133 +86,57 @@ DATA_PORT = (
 )
 
 st.markdown("""<style>
-.stApp, [data-testid="stHeader"] { background: #0f1216 !important; color: #f8fafc !important; }
-.block-container { padding: 1.5rem 1.3rem 1.5rem !important; max-width: 100% !important; }
-h1, h2, h3, h4, p, span, label, div { color: #f8fafc; }
-hr { margin: 0.75rem 0 !important; border-color: #232832 !important; }
+.stApp, [data-testid="stHeader"] { background: #13161b !important; color: #f1f5f9 !important; }
+.block-container { padding: 1.5rem 1.2rem !important; max-width: 100% !important; }
+h1, h2, h3, h4, p, span, label, div { color: #f1f5f9; }
+hr { margin: 0.8rem 0 !important; border-color: #262b34 !important; }
 
 /* Carduri KPI */
-.kpi { border: 1px solid #232832; border-radius: 12px; padding: 10px 14px; background: linear-gradient(145deg, #171b22, #13161c); height: 78px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.28); }
+.kpi { border: 1px solid #262b34; border-radius: 10px; padding: 10px 14px; background: #181c23; height: 78px; display: flex; flex-direction: column; justify-content: center; }
 .pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(34,197,94,0.14); color: #4ade80 !important; border: 1px solid rgba(34,197,94,0.3); padding: 4px 10px; border-radius: 14px; font-size: 0.82rem; font-weight: 600; width: 100%; margin-top: 6px; white-space: nowrap; }
-.timer-pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(37,99,235,0.2); color: #60a5fa !important; border: 1px solid rgba(59,130,246,0.35); padding: 3px 10px; border-radius: 14px; font-size: 0.8rem; font-weight: 600; width: 100%; margin-top: 5px; white-space: nowrap; }
+.timer-pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(37,99,235,0.18); color: #60a5fa !important; border: 1px solid rgba(59,130,246,0.35); padding: 3px 10px; border-radius: 14px; font-size: 0.8rem; font-weight: 600; width: 100%; margin-top: 5px; white-space: nowrap; }
 
-/* Butoane & Input */
-div.stButton > button { background: #171b22 !important; color: #e2e8f0 !important; border: 1px solid #282e39 !important; border-radius: 9px !important; font-weight: 600 !important; transition: all 0.2s ease; }
-div.stButton > button:hover { background: #1f242d !important; border-color: #3b82f6 !important; color: #fff !important; }
-div[data-testid="stTextInput"] input { background: #171b22 !important; color: #f8fafc !important; border: 1px solid #282e39 !important; border-radius: 9px !important; }
+/* Butoane & Căutare */
+div.stButton > button { background: #181c23 !important; color: #e2e8f0 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; font-weight: 600 !important; }
+div.stButton > button:hover { background: #20252f !important; border-color: #3b82f6 !important; color: #fff !important; }
+div[data-testid="stTextInput"] input { background: #181c23 !important; color: #f1f5f9 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; }
 
-/* Tabel Aerisit pe Toată Lățimea Ecranului (Fără scroll orizontal) */
-.ft-wrap { width: 100%; border: 1px solid #232832; border-radius: 12px; background: #151920; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.32); }
-table.ft-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.84rem; }
-table.ft-tbl th { background: #11141a !important; color: #94a3b8 !important; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 11px 12px; border-bottom: 1px solid #272d38 !important; text-align: left; }
-table.ft-tbl td { padding: 11px 12px; border-bottom: 1px solid #1f242e !important; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
-table.ft-tbl tr:hover td { background: #1b2029 !important; }
-table.ft-tbl tr:last-child td { border-bottom: none !important; }
+/* Tabel Simplu și Curat (Toate coloanele originale) */
+.tbl-box { width: 100%; overflow-x: auto; border: 1px solid #262b34; border-radius: 10px; background: #181c23; margin-bottom: 1rem; }
+table.stbl { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+table.stbl th { background: #12151a !important; color: #94a3b8 !important; font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 12px; border-bottom: 1px solid #2e3440 !important; white-space: nowrap; text-align: left; }
+table.stbl td { padding: 9px 12px; border-bottom: 1px solid #222730 !important; white-space: nowrap; color: #e2e8f0 !important; }
+table.stbl tr:nth-child(even) td { background: #161a20; }
+table.stbl tr:hover td { background: #212630 !important; }
+table.stbl tr:last-child td { border-bottom: none !important; }
 
-/* Lățimi coloane optimizate pentru 100% din ecran */
-.c-tik { width: 9%; }
-.c-nom { width: 21%; }
-.c-cat { width: 16%; }
-.c-alo { width: 11%; }
-.c-inv { width: 9%; text-align: right !important; }
-.c-val { width: 9%; text-align: right !important; }
-.c-pro { width: 11%; text-align: right !important; }
-.c-rsi { width: 5%; text-align: center !important; }
-.c-dec { width: 9%; text-align: right !important; }
+/* Fixare coloană Tiker la derulare */
+table.stbl th:first-child, table.stbl td:first-child { position: sticky; left: 0; background: #181c23; z-index: 2; border-right: 1px solid #262b34; font-weight: 700; color: #fff !important; }
+table.stbl th:first-child { background: #12151a !important; z-index: 3; }
+table.stbl tr:nth-child(even) td:first-child { background: #161a20; }
+table.stbl tr:hover td:first-child { background: #212630 !important; }
 
-/* Elemente interioare celule */
-.tik-badge { background: #1e2530; border: 1px solid #334155; color: #f8fafc !important; font-weight: 800; font-size: 0.76rem; padding: 4px 8px; border-radius: 6px; display: inline-block; letter-spacing: 0.02em; }
-.main-txt { font-weight: 600; font-size: 0.86rem; color: #f8fafc !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-.sub-txt { font-size: 0.73rem; color: #64748b !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; margin-top: 2px; }
-.num-txt { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pos-txt { color: #4ade80 !important; font-weight: 700; }
-.neg-txt { color: #f87171 !important; font-weight: 700; }
-.bar-track { width: 100%; height: 4px; background: #262c36; border-radius: 3px; margin-top: 5px; overflow: hidden; }
-.bar-fill { height: 100%; background: #3b82f6; border-radius: 3px; }
-.rsi-pill { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #1e242d; border: 1px solid #334155; font-size: 0.75rem; font-weight: 700; }
-.dec-pill { padding: 4px 8px; border-radius: 14px; font-size: 0.71rem; font-weight: 700; display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.d-buy { background: rgba(34,197,94,0.15); color: #4ade80 !important; border: 1px solid rgba(34,197,94,0.3); }
-.d-hold { background: rgba(59,130,246,0.15); color: #60a5fa !important; border: 1px solid rgba(59,130,246,0.3); }
-.d-warn { background: rgba(239,68,68,0.15); color: #f87171 !important; border: 1px solid rgba(239,68,68,0.3); }
-.d-neu { background: rgba(148,163,184,0.15); color: #cbd5e1 !important; border: 1px solid rgba(148,163,184,0.25); }
-.ft-foot { background: #11141a; padding: 8px 14px; font-size: 0.75rem; color: #64748b !important; border-top: 1px solid #232832; display: flex; justify-content: space-between; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; display: block; }
+.pos { color: #4ade80 !important; font-weight: 600; }
+.neg { color: #f87171 !important; font-weight: 600; }
 </style>""", unsafe_allow_html=True)
 
-def badge_decizie(txt):
-    s = str(txt).upper()
-    if any(k in s for k in ("CUMPĂR", "ACUMUL", "DCA", "SCĂZUTĂ")):
-        cls = "d-buy"
-    elif any(k in s for k in ("IEȘIRE", "REDU", "NU MĂRI", "FOARTE RIDICATĂ", "RIDICATĂ")):
-        cls = "d-warn"
-    elif any(k in s for k in ("PĂSTREAZĂ", "MEDIE")):
-        cls = "d-hold"
-    else:
-        cls = "d-neu"
-    return f"<span class='dec-pill {cls}' title='{txt}'>{txt}</span>"
-
-def afiseaza_tabel_modern(df, mod="rec"):
-    rows = list()
-    for _, r in df.iterrows():
-        tik = str(r.get("Tiker", "—"))
-        mon = str(r.get("Mon.", ""))
-        rsi = r.get("RSI (14)")
-        rsi_txt = f"{rsi:.0f}" if pd.notna(rsi) else "—"
-        rsi_clr = "#4ade80" if (pd.notna(rsi) and rsi < 35) else ("#f87171" if (pd.notna(rsi) and rsi > 68) else "#cbd5e1")
-
-        if mod == "rec":
-            nume = str(r.get("Instrument / Companie", "—"))
-            sub_nume = str(r.get("ISIN", "—"))
-            cat = str(r.get("Plan XTB / Categorie", "—"))
-            sub_cat = f"Ref: {r['Preț Ref.']:.2f} {mon}" if pd.notna(r.get("Preț Ref.")) else "—"
-            aloc = str(r.get("Alocare Plan", "Individual"))
-            pct = float(aloc.partition("%")[0]) if "%" in aloc else 12.0
-            inv = f"{r['Investit EUR (Real)']:.2f} €"
-            val = f"{r['Valoare EUR (Real)']:.2f} €"
-            prof = float(r.get("Profit / Pierdere", 0.0))
-            rand = (prof / r["Investit Real"] * 100.0) if r.get("Investit Real", 0) > 0 else 0.0
-            dec = str(r.get("Mod Execuție", "—"))
-        else:
-            nume = str(r.get("Companie", "—"))
-            sub_nume = f"{r.get('Acțiuni', 0)} acțiuni • Mediu: {r.get('Preț mediu', 0):.2f}"
-            cat = str(r.get("Sector", "—"))
-            sub_cat = f"Curent: {r['Preț curent']:.2f} {mon}" if pd.notna(r.get("Preț curent")) else "—"
-            aloc = f"{r.get('Pond. %', 0.0):.2f}%"
-            pct = min(100.0, float(r.get("Pond. %", 0.0)) * 6.0)
-            inv = f"{r['Valoare investită']:.2f} {mon}"
-            val = f"{r['Valoare piață']:.2f} {mon}"
-            prof = float(r.get("Profit / Pierdere", 0.0))
-            rand = float(r.get("Rand. %", 0.0)) if pd.notna(r.get("Rand. %")) else 0.0
-            dec = str(r.get("DECIZIE", "—"))
-
-        p_cls = "pos-txt" if prof > 0 else ("neg-txt" if prof < 0 else "")
-        rows.append(
-            f"<tr>"
-            f"<td class='c-tik'><span class='tik-badge'>{tik}</span></td>"
-            f"<td class='c-nom'><span class='main-txt' title='{nume}'>{nume}</span><span class='sub-txt'>{sub_nume}</span></td>"
-            f"<td class='c-cat'><span class='main-txt' title='{cat}'>{cat}</span><span class='sub-txt'>{sub_cat}</span></td>"
-            f"<td class='c-alo'><span class='main-txt' style='font-size:0.8rem;'>{aloc}</span><div class='bar-track'><div class='bar-fill' style='width:{pct}%;'></div></div></td>"
-            f"<td class='c-inv'><span class='num-txt'>{inv}</span></td>"
-            f"<td class='c-val'><span class='num-txt'>{val}</span></td>"
-            f"<td class='c-pro'><span class='num-txt {p_cls}'>{prof:+.2f}</span><span class='sub-txt {p_cls}'>({rand:+.1f}%)</span></td>"
-            f"<td class='c-rsi'><span class='rsi-pill' style='color:{rsi_clr};border-color:{rsi_clr};'>{rsi_txt}</span></td>"
-            f"<td class='c-dec'>{badge_decizie(dec)}</td>"
-            f"</tr>"
-        )
-
-    col3_hdr = "CATEGORIE / PLAN" if mod == "rec" else "SECTOR / PREȚ"
-    col4_hdr = "ALOCARE" if mod == "rec" else "PONDERE"
-    html = (
-        f"<div class='ft-wrap'><table class='ft-tbl'><thead><tr>"
-        f"<th class='c-tik'>TIKER</th><th class='c-nom'>COMPANIE / ISIN</th>"
-        f"<th class='c-cat'>{col3_hdr}</th><th class='c-alo'>{col4_hdr}</th>"
-        f"<th class='c-inv'>INVESTIT</th><th class='c-val'>VALOARE</th>"
-        f"<th class='c-pro'>PROFIT / PIERD.</th><th class='c-rsi'>RSI</th>"
-        f"<th class='c-dec'>DECIZIE / EXECUȚIE</th></tr></thead>"
-        f"<tbody>{''.join(rows)}</tbody></table>"
-        f"<div class='ft-foot'><span>Total poziții afișate: <b>{len(df)}</b></span>"
-        f"<span>Sincronizare automată activă la fiecare 60s</span></div></div>"
-    )
-    st.markdown(html, unsafe_allow_html=True)
+def afiseaza_tabel(df, fmt):
+    out = df.copy()
+    col_color = {"Profit / Pierdere", "Rand. %", "vs Preț Mediu %", "vs SMA 200 %"}
+    for c in out.columns:
+        if c in fmt:
+            f = fmt[c]
+            is_c = c in col_color
+            out[c] = out[c].apply(
+                lambda v, f=f, is_c=is_c: (
+                    "<span class='num'>—</span>"
+                    if (pd.isna(v) or not isinstance(v, (int, float)))
+                    else f"<span class='num {'pos' if (is_c and v > 0) else ('neg' if (is_c and v < 0) else '')}'>{f.format(v)}</span>"
+                )
+            )
+    html = out.fillna("—").to_html(index=False, classes="stbl", border=0, escape=False)
+    st.markdown(f"<div class='tbl-box'>{html}</div>", unsafe_allow_html=True)
 def incarca_date_portofoliu():
     df_rec = pd.DataFrame(DATA_REC, columns=COL_REC)
     df_port = pd.DataFrame(DATA_PORT, columns=COL_PORT)
@@ -337,12 +261,12 @@ def panou_live():
         </script>""", height=0)
 
     for col, titlu, val, clr in (
-        (c_inv, "Sumă Reală Investită", f"{inv_t:.2f} €", "#f8fafc"),
-        (c_val, "Valoare Actuală", f"{val_t:.2f} €", "#f8fafc"),
+        (c_inv, "Sumă Reală Investită", f"{inv_t:.2f} €", "#f1f5f9"),
+        (c_val, "Valoare Actuală", f"{val_t:.2f} €", "#f1f5f9"),
         (c_rand, "Randament", f"{rand_t:+.2f}%", "#4ade80" if rand_t >= 0 else "#f87171"),
         (c_prof, "Profit", f"{prof_t:+.2f} €", "#4ade80" if prof_t >= 0 else "#f87171")
     ):
-        col.markdown(f"<div class='kpi'><div style='font-size:0.74rem;color:#94a3b8;text-transform:uppercase;letter-spacing:0.03em;margin-bottom:2px;'>{titlu}</div><div style='font-size:1.45rem;font-weight:700;line-height:1.15;color:{clr};'>{val}</div></div>", unsafe_allow_html=True)
+        col.markdown(f"<div class='kpi'><div style='font-size:0.74rem;color:#94a3b8;text-transform:uppercase;margin-bottom:2px;'>{titlu}</div><div style='font-size:1.45rem;font-weight:700;line-height:1.15;color:{clr};'>{val}</div></div>", unsafe_allow_html=True)
 
     st.divider()
     sec = st.session_state.setdefault("sec", "rec")
@@ -390,27 +314,5 @@ def panou_live():
         if q_rec:
             q = q_rec.strip().lower()
             ext = ext[ext["Tiker"].str.lower().str.contains(q, na=False) | ext["Instrument / Companie"].str.lower().str.contains(q, na=False) | ext["ISIN"].str.lower().str.contains(q, na=False)]
-        if ext.empty:
-            st.info("Nicio poziție nu îndeplinește criteriile selectate.")
-        else:
-            afiseaza_tabel_modern(ext, mod="rec")
-
-    elif st.session_state.sec == "comp":
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
-        opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
-        sel_p = st.session_state.setdefault("f_prio", list(opt_p))
-        for c, p in zip(st.columns(4), opt_p):
-            if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
-                if p in sel_p:
-                    sel_p.remove(p)
-                else:
-                    sel_p.append(p)
-                st.rerun(scope="fragment")
-        q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker, companie sau sector...", label_visibility="collapsed", key="q_comp")
-        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)]
-        if q_comp:
-            q = q_comp.strip().lower()
-            df_f = df_f[df_f["Tiker"].str.lower().str.contains(q, na=False) | df_f["Companie"].str.lower().str.contains(q, na=False) | df_f["Sector"].str.lower().str.contains(q, na=False)]
-        afiseaza_tabel_modern(df_f, mod="comp")
-
-panou_live()
+        cols_afis = [
+            "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
