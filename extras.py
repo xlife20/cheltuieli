@@ -240,7 +240,7 @@ def _rezolva_isin_sau_tiker(cod_input):
         except Exception:
             pass
 
-        if not isin_rez and nume_rez:
+    if not isin_rez and nume_rez:
         try:
             gleif_host = "api." + "gleif." + "org"
             r_g = requests.get(
