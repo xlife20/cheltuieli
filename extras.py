@@ -144,12 +144,12 @@ def salveaza_csv_pe_github(nume_fisier, df):
     try:
         token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
         repo = str(st.secrets.get("GITHUB_REPO", "xlife20/cheltuieli")).strip()
-        repo = repo.replace("https://" + "github.com", "").replace("http://" + "github.com", "").strip("/")
+        repo = repo.replace("https://github.com", "").replace("https://github.com", "").strip("/")
         if not token:
             return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
 
-        api_base = "https://api." + "https://github.com"
-        url = f"{api_base}/{repo}/contents/{nume_fisier}"
+                host = "api." + "github." + "com"
+        url = f"https://{host}/repos/{repo}/contents/{nume_fisier}"
         headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
         r_get = requests.get(url, headers=headers, timeout=10)
         sha = r_get.json().get("sha") if r_get.status_code == 200 else None
