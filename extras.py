@@ -164,24 +164,47 @@ def incarca_date_portofoliu():
             c_val = col(("market", "mercado", "pia"))
             c_pr = col(("profit", "beneficio", "p/l"))
             c_vol = col(("volume", "volumen", "acțiuni"))
+            c_op = col(("open price", "precio apertura", "preț mediu"))
+            c_cur = col(("currency", "moneda", "divisa", "mon"))
+
             if c_dt:
                 dt = [d.date() for d in pd.to_datetime(sub[c_dt], dayfirst=True, errors="coerce").dropna() if date(2015, 1, 1) <= d.date() <= date.today()]
                 if dt:
                     data_start = min(data_start, min(dt))
             if not c_sym or any(x in foaie.lower() for x in ("closed", "cerrad", "cash", "efectivo")):
                 continue
+
+            mon_foaie = "EUR" if "eur" in foaie.lower() else ("GBP" if "gbp" in foaie.lower() else "USD")
+
             for _, r in sub.iterrows():
-                baza = str(r.get(c_sym, "")).strip().upper().partition(".")[0]
-                if baza not in map_rec and baza not in map_port:
+                raw_sym = str(r.get(c_sym, "")).strip().upper()
+                if not raw_sym or raw_sym in ("NAN", "NONE", "TOTAL"):
                     continue
-                d = upd.setdefault(baza, {"inv": 0.0, "val": 0.0, "pr": 0.0, "vol": 0.0, "fi": False, "fv": False, "fp": False})
-                for c, k, fl in ((c_inv, "inv", "fi"), (c_val, "val", "fv"), (c_pr, "pr", "fp"), (c_vol, "vol", None)):
+                baza = raw_sym.partition(".")[0]
+                tiker_xtb = raw_sym.replace(".PL", ".DE")
+                if tiker_xtb.endswith(".UK"):
+                    tiker_xtb = tiker_xtb[:-3] + ".L"
+
+                d = upd.setdefault(baza, {
+                    "tiker": tiker_xtb, "mon": mon_foaie,
+                    "inv": 0.0, "val": 0.0, "pr": 0.0, "vol": 0.0, "op": 0.0,
+                    "fi": False, "fv": False, "fp": False
+                })
+                if c_cur and pd.notna(r.get(c_cur)):
+                    m_txt = str(r.get(c_cur)).strip().upper()
+                    if m_txt in ("EUR", "USD", "GBP"):
+                        d["mon"] = m_txt
+
+                for c, k, fl in ((c_inv, "inv", "fi"), (c_val, "val", "fv"), (c_pr, "pr", "fp"), (c_vol, "vol", None), (c_op, "op", None)):
                     v = pd.to_numeric(str(r.get(c)).replace("€", "").replace("$", "").replace("£", "").replace(",", ".").strip(), errors="coerce") if c and pd.notna(r.get(c)) else None
                     if pd.notna(v):
-                        d[k] += float(v)
+                        if k == "op":
+                            d["op"] = float(v)
+                        else:
+                            d[k] += float(v)
                         if fl:
                             d[fl] = True
-
+        noi_rec, noi_port = [], []
         for baza, d in upd.items():
             if baza in map_rec:
                 idx = df_rec["Tiker"] == map_rec[baza]
@@ -191,6 +214,21 @@ def incarca_date_portofoliu():
                     df_rec.loc[idx, "Valoare Piață"] = round(d["val"], 2)
                 if d["fp"]:
                     df_rec.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
+            elif d["vol"] > 0 or d["inv"] > 0:
+                noi_rec.append({
+                    "Tiker": d["tiker"], "ISIN": "Import XTB",
+                    "Instrument / Companie": d["tiker"],
+                    "Plan XTB / Categorie": "Poziție Nouă (Import XTB)",
+                    "Alocare Plan": "Individual",
+                    "Investit Real": round(d["inv"], 2),
+                    "Valoare Piață": round(d["val"], 2),
+                    "Mon.": d["mon"],
+                    "Profit / Pierdere": round(d["pr"], 2),
+                    "Preț Ref.": round(d["op"], 2) if d["op"] > 0 else None,
+                    "Zona 1 (-3%)": None, "Zona 2 (-6%)": None,
+                    "Mod Execuție": "Importat automat din XTB"
+                })
+
             if baza in map_port:
                 idx = df_port["Tiker"] == map_port[baza]
                 if d["fi"]:
@@ -201,6 +239,30 @@ def incarca_date_portofoliu():
                     df_port.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
                 if d["vol"] > 0:
                     df_port.loc[idx, "Acțiuni"] = round(d["vol"], 4)
+                if d["op"] > 0:
+                    df_port.loc[idx, "Preț mediu"] = round(d["op"], 2)
+            elif d["vol"] > 0 or d["inv"] > 0:
+                p_med = round(d["op"], 2) if d["op"] > 0 else (round(d["inv"] / d["vol"], 2) if d["vol"] > 0 else 0.0)
+                noi_port.append({
+                    "Tiker": d["tiker"], "Companie": d["tiker"],
+                    "Acțiuni": round(d["vol"], 4), "Preț mediu": p_med,
+                    "Sector": "Import XTB", "RSI (14)": None, "vs SMA 200 %": None,
+                    "Preț curent": p_med, "Mon.": d["mon"],
+                    "Valoare investită": round(d["inv"], 2),
+                    "Valoare piață": round(d["val"], 2),
+                    "Divid.": 0.0, "Divid. / an (Est.)": 0.0,
+                    "Div. %": None, "YoC %": None,
+                    "Profit / Pierdere": round(d["pr"], 2),
+                    "Rand. %": round((d["pr"] / d["inv"] * 100.0), 2) if d["inv"] > 0 else 0.0,
+                    "Pond. %": 0.0,
+                    "DECIZIE": "POZIȚIE NOUĂ XTB", "PRIORITATE": "Medie",
+                    "OBSERVAȚII / CE VERIFICI": "Adăugată automat la importul raportului XTB."
+                })
+
+        if noi_rec:
+            df_rec = pd.concat([df_rec, pd.DataFrame(noi_rec)], ignore_index=True)
+        if noi_port:
+            df_port = pd.concat([df_port, pd.DataFrame(noi_port)], ignore_index=True)
 
     toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"]))))
     preturi_live, surse_live = preia_cotatii_live(toate_tikere)
