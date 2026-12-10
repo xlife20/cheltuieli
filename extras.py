@@ -789,13 +789,77 @@ def panou_live():
         st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
         ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
 
-        c_search, c_plan, _ = st.columns((1.15, 1.35, 2.5))
+                c_search, c_plan, c_edit, _ = st.columns((1.15, 1.35, 1.25, 1.25))
         with c_search:
             q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_rec")
         with c_plan:
             if st.button("📋 Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
                 st.session_state.sec = "plan"
                 st.rerun(scope="fragment")
+        with c_edit:
+            edit_rec = st.session_state.setdefault("edit_rec", False)
+            if st.button("⚙️ Editează Lista", key="btn_edit_rec", use_container_width=True):
+                st.session_state.edit_rec = not edit_rec
+                st.rerun(scope="fragment")
+
+        if st.session_state.edit_rec:
+            with st.container(border=True):
+                c_add1, c_add2, c_add3, c_add4 = st.columns((1.2, 0.8, 1.8, 1.0))
+                t_nou = c_add1.text_input("Tiker nou", placeholder="Ex: MSFT sau EUNL.DE", label_visibility="collapsed", key="in_tiker_nou").strip().upper().replace(".US", "")
+                mon_nou = c_add2.selectbox("Monedă", ("USD", "EUR", "GBP"), label_visibility="collapsed", key="in_mon_nou")
+                exec_nou = c_add3.text_input("Mod execuție", value="Acumulare graduală la retroceso", label_visibility="collapsed", key="in_exec_nou")
+                if c_add4.button("➕ Adaugă", type="primary", use_container_width=True, key="btn_add_rec"):
+                    if not t_nou:
+                        st.warning("Introdu un tiker valid.")
+                    elif t_nou in set(df_rec["Tiker"].str.upper()):
+                        st.warning(f"Tikerul {t_nou} există deja în Portofoliu Recomandat.")
+                    else:
+                        meta_nou = preia_fundamentale_si_tehnice(t_nou)
+                        pret_map, _ = preia_cotatii_live((t_nou,))
+                        p_ref = pret_map.get(t_nou)
+                        inv_init, val_init, prof_init = 0.0, 0.0, 0.0
+                        if t_nou in set(df_port["Tiker"].str.upper()):
+                            r_p = df_port[df_port["Tiker"].str.upper() == t_nou].iloc[0]
+                            inv_init = float(r_p["Valoare investită"] or 0.0)
+                            val_init = float(r_p["Valoare piață"] or 0.0)
+                            prof_init = round(val_init - inv_init, 2)
+
+                        rand_nou = pd.DataFrame([{
+                            "Tiker": t_nou,
+                            "ISIN": meta_nou["isin"] or "—",
+                            "Instrument / Companie": meta_nou["nume"] or t_nou,
+                            "Plan XTB / Categorie": "Poziție Recomandată",
+                            "Alocare Plan": "Individual",
+                            "Investit Real": inv_init,
+                            "Valoare Piață": val_init,
+                            "Mon.": mon_nou,
+                            "Profit / Pierdere": prof_init,
+                            "Preț Ref.": p_ref,
+                            "Zona 1 (-3%)": None,
+                            "Zona 2 (-6%)": None,
+                            "Mod Execuție": exec_nou.strip() or "Păstrează; monitorizează"
+                        }])
+                        df_rec_upd = pd.concat([df_rec.drop(columns=["Investit EUR (Real)", "Valoare EUR (Real)"], errors="ignore"), rand_nou], ignore_index=True)
+                        ok_gh, msg_gh = salveaza_csv_pe_github("recomandate.csv", df_rec_upd)
+                        if ok_gh:
+                            st.session_state["imp_status"] = ("success", f"✅ Tikerul **{t_nou}** a fost adăugat și salvat pe GitHub!")
+                        else:
+                            st.session_state["imp_status"] = ("error", f"⚠️ Eroare salvare GitHub: {msg_gh}")
+                        st.rerun(scope="fragment")
+
+                c_del1, c_del2, _ = st.columns((2.0, 1.0, 2.0))
+                opt_del = [f"{r['Tiker']} — {r['Instrument / Companie']}" for _, r in df_rec.iterrows()]
+                sel_del = c_del1.selectbox("Selectează tiker de șters", opt_del, label_visibility="collapsed", key="sel_del_rec")
+                if c_del2.button("🗑️ Șterge", use_container_width=True, key="btn_del_rec"):
+                    t_del = sel_del.split(" — ")[0].strip()
+                    df_rec_upd = df_rec[df_rec["Tiker"] != t_del].drop(columns=["Investit EUR (Real)", "Valoare EUR (Real)"], errors="ignore")
+                    ok_gh, msg_gh = salveaza_csv_pe_github("recomandate.csv", df_rec_upd)
+                    if ok_gh:
+                        st.session_state["imp_status"] = ("success", f"🗑️ Tikerul **{t_del}** a fost șters și salvat pe GitHub!")
+                    else:
+                        st.session_state["imp_status"] = ("error", f"⚠️ Eroare salvare GitHub: {msg_gh}")
+                    st.rerun(scope="fragment")
+
 
         if q_rec:
             q = q_rec.strip().lower()
