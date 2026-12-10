@@ -533,38 +533,7 @@ def panou_live():
             else:
                 st.session_state["exp_msg"] = ("ok", f"✅ Tabelul **{tbl_nume}** ({nr_randuri} rânduri) a fost descărcat cu succes în format **{fmt_nume}**!")
 
-        with c_csv:
-            st.download_button(
-                "⬇️ Descarcă CSV",
-                data=df_exp.to_csv(index=False).encode("utf-8-sig"),
-                file_name=f"{nume_fis}.csv",
-                    "Profit / Pierdere": round(sp1["Profit / Pierdere"].sum(), 2),
-                    "RSI (14)": round(sp1["RSI (14)"].mean(), 1) if sp1["RSI (14)"].notna().any() else None,
-                    "vs SMA 200 %": round(sp1["vs SMA 200 %"].mean(), 2) if sp1["vs SMA 200 %"].notna().any() else None,
-                    "Mod Execuție": sp1["Mod Execuție"].iloc[0],
-                })
-            df_exp = pd.concat([pd.DataFrame(unite), df_exp[~m1]], ignore_index=True)
-            nume_fis = f"portofoliu_recomandat_{azi}"
-        elif alegere_exp.startswith("📋"):
-            df_exp = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan ")].merge(
-                df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left"
-            )
-            df_exp["vs Preț Mediu %"] = ((df_exp["Preț curent"] - df_exp["Preț mediu"]) / df_exp["Preț mediu"] * 100.0).round(2)
-            nume_fis = f"plan_xtb_investitii_{azi}"
-        elif alegere_exp.startswith("📉"):
-            df_exp = df_vand.drop(columns=["Tiker Bază"], errors="ignore")
-            nume_fis = f"tikere_vandute_{azi}"
-        else:
-            df_exp = df_port.copy()
-            nume_fis = f"portofoliu_complet_{azi}"
-
-        def confirma_export(fmt_nume, tbl_nume, nr_randuri):
-            if nr_randuri == 0:
-                st.session_state["exp_msg"] = ("err", f"❌ Export eșuat: Tabelul **{tbl_nume}** nu conține date.")
-            else:
-                st.session_state["exp_msg"] = ("ok", f"✅ Tabelul **{tbl_nume}** ({nr_randuri} rânduri) a fost descărcat cu succes în format **{fmt_nume}**!")
-
-        with c_csv:
+                with c_csv:
             st.download_button(
                 "⬇️ Descarcă CSV",
                 data=df_exp.to_csv(index=False).encode("utf-8-sig"),
@@ -714,3 +683,28 @@ def panou_live():
         )
         df_planuri["vs Preț Mediu %"] = (df_planuri["Preț curent"] - df_planuri["Preț mediu"]) / df_planuri["Preț mediu"] * 100.0
 
+        tinte_p24 = {"FGEA.DE": 50.0, "VGWE.DE": 30.0, "4GLD.DE": 20.0}
+        val_p24 = float(df_planuri[df_planuri["Tiker"].isin(tinte_p24)]["Valoare EUR (Real)"].sum())
+        for idx_r, row_p in df_planuri.iterrows():
+            tk = row_p["Tiker"]
+            if tk in tinte_p24:
+                tinta = tinte_p24[tk]
+                pond_act = (float(row_p["Valoare EUR (Real)"]) / val_p24 * 100.0) if val_p24 > 0 else 0.0
+                status_aloc = f"CUMPĂRĂ ({pond_act:.1f}% / {tinta:.0f}%)" if pond_act < tinta else f"AȘTEAPTĂ ({pond_act:.1f}% / {tinta:.0f}%)"
+                df_planuri.at[idx_r, "Alocare Plan"] = status_aloc
+
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>📋 Plan XTB Investiții — 4 Planuri ({len(df_planuri)} Poziții)</h4>", unsafe_allow_html=True)
+        df_planuri = aplica_filtre_tehnice(df_planuri, "f_plan")
+
+        c_search_p, c_back_p, c_det_p, _ = st.columns((1.1, 1.35, 1.55, 1.0))
+        with c_search_p:
+            q_plan = st.text_input("Caută în planuri", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_plan")
+        with c_back_p:
+            if st.button("✅ Plan XTB Investiții (4 Planuri)", key="btn_plan_close", use_container_width=True):
+                st.session_state.sec = "rec"
+                st.rerun(scope="fragment")
+        with c_det_p:
+            opt_tik_p = ["— Selectează tiker pentru detalii cumpărături —"] + list(df_planuri["Tiker"])
+            sel_tik_p = st.selectbox("Detalii tiker plan", opt_tik_p, label_visibility="collapsed", key="sel_tik_p")
+
+        afiseaza_detaliu_achizitii(sel_tik_p)
