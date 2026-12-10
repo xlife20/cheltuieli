@@ -224,6 +224,42 @@ def _rezolva_isin_sau_tiker(cod_input):
                 mon_auto = "GBP"
         except Exception:
             pass
+    if not isin_rez:
+        try:
+            q_host = "query1." + "finance." + "yahoo." + "com"
+            r_q = requests.get(
+                f"https://{q_host}/v7/finance/quote",
+                params={"symbols": tk_final},
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=4
+            )
+            if r_q.status_code == 200:
+                res_list = r_q.json().get("quoteResponse", {}).get("result", [])
+                if res_list and res_list[0].get("isin"):
+                    isin_rez = str(res_list[0]["isin"]).strip().upper()
+        except Exception:
+            pass
+
+    if not isin_rez and nume_rez:
+        try:
+            gleif_host = "api." + "gleif." + "org"
+            r_g = requests.get(
+                f"https://{gleif_host}/api/v1/lei-records",
+                params={"filter[entity.legalName]": nume_rez.split()[0], "page[size]": 3},
+                timeout=4
+            )
+            if r_g.status_code == 200:
+                data_g = r_g.json().get("data", [])
+                if data_g:
+                    lei_cod = data_g[0].get("id")
+                    if lei_cod:
+                        r_isin = requests.get(f"https://{gleif_host}/api/v1/lei-records/{lei_cod}/isins", timeout=4)
+                        if r_isin.status_code == 200:
+                            isins_data = r_isin.json().get("data", [])
+                            if isins_data:
+                                isin_rez = str(isins_data[0].get("id", "")).strip().upper() or None
+        except Exception:
+            pass
 
     return tk_final, nume_rez, isin_rez, mon_auto
 
