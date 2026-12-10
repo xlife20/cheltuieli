@@ -18,7 +18,7 @@ DATA_START = date(2025, 2, 11)
 BASE_DIR = Path(__file__).parent
 
 st.markdown("""<style>
-[data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu, footer { display: none !important; }
+[data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu, { display: none !important; }
 .stApp { background: #13161b !important; color: #f1f5f9 !important; }
 .block-container { padding: 0.8rem 1.2rem 1rem !important; max-width: 100% !important; }
 h1, h2, h3, h4, p, span, label { color: #f1f5f9; }
