@@ -95,10 +95,11 @@ def _tv_simboluri(tiker):
         return (f"BME:{baza}",)
     if tiker.endswith(".MI"):
         return (f"MIL:{baza}",)
-    return tuple(f"{b}:{baza}" for b in ("NASDAQ", "NYSE", "AMEX", "XETR", "LSE", "BME", "MIL"))
+    return tuple(f"{b}:{baza}" for b in ("NYSE", "NASDAQ", "AMEX", "XETR", "LSE", "BME", "MIL"))
 
 def _scan_tradingview(tiker, coloane):
-    tv_url = "https://" + "https://tradingview.com"
+    tv_host = "scanner." + "tradingview." + "com"
+    tv_url = f"https://{tv_host}/global/scan"
     for s in _tv_simboluri(tiker):
         try:
             r = requests.post(tv_url, json={"symbols": {"tickers": [s]}, "columns": list(coloane)}, timeout=4)
@@ -120,28 +121,76 @@ def _pret_tradingview(tiker):
 def preia_cotatii_live(tikere):
     preturi, surse = {}, {}
     for t in tikere:
+        t_clean = t.replace(".US", "")
         val = None
         if yf is not None:
             try:
-                fi = yf.Ticker(t).fast_info
+                fi = yf.Ticker(t_clean).fast_info
                 p = fi.get("lastPrice") or fi.get("regularMarketPrice")
                 if p and float(p) > 0:
                     val = float(p)
-                    if t.endswith(".L") and val > 500:
+                    if t_clean.endswith(".L") and val > 500:
                         val = val / 100.0
                     surse[t] = "YF"
             except Exception:
                 val = None
         if val is None:
-            val = _pret_tradingview(t)
+            val = _pret_tradingview(t_clean)
             if val is not None:
                 surse[t] = "TV"
         if val is not None and val > 0:
             preturi[t] = round(val, 4)
     return preturi, surse
 
+def _cauta_openfigi_si_isin(tiker):
+    nume_gasit, isin_gasit = None, None
+    baza = tiker.partition(".")[0]
+    exch_map = {"DE": "GR", "L": "LN", "MC": "SM", "MI": "IM"}
+    suf = tiker.partition(".")[2]
+    job = {"idType": "TICKER", "idValue": baza}
+    if suf in exch_map:
+        job["exchCode"] = exch_map[suf]
+    elif not suf:
+        job["exchCode"] = "US"
+
+    try:
+        fg_host = "api." + "openfigi." + "com"
+        figi_url = f"https://{fg_host}/v3/mapping"
+        r = requests.post(figi_url, json=[job], headers={"Content-Type": "application/json"}, timeout=5)
+        if r.status_code == 200:
+            arr = r.json()
+            if arr and isinstance(arr, list) and arr[0].get("data"):
+                item = arr[0]["data"][0]
+                if item.get("name"):
+                    nume_gasit = str(item["name"]).strip().title()
+    except Exception:
+        pass
+
+    try:
+        yf_host = "query2." + "finance." + "yahoo." + "com"
+        yf_search_url = f"https://{yf_host}/v1/finance/search"
+        r_s = requests.get(
+            yf_search_url,
+            params={"q": tiker, "quotesCount": 5, "newsCount": 0},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=5
+        )
+        if r_s.status_code == 200:
+            for q in r_s.json().get("quotes", []):
+                if q.get("isin") and not isin_gasit:
+                    isin_gasit = str(q["isin"]).strip()
+                if not nume_gasit and (q.get("longname") or q.get("shortname")):
+                    nume_gasit = str(q.get("longname") or q.get("shortname")).strip()
+                if isin_gasit and nume_gasit:
+                    break
+    except Exception:
+        pass
+
+    return nume_gasit, isin_gasit
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def preia_fundamentale_si_tehnice(tiker):
+    tiker = tiker.replace(".US", "")
     rez = {"nume": None, "isin": None, "sector": None, "rsi": None, "sma200_pct": None, "div_rate": 0.0}
     if yf is not None:
         try:
@@ -175,6 +224,13 @@ def preia_fundamentale_si_tehnice(tiker):
                         rez["sma200_pct"] = round((float(close.iloc[-1]) - sma200) / sma200 * 100.0, 2)
         except Exception:
             pass
+
+    if rez["nume"] is None or rez["isin"] is None:
+        n_fg, i_fg = _cauta_openfigi_si_isin(tiker)
+        if rez["nume"] is None and n_fg:
+            rez["nume"] = n_fg
+        if rez["isin"] is None and i_fg:
+            rez["isin"] = i_fg
 
     if any(rez[k] is None for k in ("nume", "sector", "rsi", "sma200_pct")):
         s, d = _scan_tradingview(tiker, ("description", "sector", "RSI", "close", "SMA200", "dividends_yield_current", "type"))
@@ -300,7 +356,7 @@ def incarca_date_portofoliu():
                     continue
 
                 baza = raw_sym.partition(".")[0]
-                tiker_xtb = raw_sym.replace(".PL", ".DE").replace(".ES", ".MC").replace(".IT", ".MI")
+                tiker_xtb = raw_sym.replace(".PL", ".DE").replace(".ES", ".MC").replace(".IT", ".MI").replace(".US", "")
                 if tiker_xtb.endswith(".UK"):
                     tiker_xtb = tiker_xtb[:-3] + ".L"
 
@@ -332,7 +388,6 @@ def incarca_date_portofoliu():
                 if pd.notna(v_val) and pd.notna(v_pr):
                     d["inv"] += float(v_val) - float(v_pr)
                     d["fi"] = True
-
         noi_rec, noi_port = [], []
         for baza, d in upd.items():
             p_med = round(d["cost_tot"] / d["vol"], 4) if d["vol"] > 0 and d["cost_tot"] > 0 else 0.0
@@ -457,9 +512,13 @@ def incarca_date_portofoliu():
             df_rec.at[i, "Preț Ref."] = preturi_live[t]
         if t in map_port_rows:
             pr_row = map_port_rows[t]
-            if float(r["Investit Real"]) == 0 and float(pr_row["Valoare investită"]) > 0:
-                df_rec.at[i, "Investit Real"] = pr_row["Valoare investită"]
-            if float(df_rec.at[i, "Investit Real"]) > 0 or float(pr_row["Valoare piață"]) > 0:
+            inv_port = float(pr_row["Valoare investită"] or 0.0)
+            if inv_port == 0 and float(pr_row["Acțiuni"] or 0.0) > 0 and float(pr_row["Preț mediu"] or 0.0) > 0:
+                inv_port = round(float(pr_row["Acțiuni"]) * float(pr_row["Preț mediu"]), 2)
+                df_port.loc[df_port["Tiker"] == t, "Valoare investită"] = inv_port
+            if float(r["Investit Real"] or 0.0) == 0 and inv_port > 0:
+                df_rec.at[i, "Investit Real"] = inv_port
+            if float(df_rec.at[i, "Investit Real"] or 0.0) > 0 or float(pr_row["Valoare piață"] or 0.0) > 0:
                 df_rec.at[i, "Valoare Piață"] = pr_row["Valoare piață"]
                 df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
 
@@ -468,12 +527,11 @@ def incarca_date_portofoliu():
         ok2, msg2 = salveaza_csv_pe_github("portofoliu_baza.csv", df_port)
         st.session_state["salveaza_gh_acum"] = False
         if ok1 and ok2:
-            st.session_state["imp_status"] = ("success", "✅ Importat, completat automat (YF + TV) și salvat permanent pe GitHub!")
+            st.session_state["imp_status"] = ("success", "✅ Importat, completat automat (OpenFIGI + YF + TV) și salvat permanent pe GitHub!")
         else:
             st.session_state["imp_status"] = ("error", f"⚠️ Importat în sesiune, dar nesalvat pe GitHub: {msg1} / {msg2}")
 
     return df_rec, df_port, data_start, surse_live
-
 def filtreaza_text(df, q_raw, col_nume, col_extra):
     q = q_raw.strip().lower()
     if not q:
