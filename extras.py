@@ -368,7 +368,7 @@ def panou_live():
         col.markdown(f"<div class='kpi'><div style='font-size:0.74rem;color:#94a3b8;text-transform:uppercase;margin-bottom:2px;'>{titlu}</div><div style='font-size:1.45rem;font-weight:700;line-height:1.15;color:{clr};'>{val}</div></div>", unsafe_allow_html=True)
 
     st.divider()
-        sec = st.session_state.setdefault("sec", "rec")
+    sec = st.session_state.setdefault("sec", "rec")
     imp = st.session_state.setdefault("imp", False)
     exp = st.session_state.setdefault("exp", False)
 
