@@ -532,7 +532,7 @@ def panou_live():
                 st.session_state["exp_msg"] = ("err", f"❌ Export eșuat: Tabelul **{tbl_nume}** nu conține date.")
             else:
                 st.session_state["exp_msg"] = ("ok", f"✅ Tabelul **{tbl_nume}** ({nr_randuri} rânduri) a fost descărcat cu succes în format **{fmt_nume}**!") 
-        with c_csv:
+            with c_csv:
             st.download_button(
                 "⬇️ Descarcă CSV",
                 data=df_exp.to_csv(index=False).encode("utf-8-sig"),
