@@ -656,10 +656,6 @@ def panou_live():
                 "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
                 "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
             })
-            st.subheader("Sumar pe Monede (Fără conversie FX)")
-            afiseaza_tabel(
-                df_f.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum(),
-                {"Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
-            )
+           
 
 panou_live()
