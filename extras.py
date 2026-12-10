@@ -388,7 +388,8 @@ def incarca_date_portofoliu():
                 if pd.notna(v_val) and pd.notna(v_pr):
                     d["inv"] += float(v_val) - float(v_pr)
                     d["fi"] = True
-        noi_rec, noi_port = [], []
+        noi_port = []
+
         for baza, d in upd.items():
             p_med = round(d["cost_tot"] / d["vol"], 4) if d["vol"] > 0 and d["cost_tot"] > 0 else 0.0
             if baza in map_rec:
@@ -399,20 +400,6 @@ def incarca_date_portofoliu():
                     df_rec.loc[idx, "Valoare Piață"] = round(d["val"], 2)
                 if d["fp"]:
                     df_rec.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
-            elif baza not in map_port and (d["vol"] > 0 or d["val"] > 0):
-                noi_rec.append({
-                    "Tiker": d["tiker"], "ISIN": "Import XTB",
-                    "Instrument / Companie": d["tiker"],
-                    "Plan XTB / Categorie": "Poziție Nouă (Import XTB)",
-                    "Alocare Plan": "Individual",
-                    "Investit Real": round(d["inv"], 2),
-                    "Valoare Piață": round(d["val"], 2),
-                    "Mon.": d["mon"],
-                    "Profit / Pierdere": round(d["pr"], 2),
-                    "Preț Ref.": p_med if p_med > 0 else None,
-                    "Zona 1 (-3%)": None, "Zona 2 (-6%)": None,
-                    "Mod Execuție": "Importat automat din XTB"
-                })
 
             if baza in map_port:
                 idx = df_port["Tiker"] == map_port[baza]
