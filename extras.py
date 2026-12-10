@@ -383,7 +383,7 @@ def panou_live():
         if "fisier_nume" in st.session_state:
             st.success(f"✅ Raport încărcat: **{st.session_state['fisier_nume']}** (Data start: **{data_start}**)")
 
-       if st.session_state.sec == "rec":
+    if st.session_state.sec == "rec":
         st.markdown("<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — 14 Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
         ext = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
         ext["vs Preț Mediu %"] = (ext["Preț curent"] - ext["Preț mediu"]) / ext["Preț mediu"] * 100.0
