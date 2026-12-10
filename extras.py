@@ -139,6 +139,200 @@ def afiseaza_tabel(df, fmt):
             )
     html = out.fillna("—").to_html(index=False, classes="stbl", border=0, escape=False)
     st.markdown(f"<div class='tbl-box'>{html}</div>", unsafe_allow_html=True)
+    import requests
+try:
+    import yfinance as yf
+except ImportError:
+    yf = None
+
+TV_MAP = {
+    "SXR8.DE": "XETR:SXR8", "SXRV.DE": "XETR:SXRV", "FGEA.DE": "XETR:FGEA",
+    "VGWE.DE": "XETR:VGWE", "4GLD.DE": "XETR:4GLD", "SPYD.DE": "XETR:SPYD",
+    "RHM.DE": "XETR:RHM", "VETH.DE": "XETR:VETH", "VT0P.DE": "XETR:VT0P",
+    "VBTC.DE": "XETR:VBTC", "URNU.DE": "XETR:URNU",
+    "BATS.L": "LSE:BATS", "ISLN.L": "LSE:ISLN", "ABF.L": "LSE:ABF",
+    "EGLN.L": "LSE:EGLN", "SGLD.L": "LSE:SGLD", "COPX.L": "LSE:COPX",
+    "SAB.MC": "BME:SAB", "TISG.MI": "MIL:TISG",
+}
+
+def _pret_tradingview(tiker):
+    sym = TV_MAP.get(tiker)
+    baza = tiker.partition(".")[0]
+    lista = (sym,) if sym else tuple(f"{b}:{baza}" for b in ("NASDAQ", "NYSE", "AMEX", "XETR", "LSE", "BME", "MIL"))
+    for s in lista:
+        try:
+            r = requests.post("https://tradingview.com", json={"symbols": {"tickers": [s]}, "columns": ["close"]}, timeout=3)
+            data = r.json().get("data", [])
+            if data and data[0].get("d") and data[0]["d"][0] is not None:
+                val = float(data[0]["d"][0])
+                return val / 100.0 if s.startswith("LSE:") and val > 500 else val
+        except Exception:
+            continue
+    return None
+
+@st.cache_data(ttl=55, show_spinner=False)
+def preia_cotatii_live(tikere):
+    preturi, surse = {}, {}
+    for t in tikere:
+        val = None
+        if yf is not None:
+            try:
+                fi = yf.Ticker(t).fast_info
+                p = fi.get("lastPrice") or fi.get("regularMarketPrice")
+                if p and float(p) > 0:
+                    val = float(p)
+                    if t.endswith(".L") and val > 500:
+                        val = val / 100.0
+                    surse[t] = "YF"
+            except Exception:
+                val = None
+        if val is None:
+            val = _pret_tradingview(t)
+            if val is not None:
+                surse[t] = "TV"
+        if val is not None and val > 0:
+            preturi[t] = round(val, 4)
+    return preturi, surse
+
+def incarca_date_portofoliu():
+    df_rec = pd.DataFrame(DATA_REC, columns=COL_REC)
+    df_port = pd.DataFrame(DATA_PORT, columns=COL_PORT)
+    data_start = DATA_START
+
+    if "fisier_bytes" in st.session_state:
+        tabele = list()
+        nume = st.session_state["fisier_nume"]
+        buf = io.BytesIO(st.session_state["fisier_bytes"])
+        if nume.endswith(".zip"):
+            with zipfile.ZipFile(buf) as zf:
+                for e in zf.namelist():
+                    if not e.startswith("__MACOSX") and e.lower().endswith((".xlsx", ".csv")):
+                        b = io.BytesIO(zf.read(e))
+                        if e.lower().endswith(".xlsx"):
+                            xls = pd.ExcelFile(b)
+                            tabele.extend((s, pd.read_excel(xls, sheet_name=s, header=None)) for s in xls.sheet_names)
+                        else:
+                            tabele.append((e, pd.read_csv(b, header=None)))
+        elif nume.endswith(".xlsx"):
+            xls = pd.ExcelFile(buf)
+            tabele.extend((s, pd.read_excel(xls, sheet_name=s, header=None)) for s in xls.sheet_names)
+        elif nume.endswith(".csv"):
+            tabele.append((nume, pd.read_csv(buf, header=None)))
+
+        map_rec = {t.partition(".")[0]: t for t in df_rec["Tiker"]}
+        map_port = {t.partition(".")[0]: t for t in df_port["Tiker"]}
+        upd = {}
+        for foaie, raw in tabele:
+            if raw is None or raw.empty:
+                continue
+            hdr = next((i for i in range(min(50, len(raw))) if any(k in " ".join(str(x).lower() for x in raw.iloc[i].values) for k in ("symbol", "símbolo", "tiker"))), None)
+            if hdr is None:
+                continue
+            sub = raw.iloc[hdr + 1:].copy()
+            sub.columns = [str(c).strip() for c in raw.iloc[hdr].values]
+            col = lambda chei: next((c for c in sub.columns if any(k in c.lower() for k in chei)), None)
+            c_sym = col(("symbol", "símbolo", "tiker"))
+            c_dt = col(("open time", "hora", "fecha", "data"))
+            c_inv = col(("purchase", "compra", "invest"))
+            c_val = col(("market", "mercado", "pia"))
+            c_pr = col(("profit", "beneficio", "p/l"))
+            c_vol = col(("volume", "volumen", "acțiuni"))
+            if c_dt:
+                dt = [d.date() for d in pd.to_datetime(sub[c_dt], dayfirst=True, errors="coerce").dropna() if date(2015, 1, 1) <= d.date() <= date.today()]
+                if dt:
+                    data_start = min(data_start, min(dt))
+            if not c_sym or any(x in foaie.lower() for x in ("closed", "cerrad", "cash", "efectivo")):
+                continue
+            for _, r in sub.iterrows():
+                baza = str(r.get(c_sym, "")).strip().upper().partition(".")[0]
+                if baza not in map_rec and baza not in map_port:
+                    continue
+                d = upd.setdefault(baza, {"inv": 0.0, "val": 0.0, "pr": 0.0, "vol": 0.0, "fi": False, "fv": False, "fp": False})
+                for c, k, fl in ((c_inv, "inv", "fi"), (c_val, "val", "fv"), (c_pr, "pr", "fp"), (c_vol, "vol", None)):
+                    v = pd.to_numeric(str(r.get(c)).replace("€", "").replace("$", "").replace("£", "").replace(",", ".").strip(), errors="coerce") if c and pd.notna(r.get(c)) else None
+                    if pd.notna(v):
+                        d[k] += float(v)
+                        if fl:
+                            d[fl] = True
+
+        for baza, d in upd.items():
+            if baza in map_rec:
+                idx = df_rec["Tiker"] == map_rec[baza]
+                if d["fi"]:
+                    df_rec.loc[idx, "Investit Real"] = round(d["inv"], 2)
+                if d["fv"]:
+                    df_rec.loc[idx, "Valoare Piață"] = round(d["val"], 2)
+                if d["fp"]:
+                    df_rec.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
+            if baza in map_port:
+                idx = df_port["Tiker"] == map_port[baza]
+                if d["fi"]:
+                    df_port.loc[idx, "Valoare investită"] = round(d["inv"], 2)
+                if d["fv"]:
+                    df_port.loc[idx, "Valoare piață"] = round(d["val"], 2)
+                if d["fp"]:
+                    df_port.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
+                if d["vol"] > 0:
+                    df_port.loc[idx, "Acțiuni"] = round(d["vol"], 4)
+
+    toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"]))))
+    preturi_live, surse_live = preia_cotatii_live(toate_tikere)
+    fx_live = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17}
+
+    for i, r in df_port.iterrows():
+        t = r["Tiker"]
+        if t in preturi_live:
+            p_nou = preturi_live[t]
+            df_port.at[i, "Preț curent"] = p_nou
+            act = float(r["Acțiuni"])
+            inv = float(r["Valoare investită"])
+            mon = r["Mon."]
+            val_noua = round(act * p_nou * fx_live.get(mon, 1.0), 2)
+            if val_noua > 0:
+                df_port.at[i, "Valoare piață"] = val_noua
+                df_port.at[i, "Profit / Pierdere"] = round(val_noua - inv, 2)
+                if inv > 0:
+                    df_port.at[i, "Rand. %"] = round((val_noua - inv) / inv * 100.0, 2)
+
+    tot_port = float(df_port["Valoare piață"].sum())
+    if tot_port > 0:
+        df_port["Pond. %"] = (df_port["Valoare piață"] / tot_port * 100.0).round(2)
+
+    map_port_rows = df_port.set_index("Tiker").to_dict("index")
+    for i, r in df_rec.iterrows():
+        t = r["Tiker"]
+        if t in preturi_live:
+            df_rec.at[i, "Preț Ref."] = preturi_live[t]
+        if t in map_port_rows and float(r["Investit Real"]) > 0:
+            pr_row = map_port_rows[t]
+            df_rec.at[i, "Valoare Piață"] = pr_row["Valoare piață"]
+            df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
+
+    return df_rec, df_port, data_start, surse_live
+
+@st.fragment(run_every="60s")
+def panou_live():
+    df_rec, df_port, data_start, surse_live = incarca_date_portofoliu()
+    azi = date.today()
+    ani, luni, zile = azi.year - data_start.year, azi.month - data_start.month, azi.day - data_start.day
+    if zile < 0:
+        luni, zile = luni - 1, zile + 30
+    if luni < 0:
+        ani, luni = ani - 1, luni + 12
+
+    fx = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17}
+    df_rec["Investit EUR (Real)"] = df_rec.apply(lambda r: r["Investit Real"] * fx[r["Mon."]], axis=1)
+    df_rec["Valoare EUR (Real)"] = df_rec.apply(lambda r: r["Valoare Piață"] * fx[r["Mon."]], axis=1)
+    inv_t = float(df_rec["Investit EUR (Real)"].sum())
+    val_t = float(df_rec["Valoare EUR (Real)"].sum())
+    prof_t = val_t - inv_t
+    rand_t = (prof_t / inv_t * 100.0) if inv_t > 0 else 0.0
+
+    nr_yf = sum(1 for s in surse_live.values() if s == "YF")
+    nr_tv = sum(1 for s in surse_live.values() if s == "TV")
+
+    c_data, c_timp, c_inv, c_val, c_rand, c_prof = st.columns((1.0, 1.25, 1.15, 1.15, 1.0, 1.05))
+    c_data.markdown(f"<div style='font-size:1.55rem;font-weight:700;padding-top:16px;white-space:nowrap;'>{data_start.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
     with c_timp:
         st.markdown(f"<div class='pill'>&uarr; {ani} {'an' if ani==1 else 'ani'}, {luni} {'lună' if luni==1 else 'luni'}, {zile} {'zi' if zile==1 else 'zile'}</div>", unsafe_allow_html=True)
         st.markdown(f"<div id='live-cd' class='timer-pill'>🔄 Live 60s (YF:{nr_yf} TV:{nr_tv})</div>", unsafe_allow_html=True)
