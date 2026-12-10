@@ -1,18 +1,45 @@
 Tiker,ISIN,Instrument / Companie,Plan XTB / Categorie,Alocare Plan,Investit Real,Valoare Piață,Mon.,Profit / Pierdere,Preț Ref.,Zona 1 (-3%),Zona 2 (-6%),Mod Execuție
-SXR8.DE,IE00B5BMR087,iShares Core S&P 500 ETF,Plan 1: sp500 nasdaq100,80% din plan,0.00,0.00,EUR,0.00,718.30,700.0,675.0,Manual la retroceso (urmărești SXR8.DE)
-SXRV.DE,IE00B53SZB19,iShares NASDAQ 100 ETF,Plan 1: sp500 nasdaq100,20% din plan,0.00,0.00,EUR,0.00,1433.60,1390.0,1345.0,Manual la retroceso (împreună cu SXR8)
-SPYD.DE,IE00B6YX5D40,SPDR S&P US Dividend Aristocrats,ETF Dividende (Deținut),Individual,0.00,0.00,EUR,0.00,82.82,80.0,77.0,Păstrează; încasează dividendele
-PEP,US7134481081,PepsiCo,Acțiune Recomandată (Deținută),Individual,0.00,0.00,USD,0.00,137.10,134.0,130.0,Acumulare graduală la retroceso
-VICI,US9256521090,VICI Properties,REIT Recomandat (Deținut),Individual,0.00,0.00,USD,0.00,24.27,23.5,22.5,Acumulare mică la retroceso
-NVO,DK0062498333,Novo Nordisk,Acțiune Calitate (Deținută),Individual,0.00,0.00,USD,0.00,40.74,39.5,38.0,Păstrează; acumulare graduală
-RHM.DE,DE0007030009,Rheinmetall,Acțiune Apărare (Deținută),Individual,0.00,0.00,EUR,0.00,778.20,750.0,720.0,Păstrează; nu mări automat
-INTC,US4581401001,Intel,Acțiune Tech (Deținută),Individual,0.00,0.00,USD,0.00,55.35,52.0,49.0,Păstrează; redresare în curs
-BATS.L,GB0002875804,British American Tobacco,Acțiune Dividende (Deținută),Individual,0.00,0.00,GBP,0.00,46.24,44.5,43.0,Păstrează; dividend atractiv
-ZTS,US98978V1035,Zoetis,Acțiune Calitate (Deținută),Individual,0.00,0.00,USD,0.00,83.98,81.0,78.5,Păstrează; așteaptă
-MCD,US5801351017,McDonald's,Acțiune Defensivă (Deținută),Individual,0.00,0.00,USD,0.00,283.35,275.0,266.0,Păstrează; nucleu defensiv
-O,US7561091049,Realty Income,REIT Lunar (Deținut),Individual,0.00,0.00,USD,0.00,59.26,57.5,55.5,Păstrează; dividend lunar
-BMY,US1101221083,Bristol-Myers Squibb,Acțiune Pharma (Deținută),Individual,0.00,0.00,USD,0.00,62.08,60.0,58.0,Păstrează; monitorizează
-OXY,US6745991058,Occidental Petroleum,Acțiune Energie (Deținută),Individual,0.00,0.00,USD,0.00,54.42,52.5,50.5,Păstrează; ciclicitate petrol
-FGEA.DE,IE000YUTMIU2,Fidelity Global Quality Income,ETF Calitate Dividende (Individual),Individual,0.00,0.00,EUR,0.00,10.50,,,Acumulare graduală / DCA lunar
-VGWE.DE,IE00BK5BR626,Vanguard FTSE All-World High Div,ETF Global Dividende (Individual),Individual,0.00,0.00,EUR,0.00,72.50,,,Acumulare graduală / DCA lunar
-4GLD.DE,DE000A0S9GB0,Xetra-Gold Bearer Notes ETC,Materii Prime Aur (Individual),Individual,0.00,0.00,EUR,0.00,81.20,,,Expunere aur fizic (0% TER)
+SXR8.DE,IE00B5BMR087,iShares Core S&P 500 ETF,Plan 1: sp500 nasdaq100,80% din plan,39.2,39.97,EUR,0.77,713.34,700.0,675.0,Manual la retroceso (urmărești SXR8.DE)
+SXRV.DE,IE00B53SZB19,iShares NASDAQ 100 ETF,Plan 1: sp500 nasdaq100,20% din plan,8.13,9.81,EUR,1.68,1403.2,1390.0,1345.0,Manual la retroceso (împreună cu SXR8)
+SPYD.DE,IE00B6YX5D40,SPDR S&P US Dividend Aristocrats,ETF Dividende (Deținut),Individual,51.01,56.5,EUR,5.49,81.88,80.0,77.0,Păstrează; încasează dividendele
+PEP,US7134481081,PepsiCo,Acțiune Recomandată (Deținută),Individual,37.21,37.03,USD,-0.18,134.17,134.0,130.0,Acumulare graduală la retroceso
+VICI,US9256521090,VICI Properties,REIT Recomandat (Deținut),Individual,80.23,65.91,USD,-14.32,23.88,23.5,22.5,Acumulare mică la retroceso
+NVO,DK0062498333,Novo Nordisk,Acțiune Calitate (Deținută),Individual,199.69,186.62,USD,-13.07,40.57,39.5,38.0,Păstrează; acumulare graduală
+RHM.DE,DE0007030009,Rheinmetall,Acțiune Apărare (Deținută),Individual,184.77,149.78,EUR,-34.99,814.0,750.0,720.0,Păstrează; nu mări automat
+INTC,US4581401001,Intel,Acțiune Tech (Deținută),Individual,54.68,147.05,USD,92.37,53.28,52.0,49.0,Păstrează; redresare în curs
+BATS.L,GB0002875804,British American Tobacco,Acțiune Dividende (Deținută),Individual,71.37,83.54,GBP,12.17,45.4,44.5,43.0,Păstrează; dividend atractiv
+ZTS,US98978V1035,Zoetis,Acțiune Calitate (Deținută),Individual,78.26,75.27,USD,-2.99,81.82,81.0,78.5,Păstrează; așteaptă
+MCD,US5801351017,McDonald's,Acțiune Defensivă (Deținută),Individual,63.94,65.16,USD,1.22,283.32,275.0,266.0,Păstrează; nucleu defensiv
+O,US7561091049,Realty Income,REIT Lunar (Deținut),Individual,52.62,53.9,USD,1.28,58.59,57.5,55.5,Păstrează; dividend lunar
+BMY,US1101221083,Bristol-Myers Squibb,Acțiune Pharma (Deținută),Individual,20.13,28.06,USD,7.93,61.0,60.0,58.0,Păstrează; monitorizează
+OXY,US6745991058,Occidental Petroleum,Acțiune Energie (Deținută),Individual,18.41,24.19,USD,5.78,52.58,52.5,50.5,Păstrează; ciclicitate petrol
+FGEA.DE,IE000YUTMIU2,Fidelity Global Quality Income,ETF Calitate Dividende (Individual),Individual,14.84,13.58,EUR,-1.26,5.827,,,Acumulare graduală / DCA lunar
+VGWE.DE,IE00BK5BR626,Vanguard FTSE All-World High Div,ETF Global Dividende (Individual),Individual,14.84,13.57,EUR,-1.27,95.81,,,Acumulare graduală / DCA lunar
+4GLD.DE,DE000A0S9GB0,Xetra-Gold Bearer Notes ETC,Materii Prime Aur (Individual),Individual,14.84,13.58,EUR,-1.26,111.26,,,Expunere aur fizic (0% TER)
+LYB,Import XTB,LyondellBasell Industries NV,Poziție Nouă (Import XTB),Individual,260.03,255.02,USD,-5.01,50.4,,,Importat automat din XTB
+ARE,Import XTB,Alexandria Real Estate Equities,Poziție Nouă (Import XTB),Individual,379.19,241.18,USD,-138.01,37.45,,,Importat automat din XTB
+GLAD,Import XTB,Gladstone Capital Corporation,Poziție Nouă (Import XTB),Individual,199.93,192.1,USD,-7.83,17.4,,,Importat automat din XTB
+CMCSA,Import XTB,Comcast Corporation,Poziție Nouă (Import XTB),Individual,136.73,145.07,USD,8.34,26.28,,,Importat automat din XTB
+KHC,Import XTB,The Kraft Heinz Company,Poziție Nouă (Import XTB),Individual,108.79,115.0,USD,6.21,25.0,,,Importat automat din XTB
+VETH.DE,Import XTB,VanEck ETP AG                 E,Poziție Nouă (Import XTB),Individual,88.1,67.73,USD,-20.37,8.1805,,,Importat automat din XTB
+UGI,Import XTB,UGI Corporation,Poziție Nouă (Import XTB),Individual,58.68,59.89,USD,1.21,32.55,,,Importat automat din XTB
+ISLN.L,Import XTB,ISHARES PHYSICAL METALS PLC ISH,Poziție Nouă (Import XTB),Individual,86.01,72.81,USD,-13.2,42.3425,,,Importat automat din XTB
+VT0P.DE,Import XTB,VanEck ETP AG                 E,Poziție Nouă (Import XTB),Individual,63.37,53.73,USD,-9.64,4.8672,,,Importat automat din XTB
+PFE,Import XTB,"Pfizer, Inc.",Poziție Nouă (Import XTB),Individual,43.46,51.61,USD,8.15,28.05,,,Importat automat din XTB
+VBTC.DE,Import XTB,VanEck ETP AG                 E,Poziție Nouă (Import XTB),Individual,56.27,42.52,USD,-13.75,23.108,,,Importat automat din XTB
+NKE,Import XTB,"Nike, Inc.",Poziție Nouă (Import XTB),Individual,62.67,43.91,USD,-18.76,34.09,,,Importat automat din XTB
+ABF.L,Import XTB,ASSOCIATED BRITISH FOODS PLC OR,Poziție Nouă (Import XTB),Individual,34.65,33.91,USD,-0.74,18.43,,,Importat automat din XTB
+VZ,Import XTB,Verizon Communications Inc.,Poziție Nouă (Import XTB),Individual,37.21,44.17,USD,6.96,48.01,,,Importat automat din XTB
+TGT,Import XTB,Target Corporation,Poziție Nouă (Import XTB),Individual,20.04,37.95,USD,17.91,164.99,,,Importat automat din XTB
+CCCC,Import XTB,"C4 Therapeutics, Inc.",Poziție Nouă (Import XTB),Individual,22.37,34.46,USD,12.09,3.405,,,Importat automat din XTB
+EGLN.L,Import XTB,ISHARES PHYSICAL METALS PLC ISH,Poziție Nouă (Import XTB),Individual,29.07,30.88,USD,1.81,67.13,,,Importat automat din XTB
+F,Import XTB,Ford Motor Company,Poziție Nouă (Import XTB),Individual,16.84,20.99,USD,4.15,11.41,,,Importat automat din XTB
+SAB.MC,Import XTB,BANCO DE SABADELL,Poziție Nouă (Import XTB),Individual,10.93,12.87,USD,1.94,3.498,,,Importat automat din XTB
+SOFI,Import XTB,"SoFi Technologies, Inc.",Poziție Nouă (Import XTB),Individual,17.18,11.64,USD,-5.54,12.65,,,Importat automat din XTB
+MPW,Import XTB,"Monolithic Power Systems, Inc.",Poziție Nouă (Import XTB),Individual,13.08,4.98,USD,-8.1,4.74,,,Importat automat din XTB
+TISG.MI,Import XTB,THE ITALIAN SEA GROUP,Poziție Nouă (Import XTB),Individual,9.66,3.34,USD,-6.32,0.605,,,Importat automat din XTB
+ICU,Import XTB,SeaStar Medical Holding Corpora,Poziție Nouă (Import XTB),Individual,10.45,1.12,USD,-9.33,0.61,,,Importat automat din XTB
+YYAI,Import XTB,AiRWA Inc.,Poziție Nouă (Import XTB),Individual,41.36,0.02,USD,-41.34,0.6897,,,Importat automat din XTB
+SGLD.L,Import XTB,INVESCO PHYSICAL MARKETS PUBLIC,Poziție Nouă (Import XTB),Individual,24.68,24.17,USD,-0.51,359.38,,,Importat automat din XTB
+COPX.L,Import XTB,Global X Copper Miners UCITS ETF USD Acc,Poziție Nouă (Import XTB),Individual,18.05,15.64,USD,-2.41,48.065,,,Importat automat din XTB
+URNU.DE,Import XTB,Global X Uranium UCITS ETF USD Acc,Poziție Nouă (Import XTB),Individual,15.93,12.96,USD,-2.97,15.61,,,Importat automat din XTB
