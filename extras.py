@@ -392,7 +392,7 @@ def panou_live():
         "Preț Ref.": "{:.2f}", "Zona 1 (-3%)": "{:.2f}", "Zona 2 (-6%)": "{:.2f}"
     }
 
-        def aplica_filtre_tehnice(df_in, cheie_prefix):
+    def aplica_filtre_tehnice(df_in, cheie_prefix):
         if "vs Preț Mediu %" not in df_in.columns and "Preț mediu" in df_in.columns and "Preț curent" in df_in.columns:
             df_in = df_in.copy()
             df_in["vs Preț Mediu %"] = (df_in["Preț curent"] - df_in["Preț mediu"]) / df_in["Preț mediu"] * 100.0
