@@ -511,3 +511,74 @@ def panou_live():
         with c_search:
             q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_rec")
         with c_plan:
+            if st.button("📋 Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
+                st.session_state.sec = "plan"
+                st.rerun(scope="fragment")
+
+        if q_rec:
+            q = q_rec.strip().lower()
+            ext_unit = ext_unit[
+                ext_unit["Tiker"].str.lower().str.contains(q, na=False)
+                | ext_unit["Instrument / Companie"].str.lower().str.contains(q, na=False)
+                | ext_unit["ISIN"].str.lower().str.contains(q, na=False)
+            ]
+
+        if ext_unit.empty:
+            st.info("Nicio poziție nu îndeplinește criteriile selectate.")
+        else:
+            afiseaza_tabel(ext_unit[list(cols_std)], fmt_std)
+
+    elif st.session_state.sec == "plan":
+        df_planuri = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan ")].merge(
+            df_port[["Tiker", "Acțiuni", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]],
+            on="Tiker", how="left"
+        ).rename(columns={"Acțiuni": "Acțiuni deținute"})
+        df_planuri["vs Preț Mediu %"] = (df_planuri["Preț curent"] - df_planuri["Preț mediu"]) / df_planuri["Preț mediu"] * 100.0
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>📋 Plan XTB Investiții — {len(df_planuri)} Poziții</h4>", unsafe_allow_html=True)
+
+        df_planuri = aplica_filtre_tehnice(df_planuri, "f_plan")
+
+        c_search_p, c_back_p, _ = st.columns((1.15, 1.35, 2.5))
+        with c_search_p:
+            q_plan = st.text_input("Caută în planuri", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_plan")
+        with c_back_p:
+            if st.button("✅ Plan XTB Investiții", key="btn_plan_close", use_container_width=True):
+                st.session_state.sec = "rec"
+                st.rerun(scope="fragment")
+
+        df_planuri = filtreaza_text(df_planuri, q_plan, "Instrument / Companie", "Plan XTB / Categorie")
+        if df_planuri.empty:
+            st.info("Nicio poziție din planuri nu îndeplinește criteriile selectate.")
+        else:
+            afiseaza_tabel(df_planuri[list(cols_std)], fmt_std)
+
+    elif st.session_state.sec == "comp":
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
+        opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
+        sel_p = st.session_state.setdefault("f_prio", list(opt_p))
+        for c, p in zip(st.columns(4), opt_p):
+            if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
+                if p in sel_p:
+                    sel_p.remove(p)
+                else:
+                    sel_p.append(p)
+                st.rerun(scope="fragment")
+
+        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)].copy()
+        df_f = aplica_filtre_tehnice(df_f, "f_comp")
+
+        c_search_c, _ = st.columns((1.15, 3.85))
+        with c_search_c:
+            q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_comp")
+
+        df_f = filtreaza_text(df_f, q_comp, "Companie", "Sector")
+        if df_f.empty:
+            st.info("Nicio poziție din portofoliu nu îndeplinește criteriile selectate.")
+        else:
+            afiseaza_tabel(df_f.drop(columns=["vs Preț Mediu %"], errors="ignore"), {
+                "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
+                "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
+                "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
+            })
+
+panou_live()
