@@ -304,17 +304,17 @@ def incarca_date_portofoliu():
 
     return df_rec, df_port, data_start, surse_live
         def filtreaza_text(df, q_raw, col_nume, col_extra):
-        q = q_raw.strip().lower()
-        if not q:
-            return df
-        m_exact = df["Tiker"].str.lower().str.replace(r"\..*", "", regex=True) == q
-        if m_exact.any():
-            return df[m_exact]
-        return df[
-            df["Tiker"].str.lower().str.contains(q, na=False)
-            | df[col_nume].str.lower().str.contains(q, na=False)
-            | df[col_extra].str.lower().str.contains(q, na=False)
-        ]
+    q = q_raw.strip().lower()
+    if not q:
+        return df
+    m_exact = df["Tiker"].str.lower().str.replace(r"\..*", "", regex=True) == q
+    if m_exact.any():
+        return df[m_exact]
+    return df[
+        df["Tiker"].str.lower().str.contains(q, na=False)
+        | df[col_nume].str.lower().str.contains(q, na=False)
+        | df[col_extra].str.lower().str.contains(q, na=False)
+    ]
 
 @st.fragment(run_every="60s")
 def panou_live():
