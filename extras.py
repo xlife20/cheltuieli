@@ -142,33 +142,46 @@ def preia_cotatii_live(tikere):
             preturi[t] = round(val, 4)
     return preturi, surse
 
+@st.cache_data(ttl=600, show_spinner=False)
+def _cauta_sugestii_yf(query_txt):
+    q = query_txt.strip()
+    if len(q) < 2:
+        return []
+    sugestii = []
+    try:
+        yf_host = "query2." + "finance." + "yahoo." + "com"
+        r = requests.get(
+            f"https://{yf_host}/v1/finance/search",
+            params={"q": q, "quotesCount": 8, "newsCount": 0},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=4
+        )
+        if r.status_code == 200:
+            for item in r.json().get("quotes", []):
+                sym = str(item.get("symbol", "")).strip().upper()
+                if not sym or "=" in sym or "^" in sym:
+                    continue
+                nume = str(item.get("longname") or item.get("shortname") or sym).strip()
+                isin = str(item.get("isin") or "").strip().upper()
+                mon = "EUR" if sym.endswith((".DE", ".MC", ".MI", ".PA", ".AS")) else ("GBP" if sym.endswith(".L") else "USD")
+                eticheta = f"{sym} | {isin if isin else 'ISIN auto'} — {nume} ({mon})"
+                sugestii.append({"eticheta": eticheta, "tiker": sym, "isin": isin or None, "nume": nume, "mon": mon})
+    except Exception:
+        pass
+    return sugestii
+
 def _rezolva_isin_sau_tiker(cod_input):
     cod = cod_input.strip().upper().replace(".US", "")
     este_isin = len(cod) == 12 and cod[:2].isalpha() and cod[2:].isalnum()
     tiker_rez, nume_rez, isin_rez = (None if este_isin else cod), None, (cod if este_isin else None)
 
-    try:
-        yf_host = "query2." + "finance." + "yahoo." + "com"
-        yf_search_url = f"https://{yf_host}/v1/finance/search"
-        r_s = requests.get(
-            yf_search_url,
-            params={"q": cod, "quotesCount": 6, "newsCount": 0},
-            headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5
-        )
-        if r_s.status_code == 200:
-            for q in r_s.json().get("quotes", []):
-                sym = str(q.get("symbol", "")).strip().upper()
-                if este_isin and sym and not tiker_rez:
-                    tiker_rez = sym
-                if q.get("isin") and not isin_rez:
-                    isin_rez = str(q["isin"]).strip().upper()
-                if not nume_rez and (q.get("longname") or q.get("shortname")):
-                    nume_rez = str(q.get("longname") or q.get("shortname")).strip()
-                if tiker_rez and isin_rez and nume_rez:
-                    break
-    except Exception:
-        pass
+    for s in _cauta_sugestii_yf(cod):
+        if este_isin or s["tiker"] == cod:
+            tiker_rez = s["tiker"]
+            nume_rez = s["nume"]
+            if s["isin"]:
+                isin_rez = s["isin"]
+            break
 
     try:
         fg_host = "api." + "openfigi." + "com"
@@ -176,9 +189,9 @@ def _rezolva_isin_sau_tiker(cod_input):
         if este_isin:
             job = {"idType": "ID_ISIN", "idValue": cod}
         else:
-            baza = cod.partition(".")[0]
+            baza = (tiker_rez or cod).partition(".")[0]
             exch_map = {"DE": "GR", "L": "LN", "MC": "SM", "MI": "IM"}
-            suf = cod.partition(".")[2]
+            suf = (tiker_rez or cod).partition(".")[2]
             job = {"idType": "TICKER", "idValue": baza}
             if suf in exch_map:
                 job["exchCode"] = exch_map[suf]
@@ -200,7 +213,19 @@ def _rezolva_isin_sau_tiker(cod_input):
     except Exception:
         pass
 
-    return tiker_rez or cod, nume_rez, isin_rez
+    tk_final = (tiker_rez or cod).replace(".US", "")
+    mon_auto = "EUR" if tk_final.endswith((".DE", ".MC", ".MI", ".PA", ".AS")) else ("GBP" if tk_final.endswith(".L") else "USD")
+    if yf is not None:
+        try:
+            cur_yf = yf.Ticker(tk_final).fast_info.get("currency")
+            if cur_yf and str(cur_yf).upper() in ("EUR", "USD", "GBP"):
+                mon_auto = str(cur_yf).upper()
+            elif cur_yf and str(cur_yf) == "GBp":
+                mon_auto = "GBP"
+        except Exception:
+            pass
+
+    return tk_final, nume_rez, isin_rez, mon_auto
 
     return nume_gasit, isin_gasit
 
@@ -242,7 +267,7 @@ def preia_fundamentale_si_tehnice(tiker):
             pass
 
     if rez["nume"] is None or rez["isin"] is None:
-        _, n_fg, i_fg = _rezolva_isin_sau_tiker(tiker)
+        _, n_fg, i_fg, _ = _rezolva_isin_sau_tiker(tiker)
         if rez["nume"] is None and n_fg:
             rez["nume"] = n_fg
         if rez["isin"] is None and i_fg:
@@ -831,54 +856,77 @@ def panou_live():
 
         if st.session_state.edit_rec:
             with st.container(border=True):
-                c_add1, c_add2, c_add3, c_add4 = st.columns((1.2, 0.8, 1.8, 1.0))
-                t_nou = c_add1.text_input("Tiker nou", placeholder="Ex: MSFT sau EUNL.DE", label_visibility="collapsed", key="in_tiker_nou").strip().upper().replace(".US", "")
-                mon_nou = c_add2.selectbox("Monedă", ("USD", "EUR", "GBP"), label_visibility="collapsed", key="in_mon_nou")
-                exec_nou = c_add3.text_input("Mod execuție", value="Acumulare graduală la retroceso", label_visibility="collapsed", key="in_exec_nou")
-                if c_add4.button("➕ Adaugă", type="primary", use_container_width=True, key="btn_add_rec"):
-                    if not t_nou:
-                        st.warning("Introdu un tiker valid.")
-                    elif t_nou in set(df_rec["Tiker"].str.upper()):
-                        st.warning(f"Tikerul {t_nou} există deja în Portofoliu Recomandat.")
+                c_add1, c_add2 = st.columns((3.8, 1.2))
+                t_nou_raw = c_add1.text_input(
+                    "Tiker sau ISIN",
+                    placeholder="Scrie Tiker sau ISIN (ex: MSFT, EUNL.DE, US5949181045)...",
+                    label_visibility="collapsed",
+                    key="in_tiker_nou"
+                ).strip()
+
+                sugestii = _cauta_sugestii_yf(t_nou_raw) if len(t_nou_raw) >= 2 else []
+                ales_din_lista = None
+                if sugestii:
+                    opt_sug = ["— Selectează din sugestii (sau apasă direct Adaugă) —"] + [s["eticheta"] for s in sugestii]
+                    sel_sug = c_add1.selectbox("Sugestii găsite", opt_sug, label_visibility="collapsed", key="sel_sug_auto")
+                    if sel_sug != opt_sug[0]:
+                        ales_din_lista = next((s for s in sugestii if s["eticheta"] == sel_sug), None)
+
+                if c_add2.button("➕ Adaugă", type="primary", use_container_width=True, key="btn_add_rec"):
+                    cod_de_adaugat = ales_din_lista["tiker"] if ales_din_lista else t_nou_raw
+                    if not cod_de_adaugat:
+                        st.warning("Introdu un Tiker sau un ISIN valid.")
                     else:
-                        meta_nou = preia_fundamentale_si_tehnice(t_nou)
-                        pret_map, _ = preia_cotatii_live((t_nou,))
-                        p_ref = pret_map.get(t_nou)
-                        inv_init, val_init, prof_init = 0.0, 0.0, 0.0
-                        if t_nou in set(df_port["Tiker"].str.upper()):
-                            r_p = df_port[df_port["Tiker"].str.upper() == t_nou].iloc[0]
-                            inv_init = float(r_p["Valoare investită"] or 0.0)
-                            val_init = float(r_p["Valoare piață"] or 0.0)
-                            prof_init = round(val_init - inv_init, 2)
+                        t_rez, nume_rez, isin_rez, mon_auto = _rezolva_isin_sau_tiker(cod_de_adaugat)
+                        if ales_din_lista:
+                            nume_rez = ales_din_lista["nume"] or nume_rez
+                            isin_rez = ales_din_lista["isin"] or isin_rez
+                            mon_auto = ales_din_lista["mon"] or mon_auto
 
-                        rand_nou = pd.DataFrame([{
-                            "Tiker": t_nou,
-                            "ISIN": meta_nou["isin"] or "—",
-                            "Instrument / Companie": meta_nou["nume"] or t_nou,
-                            "Plan XTB / Categorie": "Poziție Recomandată",
-                            "Alocare Plan": "Individual",
-                            "Investit Real": inv_init,
-                            "Valoare Piață": val_init,
-                            "Mon.": mon_nou,
-                            "Profit / Pierdere": prof_init,
-                            "Preț Ref.": p_ref,
-                            "Zona 1 (-3%)": None,
-                            "Zona 2 (-6%)": None,
-                            "Mod Execuție": exec_nou.strip() or "Păstrează; monitorizează"
-                        }])
-                        df_rec_upd = pd.concat([df_rec.drop(columns=["Investit EUR (Real)", "Valoare EUR (Real)"], errors="ignore"), rand_nou], ignore_index=True)
-                        ok_gh, msg_gh = salveaza_csv_pe_github("recomandate.csv", df_rec_upd)
-                        if ok_gh:
-                            st.session_state["imp_status"] = ("success", f"✅ Tikerul **{t_nou}** a fost adăugat și salvat pe GitHub!")
+                        if t_rez in set(df_rec["Tiker"].str.upper()):
+                            st.warning(f"Instrumentul {t_rez} există deja în Portofoliu Recomandat.")
                         else:
-                            st.session_state["imp_status"] = ("error", f"⚠️ Eroare salvare GitHub: {msg_gh}")
-                        st.rerun(scope="fragment")
+                            meta_nou = preia_fundamentale_si_tehnice(t_rez)
+                            pret_map, _ = preia_cotatii_live((t_rez,))
+                            p_ref = pret_map.get(t_rez)
+                            isin_final = isin_rez or meta_nou["isin"] or "—"
+                            nume_final = nume_rez or meta_nou["nume"] or t_rez
 
-                c_del1, c_del2, _ = st.columns((2.0, 1.0, 2.0))
-                opt_del = [f"{r['Tiker']} — {r['Instrument / Companie']}" for _, r in df_rec.iterrows()]
+                            inv_init, val_init, prof_init = 0.0, 0.0, 0.0
+                            if t_rez in set(df_port["Tiker"].str.upper()):
+                                r_p = df_port[df_port["Tiker"].str.upper() == t_rez].iloc[0]
+                                inv_init = float(r_p["Valoare investită"] or 0.0)
+                                val_init = float(r_p["Valoare piață"] or 0.0)
+                                prof_init = round(val_init - inv_init, 2)
+
+                            rand_nou = pd.DataFrame([{
+                                "Tiker": t_rez,
+                                "ISIN": isin_final,
+                                "Instrument / Companie": nume_final,
+                                "Plan XTB / Categorie": "Poziție Recomandată",
+                                "Alocare Plan": "Individual",
+                                "Investit Real": inv_init,
+                                "Valoare Piață": val_init,
+                                "Mon.": mon_auto,
+                                "Profit / Pierdere": prof_init,
+                                "Preț Ref.": p_ref,
+                                "Zona 1 (-3%)": None,
+                                "Zona 2 (-6%)": None,
+                                "Mod Execuție": "Păstrează; monitorizează"
+                            }])
+                            df_rec_upd = pd.concat([df_rec.drop(columns=["Investit EUR (Real)", "Valoare EUR (Real)"], errors="ignore"), rand_nou], ignore_index=True)
+                            ok_gh, msg_gh = salveaza_csv_pe_github("recomandate.csv", df_rec_upd)
+                            if ok_gh:
+                                st.session_state["imp_status"] = ("success", f"✅ Adăugat **{t_rez}** | ISIN: **{isin_final}** ({mon_auto}) și salvat pe GitHub!")
+                            else:
+                                st.session_state["imp_status"] = ("error", f"⚠️ Eroare salvare GitHub: {msg_gh}")
+                            st.rerun(scope="fragment")
+
+                c_del1, c_del2 = st.columns((3.8, 1.2))
+                opt_del = [f"{r['Tiker']} | {r['ISIN']} — {r['Instrument / Companie']}" for _, r in df_rec.iterrows()]
                 sel_del = c_del1.selectbox("Selectează tiker de șters", opt_del, label_visibility="collapsed", key="sel_del_rec")
                 if c_del2.button("🗑️ Șterge", use_container_width=True, key="btn_del_rec"):
-                    t_del = sel_del.split(" — ")[0].strip()
+                    t_del = sel_del.split(" | ")[0].strip()
                     df_rec_upd = df_rec[df_rec["Tiker"] != t_del].drop(columns=["Investit EUR (Real)", "Valoare EUR (Real)"], errors="ignore")
                     ok_gh, msg_gh = salveaza_csv_pe_github("recomandate.csv", df_rec_upd)
                     if ok_gh:
