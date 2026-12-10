@@ -448,8 +448,10 @@ def panou_live():
                 key="dl_xls_btn",
             )
 
-    cols_std = (
+        cols_std = (
         "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
         "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
         "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
         "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent",
+        "vs Preț Mediu %", "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    )
