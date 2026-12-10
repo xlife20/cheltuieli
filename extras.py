@@ -71,25 +71,6 @@ DATA_PORT = (
     ("ABF.L", "Associated British Foods", 2.0, 18.83, "Consumer Staples", 39.1, -0.35, 19.19, "GBP", 45.13, 45.99, 1.92, 1.51, 3.28, 3.35, 2.78, 6.15, 1.66, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Diversificată, dar profit operațional sub presiune."),
     ("VZ", "Verizon", 1.0, 40.45, "Communication Services", 67.9, 6.46, 49.03, "USD", 37.22, 45.12, 2.06, 2.59, 5.74, 6.96, 9.96, 26.75, 1.62, "PĂSTREAZĂ; NU MĂRI", "Medie", "Dividend ridicat; urmărește datoria și fluxul de numerar."),
     ("NKE", "Nike", 1.4001, 48.65, "Consumer Discretionary", 42.8, -17.42, 34.38, "USD", 62.68, 44.29, 1.39, 2.11, 4.77, 3.37, -17.00, -27.12, 1.59, "AȘTEAPTĂ REDRESAREA", "Medie", "Redresare incompletă; urmărește stocurile, marjele și vânzările."),
-        ("PEP", "PepsiCo", 0.3, 134.83, "Consumer Staples", 45.9, -2.56, 137.10, "USD", 37.22, 37.85, 1.85, 1.62, 4.28, 4.35, 2.48, 6.65, 1.36, "PĂSTREAZĂ; ACUMULARE GRADUALĂ", "Scăzută", "Consum defensiv și dividend; cumpără la evaluare rezonabilă."),
-    ("CCCC", "C4 Therapeutics", 11.0, 2.21, "Healthcare", 52.0, -4.85, 3.18, "USD", 22.42, 32.19, 0.0, 0.0, None, None, 9.77, 43.60, 1.16, "REVIZUIRE SPECULATIVĂ", "Ridicată", "Poziție cu caracter speculativ; verifică lichiditatea și raportările."),
-    ("EGLN.L", "iShares Physical Gold ETC", 0.5, 63.19, "Commodities", 52.4, -8.03, 67.43, "USD", 29.07, 31.02, 0.0, 0.0, None, None, 1.95, 6.71, 1.12, "PĂSTREAZĂ; ALEGERE UNICĂ AUR", "Medie", "Expunere aur; evită dublarea inutilă cu SGLD."),
-    ("BMY", "Bristol-Myers Squibb", 0.5, 43.76, "Healthcare", 50.0, 4.01, 62.08, "USD", 20.13, 28.56, 1.11, 1.16, 4.06, 5.76, 9.54, 47.38, 1.03, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Urmărește pipeline-ul, expirările de brevete și fluxul de numerar."),
-    ("SXR8.DE", "iShares Core S&P 500 ETF", 0.0395, 601.51, "ETF", 46.7, 3.23, 718.30, "EUR", 23.76, 28.37, 0.0, 0.0, None, None, 4.61, 19.42, 1.02, "CUMPĂRARE PRIORITARĂ (80% PLAN 1)", "Scăzută", "ETF nucleu diversificat S&P 500; alimentează la retroceso."),
-    ("SXRV.DE", "iShares NASDAQ 100 ETF", 0.0187, 1138.39, "ETF", 45.8, -1.44, 1399.60, "EUR", 21.29, 26.17, 0.0, 0.0, None, None, 4.88, 22.95, 0.94, "PĂSTREAZĂ (20% PLAN 1)", "Medie", "Expunere tech în Planul 1 XTB alături de SXR8.DE."),
-    ("OXY", "Occidental Petroleum", 0.5, 40.03, "Energy", 40.3, -4.68, 54.42, "USD", 18.42, 25.04, 0.50, 0.48, 1.91, 2.60, 7.12, 38.66, 0.90, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Ciclicitate petrol; urmărește prețul petrolului și reducerea datoriei."),
-    ("SGLD.L", "Invesco Physical Gold ETC", 0.0731, 366.99, "Commodities", 49.4, -12.83, 363.21, "USD", 24.69, 24.43, 0.0, 0.0, None, None, -0.25, -1.03, 0.88, "ALEGE EGLN SAU SGLD", "Medie", "Dublură de expunere la aur; compară costul, spread-ul și structura."),
-    ("F", "Ford Motor", 2.0, 9.15, "Consumer Discretionary", 47.9, -8.20, 11.79, "USD", 16.84, 21.70, 1.82, 1.10, 5.09, 6.56, 6.68, 39.66, 0.78, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Ciclicitate auto, marje și tranziție EV."),
-    ("COPX.L", "Global X Copper Miners ETF", 0.3536, 55.48, "ETF", 44.3, -21.16, 49.65, "USD", 18.05, 16.15, 0.0, 0.0, None, None, -1.90, -10.51, 0.58, "PĂSTREAZĂ SPECULATIV", "Ridicată", "ETF mineri cupru; volatilitate și risc ciclic."),
-    ("URNU.DE", "Global X Uranium ETF", 0.9023, 19.19, "ETF", 45.0, -31.31, 15.83, "EUR", 17.32, 14.29, 0.0, 0.0, None, None, -3.03, -17.49, 0.51, "NU MĂRI", "Ridicată", "Expunere tematică uraniu; volatilitate și risc de evaluare."),
-    ("SAB.MC", "Banco Sabadell", 4.0, 2.97, "Financials", 48.0, 10.08, 3.55, "EUR", 11.88, 14.19, 1.62, 2.28, 16.07, 19.19, 3.93, 33.06, 0.51, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Bancă; urmărește marja netă de dobândă, creditele neperformante și evaluarea."),
-    ("SOFI", "SoFi Technologies", 1.0, 18.67, "Financials", 39.2, -22.01, 13.08, "USD", 17.18, 12.04, 0.0, 0.0, None, None, -5.14, -29.94, 0.43, "PĂSTREAZĂ MIC; NU MĂRI", "Ridicată", "Creștere, dar volatilitate și risc de evaluare; poziție speculativă."),
-    ("MPW", "Medical Properties Trust", 3.0, 4.74, "Real Estate", None, None, 1.94, "USD", 13.09, 5.36, 1.10, 0.0, None, None, -6.63, -50.67, 0.19, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Risc imobiliar/finanțare și istoric de dividend sub presiune."),
-    ("TISG.MI", "The Italian Sea Group", 6.0, 1.75, "Industrials", 24.2, -49.15, 0.605, "EUR", 10.50, 3.63, 0.0, 0.0, None, None, -6.87, -65.43, 0.13, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere mare în CSV; cere verificare fundamentală și lichiditate."),
-    ("ICU", "SeaStar Medical", 2.0, 5.68, "Healthcare", 23.9, -81.82, 0.576, "USD", 10.45, 1.06, 0.0, 0.0, None, None, -9.39, -89.85, 0.04, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică diluarea, numerarul și continuitatea activității."),
-    ("YYAI", "AiRWA", 0.0375, 1198.82, "Technology", 42.2, -99.71, 0.716, "USD", 41.37, 0.02, 0.0, 0.0, None, None, -41.34, -99.94, 0.00, "REEVALUARE / POSIBILĂ IEȘIRE", "Foarte ridicată", "Pierdere extremă; verifică dacă instrumentul mai este lichid și situația emitentului.")
-)
-
 st.markdown("""<style>
 [data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu, footer { display: none !important; }
 .stApp { background: #13161b !important; color: #f1f5f9 !important; }
@@ -109,14 +90,14 @@ div[data-testid="stTextInput"] input { background: #181c23 !important; color: #f
 
 .tbl-box { width: 100%; max-height: 62vh; overflow: auto; border: 1px solid #262b34; border-radius: 10px; background: #181c23; margin-bottom: 0.8rem; }
 table.stbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.84rem; }
-table.stbl thead th { position: sticky; top: 0; z-index: 4; background: #12151a !important; color: #94a3b8 !important; font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 12px; border-bottom: 1px solid #2e3440 !important; white-space: nowrap; text-align: left; }
+table.stbl thead th { position: sticky; top: 0; z-index: 4; background: #12151a !important; color: #facc15 !important; font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 12px; border-bottom: 1px solid #2e3440 !important; white-space: nowrap; text-align: left; }
 table.stbl td { padding: 8px 12px; border-bottom: 1px solid #222730 !important; white-space: nowrap; color: #e2e8f0 !important; }
 table.stbl tr:nth-child(even) td { background: #161a20; }
 table.stbl tr:hover td { background: #212630 !important; }
 table.stbl tr:last-child td { border-bottom: none !important; }
 
 table.stbl th:first-child, table.stbl td:first-child { position: sticky; left: 0; background: #181c23; z-index: 2; border-right: 1px solid #262b34; font-weight: 700; color: #fff !important; }
-table.stbl thead th:first-child { background: #12151a !important; z-index: 5; }
+table.stbl thead th:first-child { background: #12151a !important; color: #facc15 !important; z-index: 5; }
 table.stbl tr:nth-child(even) td:first-child { background: #161a20; }
 table.stbl tr:hover td:first-child { background: #212630 !important; }
 
@@ -255,6 +236,7 @@ def incarca_date_portofoliu():
                         d[k] += float(v)
                         if fl:
                             d[fl] = True
+
         for baza, d in upd.items():
             if baza in map_rec:
                 idx = df_rec["Tiker"] == map_rec[baza]
@@ -309,7 +291,6 @@ def incarca_date_portofoliu():
             df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
 
     return df_rec, df_port, data_start, surse_live
-
 def filtreaza_text(df, q_raw, col_nume, col_extra):
     q = q_raw.strip().lower()
     if not q:
@@ -445,7 +426,10 @@ def panou_live():
             )
 
         if alegere_exp.startswith("⭐"):
-            df_exp = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
+            df_exp = df_rec.merge(
+                df_port[["Tiker", "Acțiuni", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]],
+                on="Tiker", how="left"
+            ).rename(columns={"Acțiuni": "Acțiuni deținute"})
             df_exp["vs Preț Mediu %"] = ((df_exp["Preț curent"] - df_exp["Preț mediu"]) / df_exp["Preț mediu"] * 100.0).round(2)
             m1 = df_exp["Plan XTB / Categorie"].str.startswith("Plan 1")
             m2 = df_exp["Plan XTB / Categorie"].str.startswith("Plan 2")
@@ -456,9 +440,7 @@ def panou_live():
                     unite.append({
                         "Tiker": nume_p, "ISIN": "Plan XTB",
                         "Instrument / Companie": " + ".join(sp["Tiker"]),
-                        "Plan XTB / Categorie": sp["Plan XTB / Categorie"].iloc[0],
-                        "Alocare Plan": "100% plan",
-                        "Investit Real": round(sp["Investit Real"].sum(), 2),
+                        "Acțiuni deținute": round(sp["Acțiuni deținute"].fillna(0).sum(), 4),
                         "Valoare Piață": round(sp["Valoare Piață"].sum(), 2),
                         "Mon.": "EUR",
                         "Investit EUR (Real)": round(sp["Investit EUR (Real)"].sum(), 2),
@@ -472,8 +454,9 @@ def panou_live():
             nume_fis = f"portofoliu_recomandat_{azi}"
         elif alegere_exp.startswith("📋"):
             df_exp = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan ")].merge(
-                df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left"
-            )
+                df_port[["Tiker", "Acțiuni", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]],
+                on="Tiker", how="left"
+            ).rename(columns={"Acțiuni": "Acțiuni deținute"})
             df_exp["vs Preț Mediu %"] = ((df_exp["Preț curent"] - df_exp["Preț mediu"]) / df_exp["Preț mediu"] * 100.0).round(2)
             nume_fis = f"plan_xtb_investitii_{azi}"
         else:
@@ -503,159 +486,7 @@ def panou_live():
             )
 
     cols_std = (
-        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
-        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
-        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
-        "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent",
-        "vs Preț Mediu %", "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-    )
-    fmt_std = {
-        "Investit Real": "{:.2f}", "Valoare Piață": "{:.2f}",
-        "Investit EUR (Real)": "{:.2f} €", "Valoare EUR (Real)": "{:.2f} €",
-        "Profit / Pierdere": "{:+.2f}", "RSI (14)": "{:.1f}",
-        "vs SMA 200 %": "{:+.2f}%", "Preț mediu": "{:.2f}",
-        "Preț curent": "{:.2f}", "vs Preț Mediu %": "{:+.2f}%",
-        "Preț Ref.": "{:.2f}", "Zona 1 (-3%)": "{:.2f}", "Zona 2 (-6%)": "{:.2f}"
-    }
-
-    def aplica_filtre_tehnice(df_in, cheie_prefix):
-        if "vs Preț Mediu %" not in df_in.columns and "Preț mediu" in df_in.columns and "Preț curent" in df_in.columns:
-            df_in = df_in.copy()
-            df_in["vs Preț Mediu %"] = (df_in["Preț curent"] - df_in["Preț mediu"]) / df_in["Preț mediu"] * 100.0
-
-        cond = {
-            "RSI ≤ 30": df_in["RSI (14)"] <= 30,
-            "Sub SMA 200": df_in["vs SMA 200 %"] < 0,
-            "Scădere ≥ 5% vs Mediu": df_in["vs Preț Mediu %"] <= -5.0,
-            "Scădere ≥ 10% vs Mediu": df_in["vs Preț Mediu %"] <= -10.0,
-            "Scădere ≥ 15% vs Mediu": df_in["vs Preț Mediu %"] <= -15.0,
-        }
-        sel = st.session_state.setdefault("f_univ", list())
-        for i, (c, opt) in enumerate(zip(st.columns(5), cond)):
-            if c.button(f"{'✅ ' if opt in sel else ''}{opt}", key=f"{cheie_prefix}_{i}", use_container_width=True):
-                if opt in sel:
-                    sel.remove(opt)
-                else:
-                    sel.append(opt)
-                st.rerun(scope="fragment")
-
-        if sel:
-            mask = pd.Series(True, index=df_in.index)
-            for o in sel:
-                mask = mask & cond[o].fillna(False)
-            df_in = df_in[mask]
-        return df_in
-
-    if st.session_state.sec == "rec":
-        ext = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
-        ext["vs Preț Mediu %"] = (ext["Preț curent"] - ext["Preț mediu"]) / ext["Preț mediu"] * 100.0
-
-        mask_p1 = ext["Plan XTB / Categorie"].str.startswith("Plan 1")
-        mask_p2 = ext["Plan XTB / Categorie"].str.startswith("Plan 2")
-        randuri_unite = list()
-        for idx_p, m in (("PLAN 1", mask_p1), ("PLAN 2", mask_p2)):
-            sub_p = ext[m]
-            if not sub_p.empty:
-                randuri_unite.append({
-                    "Tiker": idx_p,
-                    "ISIN": "Plan XTB",
-                    "Instrument / Companie": " + ".join(sub_p["Tiker"]),
-                    "Plan XTB / Categorie": sub_p["Plan XTB / Categorie"].iloc[0],
-                    "Alocare Plan": "100% plan",
-                    "Investit Real": round(sub_p["Investit Real"].sum(), 2),
-                    "Valoare Piață": round(sub_p["Valoare Piață"].sum(), 2),
-                    "Mon.": "EUR",
-                    "Investit EUR (Real)": round(sub_p["Investit EUR (Real)"].sum(), 2),
-                    "Valoare EUR (Real)": round(sub_p["Valoare EUR (Real)"].sum(), 2),
-                    "Profit / Pierdere": round(sub_p["Profit / Pierdere"].sum(), 2),
-                    "RSI (14)": round(sub_p["RSI (14)"].mean(), 1) if sub_p["RSI (14)"].notna().any() else None,
-                    "vs SMA 200 %": round(sub_p["vs SMA 200 %"].mean(), 2) if sub_p["vs SMA 200 %"].notna().any() else None,
-                    "Preț mediu": None,
-                    "Preț curent": None,
-                    "vs Preț Mediu %": None,
-                    "Preț Ref.": None,
-                    "Zona 1 (-3%)": None,
-                    "Zona 2 (-6%)": None,
-                    "Mod Execuție": sub_p["Mod Execuție"].iloc[0]
-                })
-        ext_unit = pd.concat([pd.DataFrame(randuri_unite), ext[~(mask_p1 | mask_p2)]], ignore_index=True)
-
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
-        ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
-
-        c_search, c_plan, _ = st.columns((1.15, 1.35, 2.5))
-        with c_search:
-            q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_rec")
-        with c_plan:
-            if st.button("📋 Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
-                st.session_state.sec = "plan"
-                st.rerun(scope="fragment")
-
-        if q_rec:
-            q = q_rec.strip().lower()
-            ext_unit = ext_unit[
-                ext_unit["Tiker"].str.lower().str.contains(q, na=False)
-                | ext_unit["Instrument / Companie"].str.lower().str.contains(q, na=False)
-                | ext_unit["ISIN"].str.lower().str.contains(q, na=False)
-                | ext_unit["Plan XTB / Categorie"].str.lower().str.contains(q, na=False)
-            ]
-
-        if ext_unit.empty:
-            st.info("Nicio poziție nu îndeplinește criteriile selectate.")
-        else:
-            afiseaza_tabel(ext_unit[list(cols_std)], fmt_std)
-
-    elif st.session_state.sec == "plan":
-        df_planuri = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan ")].merge(
-            df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left"
-        )
-        df_planuri["vs Preț Mediu %"] = (df_planuri["Preț curent"] - df_planuri["Preț mediu"]) / df_planuri["Preț mediu"] * 100.0
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>📋 Plan XTB Investiții — {len(df_planuri)} Poziții</h4>", unsafe_allow_html=True)
-
-        df_planuri = aplica_filtre_tehnice(df_planuri, "f_plan")
-
-        c_search_p, c_back_p, _ = st.columns((1.15, 1.35, 2.5))
-        with c_search_p:
-            q_plan = st.text_input("Caută în planuri", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_plan")
-        with c_back_p:
-            if st.button("✅ Plan XTB Investiții", key="btn_plan_close", use_container_width=True):
-                st.session_state.sec = "rec"
-                st.rerun(scope="fragment")
-
-        df_planuri = filtreaza_text(df_planuri, q_plan, "Instrument / Companie", "Plan XTB / Categorie")
-        if df_planuri.empty:
-            st.info("Nicio poziție din planuri nu îndeplinește criteriile selectate.")
-        else:
-            afiseaza_tabel(df_planuri[list(cols_std)], fmt_std)
-
-    elif st.session_state.sec == "comp":
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
-        opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
-        sel_p = st.session_state.setdefault("f_prio", list(opt_p))
-        for c, p in zip(st.columns(4), opt_p):
-            if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
-                if p in sel_p:
-                    sel_p.remove(p)
-                else:
-                    sel_p.append(p)
-                st.rerun(scope="fragment")
-
-        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)].copy()
-        df_f = aplica_filtre_tehnice(df_f, "f_comp")
-
-        c_search_c, _ = st.columns((1.15, 3.85))
-        with c_search_c:
-            q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_comp")
-
-        df_f = filtreaza_text(df_f, q_comp, "Companie", "Sector")
-        if df_f.empty:
-            st.info("Nicio poziție din portofoliu nu îndeplinește criteriile selectate.")
-        else:
-            afiseaza_tabel(df_f.drop(columns=["vs Preț Mediu %"], errors="ignore"), {
-                "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
-                "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
-                "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
-            })
-           
-
-panou_live()
+        "Tiker", "ISIN", "Instrument / Companie", "Acțiuni deținute",
+        "Valoare Piață", "Mon.", "Investit EUR (Real)", "Valoare EUR (Real)",
+        "Profit / Pierdere", "RSI (14)", "vs SMA 200 %", "Preț mediu",
+        "Preț curent", "vs Preț Mediu %", "Mod Execuție"
