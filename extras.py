@@ -392,32 +392,37 @@ def panou_live():
         "Preț Ref.": "{:.2f}", "Zona 1 (-3%)": "{:.2f}", "Zona 2 (-6%)": "{:.2f}"
     }
 
-    if st.session_state.sec == "rec":
-        st.markdown("<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — 14 Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
-        ext = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
-        ext["vs Preț Mediu %"] = (ext["Preț curent"] - ext["Preț mediu"]) / ext["Preț mediu"] * 100.0
+        def aplica_filtre_tehnice(df_in, cheie_prefix):
+        if "vs Preț Mediu %" not in df_in.columns and "Preț mediu" in df_in.columns and "Preț curent" in df_in.columns:
+            df_in = df_in.copy()
+            df_in["vs Preț Mediu %"] = (df_in["Preț curent"] - df_in["Preț mediu"]) / df_in["Preț mediu"] * 100.0
+
         cond = {
-            "RSI < 30 & sub SMA 200": (ext["RSI (14)"] < 30) & (ext["vs SMA 200 %"] < 0),
-            "Scădere ≥ 5% vs Preț Mediu": ext["vs Preț Mediu %"] <= -5.0,
-            "Scădere ≥ 10% vs Preț Mediu": ext["vs Preț Mediu %"] <= -10.0,
-            "Scădere ≥ 15% vs Preț Mediu": ext["vs Preț Mediu %"] <= -15.0
+            "RSI ≤ 30": df_in["RSI (14)"] <= 30,
+            "Sub SMA 200": df_in["vs SMA 200 %"] < 0,
+            "Scădere ≥ 5% vs Mediu": df_in["vs Preț Mediu %"] <= -5.0,
+            "Scădere ≥ 10% vs Mediu": df_in["vs Preț Mediu %"] <= -10.0,
+            "Scădere ≥ 15% vs Mediu": df_in["vs Preț Mediu %"] <= -15.0,
         }
-        sel = st.session_state.setdefault("f_rec", list())
-        for i, (c, opt) in enumerate(zip(st.columns(4), cond)):
-            if c.button(f"{'✅ ' if opt in sel else ''}{opt}", key=f"fr_{i}", use_container_width=True):
+        sel = st.session_state.setdefault("f_univ", list())
+        for i, (c, opt) in enumerate(zip(st.columns(5), cond)):
+            if c.button(f"{'✅ ' if opt in sel else ''}{opt}", key=f"{cheie_prefix}_{i}", use_container_width=True):
                 if opt in sel:
                     sel.remove(opt)
                 else:
                     sel.append(opt)
                 st.rerun(scope="fragment")
 
-        c_search, c_plan, _ = st.columns((1.15, 1.35, 2.5))
-        with c_search:
-            q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_rec")
-        with c_plan:
-            if st.button("📋 Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
-                st.session_state.sec = "plan"
-                st.rerun(scope="fragment")
+        if sel:
+            mask = pd.Series(True, index=df_in.index)
+            for o in sel:
+                mask = mask & cond[o].fillna(False)
+            df_in = df_in[mask]
+        return df_in
+
+    if st.session_state.sec == "rec":
+        ext = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
+        ext["vs Preț Mediu %"] = (ext["Preț curent"] - ext["Preț mediu"]) / ext["Preț mediu"] * 100.0
 
         mask_p1 = ext["Plan XTB / Categorie"].str.startswith("Plan 1")
         mask_p2 = ext["Plan XTB / Categorie"].str.startswith("Plan 2")
@@ -449,14 +454,17 @@ def panou_live():
                 })
         ext_unit = pd.concat([pd.DataFrame(randuri_unite), ext[~(mask_p1 | mask_p2)]], ignore_index=True)
 
-        if sel:
-            cond_u = {
-                "RSI < 30 & sub SMA 200": (ext_unit["RSI (14)"] < 30) & (ext_unit["vs SMA 200 %"] < 0),
-                "Scădere ≥ 5% vs Preț Mediu": ext_unit["vs Preț Mediu %"] <= -5.0,
-                "Scădere ≥ 10% vs Preț Mediu": ext_unit["vs Preț Mediu %"] <= -10.0,
-                "Scădere ≥ 15% vs Preț Mediu": ext_unit["vs Preț Mediu %"] <= -15.0
-            }
-            ext_unit = ext_unit[pd.concat([cond_u[o] for o in sel], axis=1).any(axis=1)]
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
+        ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
+
+        c_search, c_plan, _ = st.columns((1.15, 1.35, 2.5))
+        with c_search:
+            q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_rec")
+        with c_plan:
+            if st.button("📋 Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
+                st.session_state.sec = "plan"
+                st.rerun(scope="fragment")
+
         if q_rec:
             q = q_rec.strip().lower()
             ext_unit = ext_unit[
@@ -470,13 +478,14 @@ def panou_live():
             st.info("Nicio poziție nu îndeplinește criteriile selectate.")
         else:
             afiseaza_tabel(ext_unit[list(cols_std)], fmt_std)
-
     elif st.session_state.sec == "plan":
         df_planuri = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan ")].merge(
             df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left"
         )
         df_planuri["vs Preț Mediu %"] = (df_planuri["Preț curent"] - df_planuri["Preț mediu"]) / df_planuri["Preț mediu"] * 100.0
         st.markdown(f"<h4 style='margin:0.4rem 0;'>📋 Plan XTB Investiții — {len(df_planuri)} Poziții</h4>", unsafe_allow_html=True)
+
+        df_planuri = aplica_filtre_tehnice(df_planuri, "f_plan")
 
         c_search_p, c_back_p, _ = st.columns((1.15, 1.35, 2.5))
         with c_search_p:
@@ -494,7 +503,10 @@ def panou_live():
                 | df_planuri["Plan XTB / Categorie"].str.lower().str.contains(q, na=False)
             ]
 
-        afiseaza_tabel(df_planuri[list(cols_std)], fmt_std)
+        if df_planuri.empty:
+            st.info("Nicio poziție din planuri nu îndeplinește criteriile selectate.")
+        else:
+            afiseaza_tabel(df_planuri[list(cols_std)], fmt_std)
 
     elif st.session_state.sec == "comp":
         st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
@@ -507,20 +519,30 @@ def panou_live():
                 else:
                     sel_p.append(p)
                 st.rerun(scope="fragment")
-        q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker, companie sau sector...", label_visibility="collapsed", key="q_comp")
-        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)]
+
+        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)].copy()
+        df_f = aplica_filtre_tehnice(df_f, "f_comp")
+
+        c_search_c, _ = st.columns((1.15, 3.85))
+        with c_search_c:
+            q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker, companie sau sector...", label_visibility="collapsed", key="q_comp")
+
         if q_comp:
             q = q_comp.strip().lower()
             df_f = df_f[df_f["Tiker"].str.lower().str.contains(q, na=False) | df_f["Companie"].str.lower().str.contains(q, na=False) | df_f["Sector"].str.lower().str.contains(q, na=False)]
-        afiseaza_tabel(df_f, {
-            "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
-            "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
-        })
-        st.subheader("Sumar pe Monede (Fără conversie FX)")
-        afiseaza_tabel(
-            df_f.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum(),
-            {"Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
-        )
+
+        if df_f.empty:
+            st.info("Nicio poziție din portofoliu nu îndeplinește criteriile selectate.")
+        else:
+            afiseaza_tabel(df_f.drop(columns=["vs Preț Mediu %"], errors="ignore"), {
+                "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
+                "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
+                "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
+            })
+            st.subheader("Sumar pe Monede (Fără conversie FX)")
+            afiseaza_tabel(
+                df_f.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum(),
+                {"Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
+            )
 
 panou_live()
