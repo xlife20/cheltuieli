@@ -185,46 +185,33 @@ def afiseaza_tabel_modern(df, mod="rec"):
             dec = str(r.get("DECIZIE", "—"))
 
         p_cls = "pos-txt" if prof > 0 else ("neg-txt" if prof < 0 else "")
-        rows.append(f"""
-        <tr>
-            <td class="c-tik"><span class="tik-badge">{tik}</span></td>
-            <td class="c-nom"><span class="main-txt" title="{nume}">{nume}</span><span class="sub-txt">{sub_nume}</span></td>
-            <td class="c-cat"><span class="main-txt" title="{cat}">{cat}</span><span class="sub-txt">{sub_cat}</span></td>
-            <td class="c-alo"><span class="main-txt" style="font-size:0.8rem;">{aloc}</span><div class="bar-track"><div class="bar-fill" style="width:{pct}%;"></div></div></td>
-            <td class="c-inv"><span class="num-txt">{inv}</span></td>
-            <td class="c-val"><span class="num-txt">{val}</span></td>
-            <td class="c-pro"><span class="num-txt {p_cls}">{prof:+.2f}</span><span class="sub-txt {p_cls}">({rand:+.1f}%)</span></td>
-            <td class="c-rsi"><span class="rsi-pill" style="color:{rsi_clr};border-color:{rsi_clr};">{rsi_txt}</span></td>
-            <td class="c-dec">{badge_decizie(dec)}</td>
-        </tr>
-        """)
+        rows.append(
+            f"<tr>"
+            f"<td class='c-tik'><span class='tik-badge'>{tik}</span></td>"
+            f"<td class='c-nom'><span class='main-txt' title='{nume}'>{nume}</span><span class='sub-txt'>{sub_nume}</span></td>"
+            f"<td class='c-cat'><span class='main-txt' title='{cat}'>{cat}</span><span class='sub-txt'>{sub_cat}</span></td>"
+            f"<td class='c-alo'><span class='main-txt' style='font-size:0.8rem;'>{aloc}</span><div class='bar-track'><div class='bar-fill' style='width:{pct}%;'></div></div></td>"
+            f"<td class='c-inv'><span class='num-txt'>{inv}</span></td>"
+            f"<td class='c-val'><span class='num-txt'>{val}</span></td>"
+            f"<td class='c-pro'><span class='num-txt {p_cls}'>{prof:+.2f}</span><span class='sub-txt {p_cls}'>({rand:+.1f}%)</span></td>"
+            f"<td class='c-rsi'><span class='rsi-pill' style='color:{rsi_clr};border-color:{rsi_clr};'>{rsi_txt}</span></td>"
+            f"<td class='c-dec'>{badge_decizie(dec)}</td>"
+            f"</tr>"
+        )
 
     col3_hdr = "CATEGORIE / PLAN" if mod == "rec" else "SECTOR / PREȚ"
     col4_hdr = "ALOCARE" if mod == "rec" else "PONDERE"
-    html = f"""
-    <div class="ft-wrap">
-        <table class="ft-tbl">
-            <thead>
-                <tr>
-                    <th class="c-tik">TIKER</th>
-                    <th class="c-nom">COMPANIE / ISIN</th>
-                    <th class="c-cat">{col3_hdr}</th>
-                    <th class="c-alo">{col4_hdr}</th>
-                    <th class="c-inv">INVESTIT</th>
-                    <th class="c-val">VALOARE</th>
-                    <th class="c-pro">PROFIT / PIERD.</th>
-                    <th class="c-rsi">RSI</th>
-                    <th class="c-dec">DECIZIE / EXECUȚIE</th>
-                </tr>
-            </thead>
-            <tbody>{"".join(rows)}</tbody>
-        </table>
-        <div class="ft-foot">
-            <span>Total poziții afișate: <b>{len(df)}</b></span>
-            <span>Sincronizare automată activă la fiecare 60s</span>
-        </div>
-    </div>
-    """
+    html = (
+        f"<div class='ft-wrap'><table class='ft-tbl'><thead><tr>"
+        f"<th class='c-tik'>TIKER</th><th class='c-nom'>COMPANIE / ISIN</th>"
+        f"<th class='c-cat'>{col3_hdr}</th><th class='c-alo'>{col4_hdr}</th>"
+        f"<th class='c-inv'>INVESTIT</th><th class='c-val'>VALOARE</th>"
+        f"<th class='c-pro'>PROFIT / PIERD.</th><th class='c-rsi'>RSI</th>"
+        f"<th class='c-dec'>DECIZIE / EXECUȚIE</th></tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table>"
+        f"<div class='ft-foot'><span>Total poziții afișate: <b>{len(df)}</b></span>"
+        f"<span>Sincronizare automată activă la fiecare 60s</span></div></div>"
+    )
     st.markdown(html, unsafe_allow_html=True)
 def incarca_date_portofoliu():
     df_rec = pd.DataFrame(DATA_REC, columns=COL_REC)
