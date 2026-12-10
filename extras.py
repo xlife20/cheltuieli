@@ -255,6 +255,60 @@ def incarca_date_portofoliu():
                         d[k] += float(v)
                         if fl:
                             d[fl] = True
+        for baza, d in upd.items():
+            if baza in map_rec:
+                idx = df_rec["Tiker"] == map_rec[baza]
+                if d["fi"]:
+                    df_rec.loc[idx, "Investit Real"] = round(d["inv"], 2)
+                if d["fv"]:
+                    df_rec.loc[idx, "Valoare Piață"] = round(d["val"], 2)
+                if d["fp"]:
+                    df_rec.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
+            if baza in map_port:
+                idx = df_port["Tiker"] == map_port[baza]
+                if d["fi"]:
+                    df_port.loc[idx, "Valoare investită"] = round(d["inv"], 2)
+                if d["fv"]:
+                    df_port.loc[idx, "Valoare piață"] = round(d["val"], 2)
+                if d["fp"]:
+                    df_port.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
+                if d["vol"] > 0:
+                    df_port.loc[idx, "Acțiuni"] = round(d["vol"], 4)
+
+    toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"]))))
+    preturi_live, surse_live = preia_cotatii_live(toate_tikere)
+    fx_live = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17}
+
+    for i, r in df_port.iterrows():
+        t = r["Tiker"]
+        if t in preturi_live:
+            p_nou = preturi_live[t]
+            df_port.at[i, "Preț curent"] = p_nou
+            act = float(r["Acțiuni"])
+            inv = float(r["Valoare investită"])
+            mon = r["Mon."]
+            val_noua = round(act * p_nou * fx_live.get(mon, 1.0), 2)
+            if val_noua > 0:
+                df_port.at[i, "Valoare piață"] = val_noua
+                df_port.at[i, "Profit / Pierdere"] = round(val_noua - inv, 2)
+                if inv > 0:
+                    df_port.at[i, "Rand. %"] = round((val_noua - inv) / inv * 100.0, 2)
+
+    tot_port = float(df_port["Valoare piață"].sum())
+    if tot_port > 0:
+        df_port["Pond. %"] = (df_port["Valoare piață"] / tot_port * 100.0).round(2)
+
+    map_port_rows = df_port.set_index("Tiker").to_dict("index")
+    for i, r in df_rec.iterrows():
+        t = r["Tiker"]
+        if t in preturi_live:
+            df_rec.at[i, "Preț Ref."] = preturi_live[t]
+        if t in map_port_rows and float(r["Investit Real"]) > 0:
+            pr_row = map_port_rows[t]
+            df_rec.at[i, "Valoare Piață"] = pr_row["Valoare piață"]
+            df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
+
+    return df_rec, df_port, data_start, surse_live
 
 def filtreaza_text(df, q_raw, col_nume, col_extra):
     q = q_raw.strip().lower()
