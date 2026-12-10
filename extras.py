@@ -489,20 +489,13 @@ def panou_live():
 
         c_search_p, c_back_p, _ = st.columns((1.15, 1.35, 2.5))
         with c_search_p:
-            q_plan = st.text_input("Caută în planuri", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_plan")
+                        q_plan = st.text_input("Caută în planuri", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_plan")
         with c_back_p:
             if st.button("✅ Plan XTB Investiții", key="btn_plan_close", use_container_width=True):
                 st.session_state.sec = "rec"
                 st.rerun(scope="fragment")
 
-        if q_plan:
-            q = q_plan.strip().lower()
-            df_planuri = df_planuri[
-                df_planuri["Tiker"].str.lower().str.contains(q, na=False)
-                | df_planuri["Instrument / Companie"].str.lower().str.contains(q, na=False)
-                | df_planuri["Plan XTB / Categorie"].str.lower().str.contains(q, na=False)
-            ]
-
+        df_planuri = filtreaza_text(df_planuri, q_plan, "Instrument / Companie", "Plan XTB / Categorie")
         if df_planuri.empty:
             st.info("Nicio poziție din planuri nu îndeplinește criteriile selectate.")
         else:
@@ -525,12 +518,9 @@ def panou_live():
 
         c_search_c, _ = st.columns((1.15, 3.85))
         with c_search_c:
-            q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker, companie sau sector...", label_visibility="collapsed", key="q_comp")
+            q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_comp")
 
-        if q_comp:
-            q = q_comp.strip().lower()
-            df_f = df_f[df_f["Tiker"].str.lower().str.contains(q, na=False) | df_f["Companie"].str.lower().str.contains(q, na=False) | df_f["Sector"].str.lower().str.contains(q, na=False)]
-
+        df_f = filtreaza_text(df_f, q_comp, "Companie", "Sector")
         if df_f.empty:
             st.info("Nicio poziție din portofoliu nu îndeplinește criteriile selectate.")
         else:
