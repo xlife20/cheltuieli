@@ -2,8 +2,14 @@ from datetime import date
 import io
 import zipfile
 import pandas as pd
+import requests
 import streamlit as st
 import streamlit.components.v1 as components
+
+try:
+    import yfinance as yf
+except ImportError:
+    yf = None
 
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 DATA_START = date(2025, 2, 11)
@@ -65,7 +71,6 @@ DATA_PORT = (
     ("ABF.L", "Associated British Foods", 2.0, 18.83, "Consumer Staples", 39.1, -0.35, 19.19, "GBP", 45.13, 45.99, 1.92, 1.51, 3.28, 3.35, 2.78, 6.15, 1.66, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Diversificată, dar profit operațional sub presiune."),
     ("VZ", "Verizon", 1.0, 40.45, "Communication Services", 67.9, 6.46, 49.03, "USD", 37.22, 45.12, 2.06, 2.59, 5.74, 6.96, 9.96, 26.75, 1.62, "PĂSTREAZĂ; NU MĂRI", "Medie", "Dividend ridicat; urmărește datoria și fluxul de numerar."),
     ("NKE", "Nike", 1.4001, 48.65, "Consumer Discretionary", 42.8, -17.42, 34.38, "USD", 62.68, 44.29, 1.39, 2.11, 4.77, 3.37, -17.00, -27.12, 1.59, "AȘTEAPTĂ REDRESAREA", "Medie", "Redresare incompletă; urmărește stocurile, marjele și vânzările."),
-        ("TGT", "Target", 0.25, 87.12, "Consumer Discretionary", 59.3, 24.46, 173.68, "USD", 20.04, 39.96, 1.00, 1.06, 2.65, 5.28, 20.91, 104.35, 1.44, "PĂSTREAZĂ; MONITORIZEAZĂ", "Medie", "Redresare comercială; separă îmbunătățirea operațională de efectele excepționale."),
     ("PEP", "PepsiCo", 0.3, 134.83, "Consumer Staples", 45.9, -2.56, 137.10, "USD", 37.22, 37.85, 1.85, 1.62, 4.28, 4.35, 2.48, 6.65, 1.36, "PĂSTREAZĂ; ACUMULARE GRADUALĂ", "Scăzută", "Consum defensiv și dividend; cumpără la evaluare rezonabilă."),
     ("CCCC", "C4 Therapeutics", 11.0, 2.21, "Healthcare", 52.0, -4.85, 3.18, "USD", 22.42, 32.19, 0.0, 0.0, None, None, 9.77, 43.60, 1.16, "REVIZUIRE SPECULATIVĂ", "Ridicată", "Poziție cu caracter speculativ; verifică lichiditatea și raportările."),
     ("EGLN.L", "iShares Physical Gold ETC", 0.5, 63.19, "Commodities", 52.4, -8.03, 67.43, "USD", 29.07, 31.02, 0.0, 0.0, None, None, 1.95, 6.71, 1.12, "PĂSTREAZĂ; ALEGERE UNICĂ AUR", "Medie", "Expunere aur; evită dublarea inutilă cu SGLD."),
@@ -86,24 +91,20 @@ DATA_PORT = (
 )
 
 st.markdown("""<style>
-/* Ascunde antetul Streamlit și reduce marginile */
 [data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu, footer { display: none !important; }
 .stApp { background: #13161b !important; color: #f1f5f9 !important; }
 .block-container { padding: 0.8rem 1.2rem 1rem !important; max-width: 100% !important; }
-h1, h2, h3, h4, p, span, label, div { color: #f1f5f9; }
+h1, h2, h3, h4, p, span, label { color: #f1f5f9; }
 hr { margin: 0.6rem 0 !important; border-color: #262b34 !important; }
 
-/* Carduri KPI compacte */
 .kpi { border: 1px solid #262b34; border-radius: 10px; padding: 8px 14px; background: #181c23; height: 70px; display: flex; flex-direction: column; justify-content: center; }
 .pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(34,197,94,0.14); color: #4ade80 !important; border: 1px solid rgba(34,197,94,0.3); padding: 3px 10px; border-radius: 14px; font-size: 0.8rem; font-weight: 600; width: 100%; margin-top: 2px; white-space: nowrap; }
 .timer-pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(37,99,235,0.18); color: #60a5fa !important; border: 1px solid rgba(59,130,246,0.35); padding: 3px 10px; border-radius: 14px; font-size: 0.78rem; font-weight: 600; width: 100%; margin-top: 4px; white-space: nowrap; }
 
-/* Butoane & Căutare */
 div.stButton > button { background: #181c23 !important; color: #e2e8f0 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; font-weight: 600 !important; padding: 0.35rem 0.75rem !important; }
 div.stButton > button:hover { background: #20252f !important; border-color: #3b82f6 !important; color: #fff !important; }
-div[data-testid="stTextInput"] input { background: #181c23 !important; color: #f1f5f9 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; }
+div[data-testid="stTextInput"] input { background: #181c23 !important; color: #f1f5f9 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; padding: 0.35rem 0.65rem !important; font-size: 0.85rem !important; }
 
-/* Tabel cu antet fix sus și coloană Tiker fixă în stânga */
 .tbl-box { width: 100%; max-height: 62vh; overflow: auto; border: 1px solid #262b34; border-radius: 10px; background: #181c23; margin-bottom: 0.8rem; }
 table.stbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.84rem; }
 table.stbl thead th { position: sticky; top: 0; z-index: 4; background: #12151a !important; color: #94a3b8 !important; font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 12px; border-bottom: 1px solid #2e3440 !important; white-space: nowrap; text-align: left; }
@@ -112,7 +113,6 @@ table.stbl tr:nth-child(even) td { background: #161a20; }
 table.stbl tr:hover td { background: #212630 !important; }
 table.stbl tr:last-child td { border-bottom: none !important; }
 
-/* Fixare coloană Tiker la derulare orizontală */
 table.stbl th:first-child, table.stbl td:first-child { position: sticky; left: 0; background: #181c23; z-index: 2; border-right: 1px solid #262b34; font-weight: 700; color: #fff !important; }
 table.stbl thead th:first-child { background: #12151a !important; z-index: 5; }
 table.stbl tr:nth-child(even) td:first-child { background: #161a20; }
@@ -139,12 +139,6 @@ def afiseaza_tabel(df, fmt):
             )
     html = out.fillna("—").to_html(index=False, classes="stbl", border=0, escape=False)
     st.markdown(f"<div class='tbl-box'>{html}</div>", unsafe_allow_html=True)
-    import requests
-try:
-    import yfinance as yf
-except ImportError:
-    yf = None
-
 TV_MAP = {
     "SXR8.DE": "XETR:SXR8", "SXRV.DE": "XETR:SXRV", "FGEA.DE": "XETR:FGEA",
     "VGWE.DE": "XETR:VGWE", "4GLD.DE": "XETR:4GLD", "SPYD.DE": "XETR:SPYD",
@@ -162,7 +156,7 @@ def _pret_tradingview(tiker):
     for s in lista:
         try:
             r = requests.post("https://tradingview.com", json={"symbols": {"tickers": [s]}, "columns": ["close"]}, timeout=3)
-            data = r.json().get("data", [])
+            data = r.json().get("data", list())
             if data and data[0].get("d") and data[0]["d"][0] is not None:
                 val = float(data[0]["d"][0])
                 return val / 100.0 if s.startswith("LSE:") and val > 500 else val
@@ -309,7 +303,6 @@ def incarca_date_portofoliu():
             df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
 
     return df_rec, df_port, data_start, surse_live
-
 @st.fragment(run_every="60s")
 def panou_live():
     df_rec, df_port, data_start, surse_live = incarca_date_portofoliu()
@@ -383,6 +376,22 @@ def panou_live():
         if "fisier_nume" in st.session_state:
             st.success(f"✅ Raport încărcat: **{st.session_state['fisier_nume']}** (Data start: **{data_start}**)")
 
+    cols_std = (
+        "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
+        "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
+        "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
+        "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent",
+        "vs Preț Mediu %", "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
+    )
+    fmt_std = {
+        "Investit Real": "{:.2f}", "Valoare Piață": "{:.2f}",
+        "Investit EUR (Real)": "{:.2f} €", "Valoare EUR (Real)": "{:.2f} €",
+        "Profit / Pierdere": "{:+.2f}", "RSI (14)": "{:.1f}",
+        "vs SMA 200 %": "{:+.2f}%", "Preț mediu": "{:.2f}",
+        "Preț curent": "{:.2f}", "vs Preț Mediu %": "{:+.2f}%",
+        "Preț Ref.": "{:.2f}", "Zona 1 (-3%)": "{:.2f}", "Zona 2 (-6%)": "{:.2f}"
+    }
+
     if st.session_state.sec == "rec":
         st.markdown("<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — 14 Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
         ext = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
@@ -402,33 +411,14 @@ def panou_live():
                     sel.append(opt)
                 st.rerun(scope="fragment")
 
-        c_search, c_plan, _ = st.columns((1.2, 1.3, 2.5))
+        c_search, c_plan, _ = st.columns((1.15, 1.35, 2.5))
         with c_search:
-            q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker / plan...", label_visibility="collapsed", key="q_rec")
+            q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_rec")
         with c_plan:
-            show_plan = st.session_state.setdefault("show_plan", False)
-            if st.button(f"{'✅ ' if show_plan else '📋 '}Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
-                st.session_state.show_plan = not show_plan
+            if st.button("📋 Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
+                st.session_state.sec = "plan"
                 st.rerun(scope="fragment")
 
-        if st.session_state.show_plan:
-            df_planuri = ext[ext["Plan XTB / Categorie"].str.startswith("Plan ")].copy()
-            sumar_p = df_planuri.groupby("Plan XTB / Categorie", as_index=False).agg({
-                "Tiker": lambda s: " + ".join(s),
-                "Investit Real": "sum",
-                "Valoare Piață": "sum",
-                "Investit EUR (Real)": "sum",
-                "Valoare EUR (Real)": "sum",
-                "Profit / Pierdere": "sum"
-            })
-            sumar_p.insert(0, "Plan", ["PLAN 1", "PLAN 2"][:len(sumar_p)])
-            sumar_p["Mon."] = "EUR"
-            sumar_p["Structură"] = ["80% SXR8.DE / 20% SXRV.DE", "50% FGEA.DE / 30% VGWE.DE / 20% 4GLD.DE"][:len(sumar_p)]
-            st.markdown("<h5 style='margin:0.5rem 0 0.2rem;color:#60a5fa;'>📋 Sumar Planuri XTB Investiții</h5>", unsafe_allow_html=True)
-            afiseaza_tabel(
-                sumar_p[["Plan", "Plan XTB / Categorie", "Tiker", "Structură", "Investit Real", "Valoare Piață", "Mon.", "Profit / Pierdere"]],
-                {"Investit Real": "{:.2f}", "Valoare Piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
-            )
         mask_p1 = ext["Plan XTB / Categorie"].str.startswith("Plan 1")
         mask_p2 = ext["Plan XTB / Categorie"].str.startswith("Plan 2")
         randuri_unite = list()
@@ -476,51 +466,21 @@ def panou_live():
                 | ext_unit["Plan XTB / Categorie"].str.lower().str.contains(q, na=False)
             ]
 
-        cols_afis = (
-            "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
-            "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
-            "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
-            "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent",
-            "vs Preț Mediu %", "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-        )
         if ext_unit.empty:
             st.info("Nicio poziție nu îndeplinește criteriile selectate.")
         else:
-            afiseaza_tabel(ext_unit[list(cols_afis)], {
-                "Investit Real": "{:.2f}", "Valoare Piață": "{:.2f}",
-                "Investit EUR (Real)": "{:.2f} €", "Valoare EUR (Real)": "{:.2f} €",
-                "Profit / Pierdere": "{:+.2f}", "RSI (14)": "{:.1f}",
-                "vs SMA 200 %": "{:+.2f}%", "Preț mediu": "{:.2f}",
-                "Preț curent": "{:.2f}", "vs Preț Mediu %": "{:+.2f}%",
-                "Preț Ref.": "{:.2f}", "Zona 1 (-3%)": "{:.2f}", "Zona 2 (-6%)": "{:.2f}"
-            })
+            afiseaza_tabel(ext_unit[list(cols_std)], fmt_std)
 
-
-    elif st.session_state.sec == "comp":
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
-        opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
-        sel_p = st.session_state.setdefault("f_prio", list(opt_p))
-        for c, p in zip(st.columns(4), opt_p):
-            if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
-                if p in sel_p:
-                    sel_p.remove(p)
-                else:
-                    sel_p.append(p)
-                st.rerun(scope="fragment")
-        q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker, companie sau sector...", label_visibility="collapsed", key="q_comp")
-        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)]
-        if q_comp:
-            q = q_comp.strip().lower()
-            df_f = df_f[df_f["Tiker"].str.lower().str.contains(q, na=False) | df_f["Companie"].str.lower().str.contains(q, na=False) | df_f["Sector"].str.lower().str.contains(q, na=False)]
-        afiseaza_tabel(df_f, {
-            "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
-            "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
-        })
-        st.subheader("Sumar pe Monede (Fără conversie FX)")
-        afiseaza_tabel(
-            df_f.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum(),
-            {"Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
+    elif st.session_state.sec == "plan":
+        df_planuri = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan ")].merge(
+            df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left"
         )
+        df_planuri["vs Preț Mediu %"] = (df_planuri["Preț curent"] - df_planuri["Preț mediu"]) / df_planuri["Preț mediu"] * 100.0
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>📋 Plan XTB Investiții — {len(df_planuri)} Poziții</h4>", unsafe_allow_html=True)
 
-panou_live()
+        c_search_p, c_back_p, _ = st.columns((1.15, 1.35, 2.5))
+        with c_search_p:
+            q_plan = st.text_input("Caută în planuri", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_plan")
+        with c_back_p:
+            if st.button("✅ Plan XTB Investiții", key="btn_plan_close", use_container_width=True):
+                st.session_state.sec = "rec"
