@@ -402,3 +402,21 @@ def panou_live():
             randeaza_carduri(ext, mod="rec")
 
     elif st.session_state.sec == "comp":
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
+        opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
+        sel_p = st.session_state.setdefault("f_prio", list(opt_p))
+        for c, p in zip(st.columns(4), opt_p):
+            if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
+                if p in sel_p:
+                    sel_p.remove(p)
+                else:
+                    sel_p.append(p)
+                st.rerun(scope="fragment")
+        q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker, companie sau sector...", label_visibility="collapsed", key="q_comp")
+        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)]
+        if q_comp:
+            q = q_comp.strip().lower()
+            df_f = df_f[df_f["Tiker"].str.lower().str.contains(q, na=False) | df_f["Companie"].str.lower().str.contains(q, na=False) | df_f["Sector"].str.lower().str.contains(q, na=False)]
+        randeaza_carduri(df_f, mod="comp")
+
+panou_live()
