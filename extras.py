@@ -142,49 +142,65 @@ def preia_cotatii_live(tikere):
             preturi[t] = round(val, 4)
     return preturi, surse
 
-def _cauta_openfigi_si_isin(tiker):
-    nume_gasit, isin_gasit = None, None
-    baza = tiker.partition(".")[0]
-    exch_map = {"DE": "GR", "L": "LN", "MC": "SM", "MI": "IM"}
-    suf = tiker.partition(".")[2]
-    job = {"idType": "TICKER", "idValue": baza}
-    if suf in exch_map:
-        job["exchCode"] = exch_map[suf]
-    elif not suf:
-        job["exchCode"] = "US"
-
-    try:
-        fg_host = "api." + "openfigi." + "com"
-        figi_url = f"https://{fg_host}/v3/mapping"
-        r = requests.post(figi_url, json=[job], headers={"Content-Type": "application/json"}, timeout=5)
-        if r.status_code == 200:
-            arr = r.json()
-            if arr and isinstance(arr, list) and arr[0].get("data"):
-                item = arr[0]["data"][0]
-                if item.get("name"):
-                    nume_gasit = str(item["name"]).strip().title()
-    except Exception:
-        pass
+def _rezolva_isin_sau_tiker(cod_input):
+    cod = cod_input.strip().upper().replace(".US", "")
+    este_isin = len(cod) == 12 and cod[:2].isalpha() and cod[2:].isalnum()
+    tiker_rez, nume_rez, isin_rez = (None if este_isin else cod), None, (cod if este_isin else None)
 
     try:
         yf_host = "query2." + "finance." + "yahoo." + "com"
         yf_search_url = f"https://{yf_host}/v1/finance/search"
         r_s = requests.get(
             yf_search_url,
-            params={"q": tiker, "quotesCount": 5, "newsCount": 0},
+            params={"q": cod, "quotesCount": 6, "newsCount": 0},
             headers={"User-Agent": "Mozilla/5.0"},
             timeout=5
         )
         if r_s.status_code == 200:
             for q in r_s.json().get("quotes", []):
-                if q.get("isin") and not isin_gasit:
-                    isin_gasit = str(q["isin"]).strip()
-                if not nume_gasit and (q.get("longname") or q.get("shortname")):
-                    nume_gasit = str(q.get("longname") or q.get("shortname")).strip()
-                if isin_gasit and nume_gasit:
+                sym = str(q.get("symbol", "")).strip().upper()
+                if este_isin and sym and not tiker_rez:
+                    tiker_rez = sym
+                if q.get("isin") and not isin_rez:
+                    isin_rez = str(q["isin"]).strip().upper()
+                if not nume_rez and (q.get("longname") or q.get("shortname")):
+                    nume_rez = str(q.get("longname") or q.get("shortname")).strip()
+                if tiker_rez and isin_rez and nume_rez:
                     break
     except Exception:
         pass
+
+    try:
+        fg_host = "api." + "openfigi." + "com"
+        figi_url = f"https://{fg_host}/v3/mapping"
+        if este_isin:
+            job = {"idType": "ID_ISIN", "idValue": cod}
+        else:
+            baza = cod.partition(".")[0]
+            exch_map = {"DE": "GR", "L": "LN", "MC": "SM", "MI": "IM"}
+            suf = cod.partition(".")[2]
+            job = {"idType": "TICKER", "idValue": baza}
+            if suf in exch_map:
+                job["exchCode"] = exch_map[suf]
+            elif not suf:
+                job["exchCode"] = "US"
+
+        r = requests.post(figi_url, json=[job], headers={"Content-Type": "application/json"}, timeout=5)
+        if r.status_code == 200:
+            arr = r.json()
+            if arr and isinstance(arr, list) and arr[0].get("data"):
+                item = arr[0]["data"][0]
+                if not nume_rez and item.get("name"):
+                    nume_rez = str(item["name"]).strip().title()
+                if este_isin and not tiker_rez and item.get("ticker"):
+                    tk_fg = str(item["ticker"]).strip().upper()
+                    ex_fg = str(item.get("exchCode", "")).strip().upper()
+                    rev_map = {"GR": ".DE", "GY": ".DE", "LN": ".L", "SM": ".MC", "IM": ".MI"}
+                    tiker_rez = tk_fg + rev_map.get(ex_fg, "")
+    except Exception:
+        pass
+
+    return tiker_rez or cod, nume_rez, isin_rez
 
     return nume_gasit, isin_gasit
 
@@ -226,7 +242,7 @@ def preia_fundamentale_si_tehnice(tiker):
             pass
 
     if rez["nume"] is None or rez["isin"] is None:
-        n_fg, i_fg = _cauta_openfigi_si_isin(tiker)
+        _, n_fg, i_fg = _rezolva_isin_sau_tiker(tiker)
         if rez["nume"] is None and n_fg:
             rez["nume"] = n_fg
         if rez["isin"] is None and i_fg:
@@ -760,6 +776,17 @@ def panou_live():
             on="Tiker", how="left"
         ).rename(columns={"Acțiuni": "Acțiuni deținute"})
         ext["vs Preț Mediu %"] = (ext["Preț curent"] - ext["Preț mediu"]) / ext["Preț mediu"] * 100.0
+        for idx_r, r_row in ext.iterrows():
+            if pd.isna(r_row["RSI (14)"]) or pd.isna(r_row["vs SMA 200 %"]) or pd.isna(r_row["Preț curent"]):
+                meta_r = preia_fundamentale_si_tehnice(r_row["Tiker"])
+                if pd.isna(r_row["RSI (14)"]) and meta_r["rsi"] is not None:
+                    ext.at[idx_r, "RSI (14)"] = meta_r["rsi"]
+                if pd.isna(r_row["vs SMA 200 %"]) and meta_r["sma200_pct"] is not None:
+                    ext.at[idx_r, "vs SMA 200 %"] = meta_r["sma200_pct"]
+                if pd.isna(r_row["Preț curent"]) and pd.notna(r_row["Preț Ref."]):
+                    ext.at[idx_r, "Preț curent"] = r_row["Preț Ref."]
+            if pd.isna(r_row["Acțiuni deținute"]):
+                ext.at[idx_r, "Acțiuni deținute"] = 0.0
 
         mask_p1 = ext["Plan XTB / Categorie"].str.startswith("Plan 1")
         mask_p2 = ext["Plan XTB / Categorie"].str.startswith("Plan 2")
