@@ -141,25 +141,30 @@ def extrage_tabele_din_fisiere(lista_fisiere):
     return tabele
 
 def salveaza_csv_pe_github(nume_fisier, df):
-    token = st.secrets.get("GITHUB_TOKEN") if "GITHUB_TOKEN" in st.secrets else None
-    repo = st.secrets.get("GITHUB_REPO", "xlife20/cheltuieli") if "GITHUB_REPO" in st.secrets else "xlife20/cheltuieli"
-    if not token:
-        return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
+    try:
+        token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
+        repo = str(st.secrets.get("GITHUB_REPO", "xlife20/cheltuieli")).strip()
+        repo = repo.replace("https://github.com", "").replace("http://github.com", "").strip("/")
+        if not token:
+            return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
 
-    url = f"https://github.com{repo}/contents/{nume_fisier}"
-    headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
-    r_get = requests.get(url, headers=headers, timeout=10)
-    sha = r_get.json().get("sha") if r_get.status_code == 200 else None
+        url = f"https://github.com{repo}/contents/{nume_fisier}"
+        headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
+        r_get = requests.get(url, headers=headers, timeout=10)
+        sha = r_get.json().get("sha") if r_get.status_code == 200 else None
 
-    continut_b64 = base64.b64encode(df.to_csv(index=False).encode("utf-8")).decode("utf-8")
-    payload = {"message": f"Auto-update {nume_fisier} din import XTB", "content": continut_b64}
-    if sha:
-        payload["sha"] = sha
+        continut_b64 = base64.b64encode(df.to_csv(index=False).encode("utf-8")).decode("utf-8")
+        payload = {"message": f"Auto-update {nume_fisier} din import XTB", "content": continut_b64}
+        if sha:
+            payload["sha"] = sha
 
-    r_put = requests.put(url, headers=headers, json=payload, timeout=10)
-    if r_put.status_code in (200, 201):
-        return True, "Salvat permanent pe GitHub."
-    return False, f"Eroare GitHub ({r_put.status_code})"
+        r_put = requests.put(url, headers=headers, json=payload, timeout=10)
+        if r_put.status_code in (200, 201):
+            return True, "Salvat permanent pe GitHub."
+        return False, f"Eroare GitHub ({r_put.status_code})"
+    except Exception as e:
+        return False, f"Eroare conexiune GitHub: {e}"
+
 def incarca_date_portofoliu():
     df_rec = pd.read_csv(BASE_DIR / "recomandate.csv")
     df_port = pd.read_csv(BASE_DIR / "portofoliu_baza.csv")
