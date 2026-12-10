@@ -240,12 +240,12 @@ def _rezolva_isin_sau_tiker(cod_input):
         except Exception:
             pass
 
-    if not isin_rez and nume_rez:
+        if not isin_rez and nume_rez:
         try:
             gleif_host = "api." + "gleif." + "org"
             r_g = requests.get(
                 f"https://{gleif_host}/api/v1/lei-records",
-                params={"filter[entity.legalName]": nume_rez.split()[0], "page[size]": 3},
+                params={"filter[entity.legalName]": nume_rez, "page[size]": 3},
                 timeout=4
             )
             if r_g.status_code == 200:
@@ -255,15 +255,15 @@ def _rezolva_isin_sau_tiker(cod_input):
                     if lei_cod:
                         r_isin = requests.get(f"https://{gleif_host}/api/v1/lei-records/{lei_cod}/isins", timeout=4)
                         if r_isin.status_code == 200:
-                            isins_data = r_isin.json().get("data", [])
-                            if isins_data:
-                                isin_rez = str(isins_data[0].get("id", "")).strip().upper() or None
+                            for item_i in r_isin.json().get("data", []):
+                                cand = str(item_i.get("attributes", {}).get("isin") or "").strip().upper()
+                                if len(cand) == 12 and cand[:2].isalpha() and cand[2:].isalnum():
+                                    isin_rez = cand
+                                    break
         except Exception:
             pass
 
     return tk_final, nume_rez, isin_rez, mon_auto
-
-    return nume_gasit, isin_gasit
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def preia_fundamentale_si_tehnice(tiker):
