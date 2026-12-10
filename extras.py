@@ -789,7 +789,7 @@ def panou_live():
         st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
         ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
 
-                c_search, c_plan, c_edit, _ = st.columns((1.15, 1.35, 1.25, 1.25))
+            c_search, c_plan, c_edit, _ = st.columns((1.15, 1.35, 1.25, 1.25))
         with c_search:
             q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_rec")
         with c_plan:
