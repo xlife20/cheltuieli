@@ -504,7 +504,7 @@ def panou_live():
                 key="dl_xls_btn",
             )
 
-        cols_std = (
+    cols_std = (
         "Tiker", "ISIN", "Instrument / Companie", "Acțiuni deținute",
         "Valoare Piață", "Mon.", "Investit EUR (Real)", "Valoare EUR (Real)",
         "Profit / Pierdere", "RSI (14)", "vs SMA 200 %", "Preț mediu",
