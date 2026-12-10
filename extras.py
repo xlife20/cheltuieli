@@ -514,13 +514,16 @@ def incarca_date_portofoliu():
             pr_row = map_port_rows[t]
             inv_port = float(pr_row["Valoare investită"] or 0.0)
             if inv_port == 0 and float(pr_row["Acțiuni"] or 0.0) > 0 and float(pr_row["Preț mediu"] or 0.0) > 0:
-                inv_port = round(float(pr_row["Acțiuni"]) * float(pr_row["Preț mediu"]), 2)
+                inv_port = round(float(pr_row["Acțiuni"]) * float(pr_row["Preț mediu"]) * fx_live.get(r["Mon."], 1.0), 2)
                 df_port.loc[df_port["Tiker"] == t, "Valoare investită"] = inv_port
             if float(r["Investit Real"] or 0.0) == 0 and inv_port > 0:
                 df_rec.at[i, "Investit Real"] = inv_port
-            if float(df_rec.at[i, "Investit Real"] or 0.0) > 0 or float(pr_row["Valoare piață"] or 0.0) > 0:
-                df_rec.at[i, "Valoare Piață"] = pr_row["Valoare piață"]
-                df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
+            inv_final = float(df_rec.at[i, "Investit Real"] or 0.0)
+            val_final = float(pr_row["Valoare piață"] or 0.0)
+            if inv_final > 0 or val_final > 0:
+                df_rec.at[i, "Valoare Piață"] = val_final
+                df_rec.at[i, "Profit / Pierdere"] = round(val_final - inv_final, 2)
+
 
     if st.session_state.get("salveaza_gh_acum"):
         ok1, msg1 = salveaza_csv_pe_github("recomandate.csv", df_rec)
@@ -555,9 +558,9 @@ def panou_live():
     if luni < 0:
         ani, luni = ani - 1, luni + 12
 
-    fx = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17}
-    df_rec["Investit EUR (Real)"] = df_rec.apply(lambda r: r["Investit Real"] * fx[r["Mon."]], axis=1)
-    df_rec["Valoare EUR (Real)"] = df_rec.apply(lambda r: r["Valoare Piață"] * fx[r["Mon."]], axis=1)
+    df_rec["Investit EUR (Real)"] = df_rec["Investit Real"].astype(float)
+    df_rec["Valoare EUR (Real)"] = df_rec["Valoare Piață"].astype(float)
+
     inv_t = float(df_rec["Investit EUR (Real)"].sum())
     val_t = float(df_rec["Valoare EUR (Real)"].sum())
     prof_t = val_t - inv_t
