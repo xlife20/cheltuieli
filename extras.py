@@ -269,7 +269,7 @@ def incarca_date_portofoliu():
                     df_rec.loc[idx, "Valoare Piață"] = round(d["val"], 2)
                 if d["fp"]:
                     df_rec.loc[idx, "Profit / Pierdere"] = round(d["pr"], 2)
-                        elif baza not in map_port and (d["vol"] > 0 or d["val"] > 0):
+        elif baza not in map_port and (d["vol"] > 0 or d["val"] > 0):
                 noi_rec.append({
                     "Tiker": d["tiker"], "ISIN": "Import XTB",
                     "Instrument / Companie": d["tiker"],
