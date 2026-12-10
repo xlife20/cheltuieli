@@ -484,3 +484,43 @@ def panou_live():
         with c_back_p:
             if st.button("✅ Plan XTB Investiții", key="btn_plan_close", use_container_width=True):
                 st.session_state.sec = "rec"
+                st.rerun(scope="fragment")
+
+        if q_plan:
+            q = q_plan.strip().lower()
+            df_planuri = df_planuri[
+                df_planuri["Tiker"].str.lower().str.contains(q, na=False)
+                | df_planuri["Instrument / Companie"].str.lower().str.contains(q, na=False)
+                | df_planuri["Plan XTB / Categorie"].str.lower().str.contains(q, na=False)
+            ]
+
+        afiseaza_tabel(df_planuri[list(cols_std)], fmt_std)
+
+    elif st.session_state.sec == "comp":
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
+        opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
+        sel_p = st.session_state.setdefault("f_prio", list(opt_p))
+        for c, p in zip(st.columns(4), opt_p):
+            if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
+                if p in sel_p:
+                    sel_p.remove(p)
+                else:
+                    sel_p.append(p)
+                st.rerun(scope="fragment")
+        q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker, companie sau sector...", label_visibility="collapsed", key="q_comp")
+        df_f = df_port[df_port["PRIORITATE"].isin(sel_p)]
+        if q_comp:
+            q = q_comp.strip().lower()
+            df_f = df_f[df_f["Tiker"].str.lower().str.contains(q, na=False) | df_f["Companie"].str.lower().str.contains(q, na=False) | df_f["Sector"].str.lower().str.contains(q, na=False)]
+        afiseaza_tabel(df_f, {
+            "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
+            "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
+            "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
+        })
+        st.subheader("Sumar pe Monede (Fără conversie FX)")
+        afiseaza_tabel(
+            df_f.groupby("Mon.", as_index=False)[["Valoare investită", "Valoare piață", "Profit / Pierdere"]].sum(),
+            {"Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
+        )
+
+panou_live()
