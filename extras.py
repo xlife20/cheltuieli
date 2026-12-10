@@ -2,10 +2,10 @@ import base64
 from datetime import date
 import io
 from pathlib import Path
+import time
 import zipfile
 import pandas as pd
 import requests
-import time
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -82,22 +82,41 @@ TV_MAP = {
     "SAB.MC": "BME:SAB", "TISG.MI": "MIL:TISG",
 }
 
-def _pret_tradingview(tiker):
+def _tv_simboluri(tiker):
     sym = TV_MAP.get(tiker)
+    if sym:
+        return (sym,)
     baza = tiker.partition(".")[0]
-    lista = (sym,) if sym else tuple(f"{b}:{baza}" for b in ("NASDAQ", "NYSE", "AMEX", "XETR", "LSE", "BME", "MIL"))
-    for s in lista:
+    if tiker.endswith(".DE"):
+        return (f"XETR:{baza}", f"FWB:{baza}")
+    if tiker.endswith(".L"):
+        return (f"LSE:{baza}",)
+    if tiker.endswith(".MC"):
+        return (f"BME:{baza}",)
+    if tiker.endswith(".MI"):
+        return (f"MIL:{baza}",)
+    return tuple(f"{b}:{baza}" for b in ("NASDAQ", "NYSE", "AMEX", "XETR", "LSE", "BME", "MIL"))
+
+def _scan_tradingview(tiker, coloane):
+    tv_url = "https://" + "https://tradingview.com"
+    for s in _tv_simboluri(tiker):
         try:
-            r = requests.post("https://tradingview.com", json={"symbols": {"tickers": [s]}, "columns": ["close"]}, timeout=3)
+            r = requests.post(tv_url, json={"symbols": {"tickers": [s]}, "columns": list(coloane)}, timeout=4)
             data = r.json().get("data", list())
-            if data and data[0].get("d") and data[0]["d"][0] is not None:
-                val = float(data[0]["d"][0])
-                return val / 100.0 if s.startswith("LSE:") and val > 500 else val
+            if data and data[0].get("d"):
+                return s, data[0]["d"]
         except Exception:
             continue
+    return None, None
+
+def _pret_tradingview(tiker):
+    s, d = _scan_tradingview(tiker, ("close",))
+    if d and d[0] is not None:
+        val = float(d[0])
+        return val / 100.0 if s and s.startswith("LSE:") and val > 500 else val
     return None
 
-@st.cache_data(ttl=55, show_spinner=False)
+@st.cache_data(ttl=58, show_spinner=False)
 def preia_cotatii_live(tikere):
     preturi, surse = {}, {}
     for t in tikere:
@@ -120,6 +139,62 @@ def preia_cotatii_live(tikere):
         if val is not None and val > 0:
             preturi[t] = round(val, 4)
     return preturi, surse
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def preia_fundamentale_si_tehnice(tiker):
+    rez = {"nume": None, "isin": None, "sector": None, "rsi": None, "sma200_pct": None, "div_rate": 0.0}
+    if yf is not None:
+        try:
+            tk = yf.Ticker(tiker)
+            try:
+                isin_val = tk.isin
+                if isin_val and str(isin_val) != "-":
+                    rez["isin"] = str(isin_val).strip()
+            except Exception:
+                pass
+
+            info = tk.info or {}
+            rez["nume"] = info.get("shortName") or info.get("longName")
+            rez["sector"] = info.get("sector") or ("ETF" if info.get("quoteType") == "ETF" else None)
+            rez["div_rate"] = float(info.get("dividendRate") or 0.0)
+
+            hist = tk.history(period="1y", auto_adjust=True)
+            if hist is not None and len(hist) >= 20:
+                close = hist["Close"].dropna()
+                if len(close) >= 15:
+                    delta = close.diff()
+                    gain = delta.clip(lower=0).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
+                    loss = (-delta.clip(upper=0)).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
+                    rs = gain / loss.replace(0, float("nan"))
+                    rsi_val = (100 - (100 / (1 + rs))).iloc[-1]
+                    if pd.notna(rsi_val):
+                        rez["rsi"] = round(float(rsi_val), 1)
+                if len(close) >= 200:
+                    sma200 = float(close.tail(200).mean())
+                    if sma200 > 0:
+                        rez["sma200_pct"] = round((float(close.iloc[-1]) - sma200) / sma200 * 100.0, 2)
+        except Exception:
+            pass
+
+    if any(rez[k] is None for k in ("nume", "sector", "rsi", "sma200_pct")):
+        s, d = _scan_tradingview(tiker, ("description", "sector", "RSI", "close", "SMA200", "dividends_yield_current", "type"))
+        if d:
+            if rez["nume"] is None and d[0]:
+                rez["nume"] = str(d[0]).strip()
+            if rez["sector"] is None:
+                if d[1]:
+                    rez["sector"] = str(d[1]).strip()
+                elif len(d) > 6 and str(d[6]).lower() in ("fund", "etf"):
+                    rez["sector"] = "ETF"
+            if rez["rsi"] is None and d[2] is not None:
+                rez["rsi"] = round(float(d[2]), 1)
+            if rez["sma200_pct"] is None and d[3] is not None and d[4] is not None and float(d[4]) > 0:
+                rez["sma200_pct"] = round((float(d[3]) - float(d[4])) / float(d[4]) * 100.0, 2)
+            if rez["div_rate"] == 0.0 and d[3] is not None and len(d) > 5 and d[5] is not None and float(d[5]) > 0:
+                p_tv = float(d[3]) / 100.0 if s and s.startswith("LSE:") and float(d[3]) > 500 else float(d[3])
+                rez["div_rate"] = round(p_tv * float(d[5]) / 100.0, 4)
+
+    return rez
 
 def extrage_tabele_din_fisiere(lista_fisiere):
     tabele = list()
@@ -147,7 +222,7 @@ def salveaza_csv_pe_github(nume_fisier, df):
     try:
         token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
         repo = str(st.secrets.get("GITHUB_REPO", "xlife20/cheltuieli")).strip()
-        repo = repo.replace("https://github.com", "").replace("https://github.com", "").strip("/")
+        repo = repo.replace("https://github.com", "").replace("http://github.com", "").strip("/")
         if not token:
             return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
 
@@ -166,9 +241,6 @@ def salveaza_csv_pe_github(nume_fisier, df):
         if r_put.status_code in (200, 201):
             return True, "Salvat permanent pe GitHub."
         return False, f"Eroare GitHub ({r_put.status_code})"
-    except Exception as e:
-        return False, f"Eroare conexiune GitHub: {e}"
-
     except Exception as e:
         return False, f"Eroare conexiune GitHub: {e}"
 
@@ -321,6 +393,35 @@ def incarca_date_portofoliu():
         if noi_port:
             df_port = pd.concat([df_port, pd.DataFrame(noi_port)], ignore_index=True)
 
+    for i, r in df_port.iterrows():
+        t = r["Tiker"]
+        lipsa_nume = pd.isna(r["Companie"]) or str(r["Companie"]).strip() in ("", t)
+        lipsa_sec = pd.isna(r["Sector"]) or str(r["Sector"]).strip() in ("", "Import XTB")
+        lipsa_teh = pd.isna(r["RSI (14)"]) or pd.isna(r["vs SMA 200 %"])
+        if lipsa_nume or lipsa_sec or lipsa_teh:
+            meta = preia_fundamentale_si_tehnice(t)
+            if lipsa_nume and meta["nume"]:
+                df_port.at[i, "Companie"] = meta["nume"]
+            if lipsa_sec and meta["sector"]:
+                df_port.at[i, "Sector"] = meta["sector"]
+            if pd.isna(r["RSI (14)"]) and meta["rsi"] is not None:
+                df_port.at[i, "RSI (14)"] = meta["rsi"]
+            if pd.isna(r["vs SMA 200 %"]) and meta["sma200_pct"] is not None:
+                df_port.at[i, "vs SMA 200 %"] = meta["sma200_pct"]
+            if meta["div_rate"] > 0 and float(r["Acțiuni"]) > 0 and float(r.get("Divid. / an (Est.)", 0) or 0) == 0:
+                df_port.at[i, "Divid. / an (Est.)"] = round(meta["div_rate"] * float(r["Acțiuni"]), 2)
+
+    for i, r in df_rec.iterrows():
+        t = r["Tiker"]
+        lipsa_nume = pd.isna(r["Instrument / Companie"]) or str(r["Instrument / Companie"]).strip() in ("", t)
+        lipsa_isin = pd.isna(r["ISIN"]) or str(r["ISIN"]).strip() in ("", "Import XTB", "—")
+        if lipsa_nume or lipsa_isin:
+            meta = preia_fundamentale_si_tehnice(t)
+            if lipsa_nume and meta["nume"]:
+                df_rec.at[i, "Instrument / Companie"] = meta["nume"]
+            if lipsa_isin and meta["isin"]:
+                df_rec.at[i, "ISIN"] = meta["isin"]
+
     toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"]))))
     preturi_live, surse_live = preia_cotatii_live(toate_tikere)
     fx_live = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17}
@@ -339,6 +440,11 @@ def incarca_date_portofoliu():
                 df_port.at[i, "Profit / Pierdere"] = round(val_noua - inv, 2)
                 if inv > 0:
                     df_port.at[i, "Rand. %"] = round((val_noua - inv) / inv * 100.0, 2)
+                div_an = float(df_port.at[i, "Divid. / an (Est.)"] or 0.0)
+                if div_an > 0:
+                    df_port.at[i, "Div. %"] = round(div_an / val_noua * 100.0, 2)
+                    if inv > 0:
+                        df_port.at[i, "YoC %"] = round(div_an / inv * 100.0, 2)
 
     tot_port = float(df_port["Valoare piață"].sum())
     if tot_port > 0:
@@ -349,21 +455,25 @@ def incarca_date_portofoliu():
         t = r["Tiker"]
         if t in preturi_live:
             df_rec.at[i, "Preț Ref."] = preturi_live[t]
-        if t in map_port_rows and float(r["Investit Real"]) > 0:
+        if t in map_port_rows:
             pr_row = map_port_rows[t]
-            df_rec.at[i, "Valoare Piață"] = pr_row["Valoare piață"]
-            df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
+            if float(r["Investit Real"]) == 0 and float(pr_row["Valoare investită"]) > 0:
+                df_rec.at[i, "Investit Real"] = pr_row["Valoare investită"]
+            if float(df_rec.at[i, "Investit Real"]) > 0 or float(pr_row["Valoare piață"]) > 0:
+                df_rec.at[i, "Valoare Piață"] = pr_row["Valoare piață"]
+                df_rec.at[i, "Profit / Pierdere"] = pr_row["Profit / Pierdere"]
 
     if st.session_state.get("salveaza_gh_acum"):
         ok1, msg1 = salveaza_csv_pe_github("recomandate.csv", df_rec)
         ok2, msg2 = salveaza_csv_pe_github("portofoliu_baza.csv", df_port)
         st.session_state["salveaza_gh_acum"] = False
         if ok1 and ok2:
-            st.session_state["imp_status"] = ("success", "✅ Importat și salvat permanent pe GitHub (`recomandate.csv` + `portofoliu_baza.csv`)!")
+            st.session_state["imp_status"] = ("success", "✅ Importat, completat automat (YF + TV) și salvat permanent pe GitHub!")
         else:
             st.session_state["imp_status"] = ("error", f"⚠️ Importat în sesiune, dar nesalvat pe GitHub: {msg1} / {msg2}")
 
     return df_rec, df_port, data_start, surse_live
+
 def filtreaza_text(df, q_raw, col_nume, col_extra):
     q = q_raw.strip().lower()
     if not q:
