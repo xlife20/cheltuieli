@@ -148,7 +148,7 @@ def salveaza_csv_pe_github(nume_fisier, df):
         if not token:
             return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
 
-                host = "api." + "github." + "com"
+        host = "api." + "github." + "com"
         url = f"https://{host}/repos/{repo}/contents/{nume_fisier}"
         headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
         r_get = requests.get(url, headers=headers, timeout=10)
