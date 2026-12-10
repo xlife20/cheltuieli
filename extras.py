@@ -430,8 +430,6 @@ def incarca_date_portofoliu():
                     "OBSERVAȚII / CE VERIFICI": "Adăugată automat la importul raportului XTB."
                 })
 
-        if noi_rec:
-            df_rec = pd.concat([df_rec, pd.DataFrame(noi_rec)], ignore_index=True)
         if noi_port:
             df_port = pd.concat([df_port, pd.DataFrame(noi_port)], ignore_index=True)
 
