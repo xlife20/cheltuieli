@@ -221,7 +221,7 @@ def incarca_date_portofoliu():
                         continue
 
                 raw_sym = str(r.get(c_sym, "")).strip().upper()
-                    if not raw_sym or raw_sym in ("NAN", "NONE", "TOTAL") or "CVR" in raw_sym or ("." not in raw_sym and len(raw_sym) >= 12):
+                if not raw_sym or raw_sym in ("NAN", "NONE", "TOTAL") or "CVR" in raw_sym or ("." not in raw_sym and len(raw_sym) >= 12):
                     continue
 
                 baza = raw_sym.partition(".")[0]
