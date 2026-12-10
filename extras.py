@@ -383,8 +383,8 @@ def panou_live():
         if "fisier_nume" in st.session_state:
             st.success(f"✅ Raport încărcat: **{st.session_state['fisier_nume']}** (Data start: **{data_start}**)")
 
-    if st.session_state.sec == "rec":
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(df_rec)} Poziții</h4>", unsafe_allow_html=True)
+       if st.session_state.sec == "rec":
+        st.markdown("<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — 14 Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
         ext = df_rec.merge(df_port[["Tiker", "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent"]], on="Tiker", how="left")
         ext["vs Preț Mediu %"] = (ext["Preț curent"] - ext["Preț mediu"]) / ext["Preț mediu"] * 100.0
         cond = {
@@ -401,23 +401,92 @@ def panou_live():
                 else:
                     sel.append(opt)
                 st.rerun(scope="fragment")
-        q_rec = st.text_input("Caută în Portofoliu Recomandat", placeholder="🔍 Caută tiker, ISIN sau companie...", label_visibility="collapsed", key="q_rec")
+
+        c_search, c_plan, _ = st.columns((1.2, 1.3, 2.5))
+        with c_search:
+            q_rec = st.text_input("Caută", placeholder="🔍 Caută tiker / plan...", label_visibility="collapsed", key="q_rec")
+        with c_plan:
+            show_plan = st.session_state.setdefault("show_plan", False)
+            if st.button(f"{'✅ ' if show_plan else '📋 '}Plan XTB Investiții", key="btn_plan_xtb", use_container_width=True):
+                st.session_state.show_plan = not show_plan
+                st.rerun(scope="fragment")
+
+        if st.session_state.show_plan:
+            df_planuri = ext[ext["Plan XTB / Categorie"].str.startswith("Plan ")].copy()
+            sumar_p = df_planuri.groupby("Plan XTB / Categorie", as_index=False).agg({
+                "Tiker": lambda s: " + ".join(s),
+                "Investit Real": "sum",
+                "Valoare Piață": "sum",
+                "Investit EUR (Real)": "sum",
+                "Valoare EUR (Real)": "sum",
+                "Profit / Pierdere": "sum"
+            })
+            sumar_p.insert(0, "Plan", ["PLAN 1", "PLAN 2"][:len(sumar_p)])
+            sumar_p["Mon."] = "EUR"
+            sumar_p["Structură"] = ["80% SXR8.DE / 20% SXRV.DE", "50% FGEA.DE / 30% VGWE.DE / 20% 4GLD.DE"][:len(sumar_p)]
+            st.markdown("<h5 style='margin:0.5rem 0 0.2rem;color:#60a5fa;'>📋 Sumar Planuri XTB Investiții</h5>", unsafe_allow_html=True)
+            afiseaza_tabel(
+                sumar_p[["Plan", "Plan XTB / Categorie", "Tiker", "Structură", "Investit Real", "Valoare Piață", "Mon.", "Profit / Pierdere"]],
+                {"Investit Real": "{:.2f}", "Valoare Piață": "{:.2f}", "Profit / Pierdere": "{:+.2f}"}
+            )
+        mask_p1 = ext["Plan XTB / Categorie"].str.startswith("Plan 1")
+        mask_p2 = ext["Plan XTB / Categorie"].str.startswith("Plan 2")
+        randuri_unite = list()
+        for idx_p, m in (("PLAN 1", mask_p1), ("PLAN 2", mask_p2)):
+            sub_p = ext[m]
+            if not sub_p.empty:
+                randuri_unite.append({
+                    "Tiker": idx_p,
+                    "ISIN": "Plan XTB",
+                    "Instrument / Companie": " + ".join(sub_p["Tiker"]),
+                    "Plan XTB / Categorie": sub_p["Plan XTB / Categorie"].iloc[0],
+                    "Alocare Plan": "100% plan",
+                    "Investit Real": round(sub_p["Investit Real"].sum(), 2),
+                    "Valoare Piață": round(sub_p["Valoare Piață"].sum(), 2),
+                    "Mon.": "EUR",
+                    "Investit EUR (Real)": round(sub_p["Investit EUR (Real)"].sum(), 2),
+                    "Valoare EUR (Real)": round(sub_p["Valoare EUR (Real)"].sum(), 2),
+                    "Profit / Pierdere": round(sub_p["Profit / Pierdere"].sum(), 2),
+                    "RSI (14)": round(sub_p["RSI (14)"].mean(), 1) if sub_p["RSI (14)"].notna().any() else None,
+                    "vs SMA 200 %": round(sub_p["vs SMA 200 %"].mean(), 2) if sub_p["vs SMA 200 %"].notna().any() else None,
+                    "Preț mediu": None,
+                    "Preț curent": None,
+                    "vs Preț Mediu %": None,
+                    "Preț Ref.": None,
+                    "Zona 1 (-3%)": None,
+                    "Zona 2 (-6%)": None,
+                    "Mod Execuție": sub_p["Mod Execuție"].iloc[0]
+                })
+        ext_unit = pd.concat([pd.DataFrame(randuri_unite), ext[~(mask_p1 | mask_p2)]], ignore_index=True)
+
         if sel:
-            ext = ext[pd.concat([cond[o] for o in sel], axis=1).any(axis=1)]
+            cond_u = {
+                "RSI < 30 & sub SMA 200": (ext_unit["RSI (14)"] < 30) & (ext_unit["vs SMA 200 %"] < 0),
+                "Scădere ≥ 5% vs Preț Mediu": ext_unit["vs Preț Mediu %"] <= -5.0,
+                "Scădere ≥ 10% vs Preț Mediu": ext_unit["vs Preț Mediu %"] <= -10.0,
+                "Scădere ≥ 15% vs Preț Mediu": ext_unit["vs Preț Mediu %"] <= -15.0
+            }
+            ext_unit = ext_unit[pd.concat([cond_u[o] for o in sel], axis=1).any(axis=1)]
         if q_rec:
             q = q_rec.strip().lower()
-            ext = ext[ext["Tiker"].str.lower().str.contains(q, na=False) | ext["Instrument / Companie"].str.lower().str.contains(q, na=False) | ext["ISIN"].str.lower().str.contains(q, na=False)]
-        cols_afis = [
+            ext_unit = ext_unit[
+                ext_unit["Tiker"].str.lower().str.contains(q, na=False)
+                | ext_unit["Instrument / Companie"].str.lower().str.contains(q, na=False)
+                | ext_unit["ISIN"].str.lower().str.contains(q, na=False)
+                | ext_unit["Plan XTB / Categorie"].str.lower().str.contains(q, na=False)
+            ]
+
+        cols_afis = (
             "Tiker", "ISIN", "Instrument / Companie", "Plan XTB / Categorie",
             "Alocare Plan", "Investit Real", "Valoare Piață", "Mon.",
             "Investit EUR (Real)", "Valoare EUR (Real)", "Profit / Pierdere",
             "RSI (14)", "vs SMA 200 %", "Preț mediu", "Preț curent",
             "vs Preț Mediu %", "Preț Ref.", "Zona 1 (-3%)", "Zona 2 (-6%)", "Mod Execuție"
-        ]
-        if ext.empty:
+        )
+        if ext_unit.empty:
             st.info("Nicio poziție nu îndeplinește criteriile selectate.")
         else:
-            afiseaza_tabel(ext[cols_afis], {
+            afiseaza_tabel(ext_unit[list(cols_afis)], {
                 "Investit Real": "{:.2f}", "Valoare Piață": "{:.2f}",
                 "Investit EUR (Real)": "{:.2f} €", "Valoare EUR (Real)": "{:.2f} €",
                 "Profit / Pierdere": "{:+.2f}", "RSI (14)": "{:.1f}",
@@ -425,6 +494,7 @@ def panou_live():
                 "Preț curent": "{:.2f}", "vs Preț Mediu %": "{:+.2f}%",
                 "Preț Ref.": "{:.2f}", "Zona 1 (-3%)": "{:.2f}", "Zona 2 (-6%)": "{:.2f}"
             })
+
 
     elif st.session_state.sec == "comp":
         st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
