@@ -5,6 +5,7 @@ from pathlib import Path
 import zipfile
 import pandas as pd
 import requests
+import time
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -23,6 +24,8 @@ st.markdown("""<style>
 .block-container { padding: 0.8rem 1.2rem 1rem !important; max-width: 100% !important; }
 h1, h2, h3, h4, p, span, label { color: #f1f5f9; }
 hr { margin: 0.6rem 0 !important; border-color: #262b34 !important; }
+[data-stale="true"], .stApp [data-stale="true"], [data-testid="stAppViewBlockContainer"], div[data-testid="stVerticalBlock"] { opacity: 1 !important; transition: none !important; }
+[data-testid="stStatusWidget"] { display: none !important; }
 
 .kpi { border: 1px solid #262b34; border-radius: 10px; padding: 8px 14px; background: #181c23; height: 70px; display: flex; flex-direction: column; justify-content: center; }
 .pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(34,197,94,0.14); color: #4ade80 !important; border: 1px solid rgba(34,197,94,0.3); padding: 3px 10px; border-radius: 14px; font-size: 0.8rem; font-weight: 600; width: 100%; margin-top: 2px; white-space: nowrap; }
@@ -397,23 +400,20 @@ def panou_live():
 
     c_data, c_timp, c_inv, c_val, c_rand, c_prof = st.columns((1.0, 1.25, 1.15, 1.15, 1.0, 1.05))
     c_data.markdown(f"<div style='font-size:1.55rem;font-weight:700;padding-top:16px;white-space:nowrap;'>{data_start.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
+        sec_ramase = 60 - (int(time.time()) % 60)
     with c_timp:
         st.markdown(f"<div class='pill'>&uarr; {ani} {'an' if ani==1 else 'ani'}, {luni} {'lună' if luni==1 else 'luni'}, {zile} {'zi' if zile==1 else 'zile'}</div>", unsafe_allow_html=True)
-        st.markdown(f"<div id='live-cd' class='timer-pill'>🔄 Live 60s (YF:{nr_yf} TV:{nr_tv})</div>", unsafe_allow_html=True)
+        st.markdown(f"<div id='live-cd' class='timer-pill'>🔄 Live {sec_ramase}s (YF:{nr_yf} TV:{nr_tv})</div>", unsafe_allow_html=True)
         components.html(f"""<script>
         const el = window.parent.document.getElementById('live-cd');
         if (el) {{
-            let s = 60;
             clearInterval(window._liveTimer);
-            window._liveTimer = setInterval(() => {{
-                s--;
-                if (s <= 0) {{
-                    el.innerText = '🔄 Actualizare...';
-                    s = 60;
-                }} else {{
-                    el.innerText = '🔄 Live ' + s + 's (YF:{nr_yf} TV:{nr_tv})';
-                }}
-            }}, 1000);
+            const upd = () => {{
+                const s = 60 - (Math.floor(Date.now() / 1000) % 60);
+                el.innerText = '🔄 Live ' + s + 's (YF:{nr_yf} TV:{nr_tv})';
+            }};
+            upd();
+            window._liveTimer = setInterval(upd, 1000);
         }}
         </script>""", height=0)
 
