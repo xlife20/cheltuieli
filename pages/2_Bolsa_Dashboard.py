@@ -8,7 +8,6 @@ import os
 
 st.set_page_config(page_title="Dashboard Bursă", layout="wide", initial_sidebar_state="collapsed")
 
-# --- CSS RESPONSIVE (ADAPTARE AUTOMATĂ LA ECRAN) ---
 st.markdown("""
 <style>
     .stApp {
@@ -97,7 +96,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- ÎNCĂRCARE DATE REALE DIN portofoliu_baza.csv ---
 def clasifica_activ(row):
     t = str(row.get("Tiker", "")).upper()
     s = str(row.get("Sector", "")).upper()
@@ -139,7 +137,6 @@ def load_portfolio():
         qty = float(row["Acțiuni"])
         p_curent = preturi_live.get(t, float(row["Preț curent"]))
 
-        # XTB aplică comision de 0.5% (0.995) la evaluarea în EUR a activelor în USD/GBP
         if t.endswith((".DE", ".MC", ".MI")):
             val_eur = qty * p_curent
         elif t.endswith(".L"):
@@ -159,7 +156,54 @@ def load_portfolio():
     df[["Preț curent", "Valoare piață", "Profit Real (€)", "Randament Real %"]] = df.apply(actualizeaza_rand, axis=1)
     return df
 
+@st.cache_data(ttl=60)
+def load_cash_stats():
+    luni_ro = {
+        "01": "Ian", "02": "Feb", "03": "Mar", "04": "Apr", "05": "Mai", "06": "Iun",
+        "07": "Iul", "08": "Aug", "09": "Sep", "10": "Oct", "11": "Nov", "12": "Dec"
+    }
+    def fmt_luna(ym):
+        p = str(ym).split("-")
+        return f"{luni_ro.get(p[1], p[1])} {p[0][2:]}" if len(p) == 2 else str(ym)
+
+    if not os.path.exists("cash_operations.csv"):
+        return {
+            "div_net_tot": 0.0, "luni_div": [], "val_div": [],
+            "dep_tot": 0.0, "dep_an": 0.0, "dep_luna": 0.0, "luni_dep": [], "val_dep": []
+        }
+
+    dfc = pd.read_csv("cash_operations.csv")
+    dfc["Suma"] = pd.to_numeric(dfc["Suma"], errors="coerce").fillna(0.0)
+    dfc["Tip_up"] = dfc["Tip"].astype(str).str.upper()
+
+    # Dividende nete = DIVIDENT + Withholding Tax (care este negativ)
+    mask_div = dfc["Tip_up"].str.contains("DIVID|WITHHOLDING", na=False)
+    df_div = dfc[mask_div].copy()
+    div_net_tot = round(float(df_div["Suma"].sum()), 2)
+    grp_div = df_div.groupby("Luna")["Suma"].sum().reset_index().sort_values("Luna").tail(12)
+    luni_div = [fmt_luna(x) for x in grp_div["Luna"]]
+    val_div = [round(float(x), 2) for x in grp_div["Suma"]]
+
+    # Depuneri nete = Deposit + Withdrawal
+    mask_dep = dfc["Tip_up"].str.contains("DEPOSIT|WITHDRAW", na=False)
+    df_dep = dfc[mask_dep].copy()
+    dep_tot = round(float(df_dep["Suma"].sum()), 2)
+    now_dt = datetime.now()
+    an_curent = str(now_dt.year)
+    luna_curenta = now_dt.strftime("%Y-%m")
+    dep_an = round(float(df_dep[df_dep["Luna"].astype(str).str.startswith(an_curent)]["Suma"].sum()), 2)
+    dep_luna = round(float(df_dep[df_dep["Luna"].astype(str) == luna_curenta]["Suma"].sum()), 2)
+    grp_dep = df_dep.groupby("Luna")["Suma"].sum().reset_index().sort_values("Luna").tail(12)
+    luni_dep = [fmt_luna(x) for x in grp_dep["Luna"]]
+    val_dep = [round(float(x), 2) for x in grp_dep["Suma"]]
+
+    return {
+        "div_net_tot": div_net_tot, "luni_div": luni_div, "val_div": val_div,
+        "dep_tot": dep_tot, "dep_an": dep_an, "dep_luna": dep_luna, "luni_dep": luni_dep, "val_dep": val_dep
+    }
+
 df_port = load_portfolio()
+cash_stats = load_cash_stats()
 
 tot_investit = float(df_port["Valoare investită"].sum()) if not df_port.empty else 0.0
 tot_piata = float(df_port["Valoare piață"].sum()) if not df_port.empty else 0.0
@@ -168,7 +212,6 @@ tot_rand_pct = (tot_profit / tot_investit * 100) if tot_investit > 0 else 0.0
 nr_pozitii = len(df_port)
 div_anual_est = float(df_port["Divid. / an (Est.)"].sum()) if not df_port.empty else 0.0
 
-# --- DATE LIVE PRIN YAHOO FINANCE (CRYPTO ÎN EUR + INDICI) ---
 @st.cache_data(ttl=120)
 def get_live_quotes():
     tickers = ["BTC-EUR", "ETH-EUR", "SOL-EUR", "XRP-EUR", "^GSPC", "GC=F", "^VIX"]
@@ -197,7 +240,6 @@ def fmt_q(sym, dec=2, fallback_p=0.0, fallback_c=0.0):
     arrow = "↑" if c >= 0 else "↓"
     return f"{p:,.{dec}f}", f'<span class="{cls}">{arrow} {c:+.2f}%</span>', q.get("spark", [1, 1.01, 0.99, 1.02])
 
-# --- RÂNDUL 1: ANTET KPI & INDICI PIEȚE ---
 col_h1, col_h2, col_h3, col_h4, col_h5 = st.columns([1.8, 2.2, 3.6, 1.5, 1.7])
 
 with col_h1:
@@ -251,7 +293,6 @@ with col_h5:
     """, unsafe_allow_html=True)
 st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-# --- RÂNDUL 2: FILTRE PORTOFOLIU, STATUS BURSE & ALOCARE REALĂ ---
 if "filtru_cat" not in st.session_state:
     st.session_state.filtru_cat = "TOATE"
 
@@ -317,38 +358,40 @@ with c_mid3:
 
 st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-# --- RÂNDUL 3: CELE 3 COLOANE PRINCIPALE ---
 col_div, col_cry, col_dep = st.columns([1.2, 1.3, 1.2])
 
-# 1. DIVIDENDE ÎNCASATE
 with col_div:
     st.markdown('<div class="section-banner-green">DIVIDENDE ÎNCASATE</div>', unsafe_allow_html=True)
+    div_net_tot = cash_stats["div_net_tot"]
+    luni_div = cash_stats["luni_div"]
+    val_div = cash_stats["val_div"]
+
     st.markdown(f"""
     <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px;">
-        <div class="mini-stat"><div class="kpi-label">TOTAL NET</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+658,49 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">TOTAL NET</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+{div_net_tot:,.2f} €</div></div>
         <div class="mini-stat"><div class="kpi-label">ESTIMAT ANUAL</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+{div_anual_est:,.2f} €</div></div>
         <div class="mini-stat"><div class="kpi-label">MEDIE LUNARĂ</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+{div_anual_est/12:,.2f} €</div></div>
     </div>
     """, unsafe_allow_html=True)
 
-    luni_div = ["Apr 24", "Iul 24", "Oct 24", "Ian 25", "Apr 25", "Iul 25", "Oct 25", "Ian 26", "Apr 26", "Iul 26", "Oct 26", "Dec 26"]
-    val_div = [6.3, 11.9, 13.7, 26.7, 25.0, 29.0, 31.6, 33.2, 42.9, 39.3, 27.6, 24.1]
-    culori_div = ["#2979ff"]*3 + ["#ffd600"]*4 + ["#00e676"]*5
+    if luni_div and val_div:
+        culori_div = ["#2979ff" if "24" in l else ("#ffd600" if "25" in l else "#00e676") for l in luni_div]
+        max_div = max(val_div) * 1.25 if max(val_div) > 0 else 50
+        fig_div = go.Figure(go.Bar(
+            x=luni_div, y=val_div, marker_color=culori_div,
+            text=[f"{v:.1f}" for v in val_div], textposition="outside",
+            textfont=dict(size=9, color="#e6edf3")
+        ))
+        fig_div.update_layout(
+            height=310, margin=dict(l=8, r=8, t=22, b=35),
+            paper_bgcolor="#131722", plot_bgcolor="#131722",
+            yaxis=dict(visible=False, range=[0, max_div]),
+            xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
+        )
+        st.plotly_chart(fig_div, use_container_width=True, config={"displayModeBar": False})
+    else:
+        st.info("Importă extrasul XTB (Cash Operations) din pagina principală pentru a afișa graficul dividendelor.")
 
-    fig_div = go.Figure(go.Bar(
-        x=luni_div, y=val_div, marker_color=culori_div,
-        text=[f"{v:.1f}" for v in val_div], textposition="outside",
-        textfont=dict(size=9, color="#e6edf3")
-    ))
-    fig_div.update_layout(
-        height=310, margin=dict(l=8, r=8, t=22, b=35),
-        paper_bgcolor="#131722", plot_bgcolor="#131722",
-        yaxis=dict(visible=False, range=[0, 52]),
-        xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
-    )
-    st.plotly_chart(fig_div, use_container_width=True, config={"displayModeBar": False})
-
-# 2. CRYPTO ÎN TIMP REAL (EUR - CONECTAT LA portofoliu_baza.csv)
 with col_cry:
     st.markdown('<div class="section-banner-green">CRYPTO ÎN TIMP REAL (EUR)</div>', unsafe_allow_html=True)
     df_crypto = df_port[df_port["Categorie"] == "CRYPTO"] if not df_port.empty else pd.DataFrame()
@@ -421,35 +464,40 @@ with col_cry:
                     )
                     st.plotly_chart(fig_sp, use_container_width=True, config={"displayModeBar": False}, key=f"sp_{sim}")
 
-# 3. BANI DEPUȘI ÎN CONT
 with col_dep:
     st.markdown('<div class="section-banner-green">BANI DEPUȘI ÎN CONT</div>', unsafe_allow_html=True)
+    dep_tot = cash_stats["dep_tot"] if cash_stats["dep_tot"] > 0 else tot_investit
+    dep_an = cash_stats["dep_an"]
+    dep_luna = cash_stats["dep_luna"]
+    luni_dep = cash_stats["luni_dep"]
+    val_dep = cash_stats["val_dep"]
+
     st.markdown(f"""
     <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px;">
-        <div class="mini-stat"><div class="kpi-label">CAPITAL INVESTIT</div><div class="kpi-value" style="font-size:15px;">{tot_investit:,.2f} €</div></div>
-        <div class="mini-stat"><div class="kpi-label">ANUL ACESTA (2026)</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+8.000,00 €</div></div>
-        <div class="mini-stat"><div class="kpi-label">LUNA ACEASTA</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+545,91 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">TOTAL DEPUS</div><div class="kpi-value" style="font-size:15px;">{dep_tot:,.2f} €</div></div>
+        <div class="mini-stat"><div class="kpi-label">ANUL ACESTA ({datetime.now().year})</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+{dep_an:,.2f} €</div></div>
+        <div class="mini-stat"><div class="kpi-label">LUNA ACEASTA</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+{dep_luna:,.2f} €</div></div>
     </div>
     """, unsafe_allow_html=True)
 
-    luni_dep = ["Apr 24", "Iul 24", "Oct 24", "Ian 25", "Apr 25", "Iul 25", "Oct 25", "Ian 26", "Apr 26", "Iul 26", "Oct 26", "Dec 26"]
-    val_dep = [1115, 1278, 300, 350, 200, 150, 820, 400, 1180, 1250, 1100, 501]
-    culori_dep = ["#2979ff"]*3 + ["#ffd600"]*4 + ["#00e676"]*5
+    if luni_dep and val_dep:
+        culori_dep = ["#2979ff" if "24" in l else ("#ffd600" if "25" in l else "#00e676") for l in luni_dep]
+        max_dep = max(val_dep) * 1.25 if max(val_dep) > 0 else 1500
+        fig_dep = go.Figure(go.Bar(
+            x=luni_dep, y=val_dep, marker_color=culori_dep,
+            text=[f"{v:.0f}" for v in val_dep], textposition="outside",
+            textfont=dict(size=9, color="#e6edf3")
+        ))
+        fig_dep.update_layout(
+            height=310, margin=dict(l=8, r=8, t=22, b=35),
+            paper_bgcolor="#131722", plot_bgcolor="#131722",
+            yaxis=dict(visible=False, range=[0, max_dep]),
+            xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
+        )
+        st.plotly_chart(fig_dep, use_container_width=True, config={"displayModeBar": False})
+    else:
+        st.info("Importă extrasul XTB (Cash Operations) din pagina principală pentru a afișa depunerile.")
 
-    fig_dep = go.Figure(go.Bar(
-        x=luni_dep, y=val_dep, marker_color=culori_dep,
-        text=[str(v) for v in val_dep], textposition="outside",
-        textfont=dict(size=9, color="#e6edf3")
-    ))
-    fig_dep.update_layout(
-        height=310, margin=dict(l=8, r=8, t=22, b=35),
-        paper_bgcolor="#131722", plot_bgcolor="#131722",
-        yaxis=dict(visible=False, range=[0, 1500]),
-        xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
-    )
-    st.plotly_chart(fig_dep, use_container_width=True, config={"displayModeBar": False})
-
-# --- RÂNDUL 4: TABEL INTERACTIV DE POZIȚII FILTRATE ---
 st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
 if not df_port.empty:
     df_afis = df_port.copy()
