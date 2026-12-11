@@ -1,12 +1,10 @@
 from datetime import date
-import io
 import time
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
 from extras import (
-    afiseaza_tabel,
     filtreaza_text,
     incarca_date_portofoliu,
     preia_cotatii_live,
@@ -15,6 +13,38 @@ from extras import (
     _cauta_sugestii_yf,
     _rezolva_isin_sau_tiker,
 )
+
+def afiseaza_tabel_model2(df, fmt):
+    out = df.copy()
+    col_color = {"Profit / Pierdere", "vs Preț Mediu %", "vs SMA 200 %"}
+    for c in out.columns:
+        if c == "Pondere %":
+            out[c] = out[c].apply(
+                lambda v: "<span class='num'>—</span>"
+                if (pd.isna(v) or not isinstance(v, (int, float)))
+                else f"<div style='display:flex;align-items:center;justify-content:flex-end;gap:6px;'>"
+                     f"<div style='width:48px;height:6px;background:#262b34;border-radius:3px;overflow:hidden;'>"
+                     f"<div style='width:{min(100, v*4):.0f}%;height:100%;background:#3b82f6;'></div></div>"
+                     f"<span class='num'>{v:.1f}%</span></div>"
+            )
+        elif c == "Țintă (-3%)":
+            out[c] = out[c].apply(
+                lambda v: "<span class='num'>—</span>"
+                if (pd.isna(v) or not isinstance(v, (int, float)))
+                else f"<span class='num' style='color:#facc15;font-weight:700;'>{v:.2f}</span>"
+            )
+        elif c in fmt:
+            f = fmt[c]
+            is_c = c in col_color
+            out[c] = out[c].apply(
+                lambda v, f=f, is_c=is_c: (
+                    "<span class='num'>—</span>"
+                    if (pd.isna(v) or not isinstance(v, (int, float)))
+                    else f"<span class='num {'pos' if (is_c and v > 0) else ('neg' if (is_c and v < 0) else '')}'>{f.format(v)}</span>"
+                )
+            )
+    html = out.fillna("—").to_html(index=False, classes="stbl", border=0, escape=False)
+    st.markdown(f"<div class='tbl-box'>{html}</div>", unsafe_allow_html=True)
 
 @st.fragment(run_every="60s")
 def panou_recomandat():
@@ -79,12 +109,12 @@ def panou_recomandat():
 
     cols_std = (
         "Tiker", "ISIN", "Instrument / Companie", "Acțiuni deținute",
-        "Valoare Piață", "Mon.", "Investit EUR (Real)", "Valoare EUR (Real)",
+        "Mon.", "Investit EUR (Real)", "Valoare EUR (Real)", "Pondere %",
         "Profit / Pierdere", "RSI (14)", "vs SMA 200 %", "Preț mediu",
-        "Preț curent", "vs Preț Mediu %", "Mod Execuție"
+        "Preț curent", "vs Preț Mediu %", "Țintă (-3%)", "Mod Execuție"
     )
     fmt_std = {
-        "Acțiuni deținute": "{:.4f}", "Valoare Piață": "{:.2f}",
+        "Acțiuni deținute": "{:.4f}",
         "Investit EUR (Real)": "{:.2f} €", "Valoare EUR (Real)": "{:.2f} €",
         "Profit / Pierdere": "{:+.2f}", "RSI (14)": "{:.1f}",
         "vs SMA 200 %": "{:+.2f}%", "Preț mediu": "{:.2f}",
@@ -138,6 +168,8 @@ def panou_recomandat():
         if pd.isna(r_row["Acțiuni deținute"]):
             ext.at[idx_r, "Acțiuni deținute"] = 0.0
 
+    ext["Pondere %"] = (ext["Valoare EUR (Real)"] / val_t * 100.0).round(2) if val_t > 0 else 0.0
+    ext["Țintă (-3%)"] = (ext["Preț curent"] * 0.97).round(2)
     if mod_rec == "unit":
         mask_p1 = ext["Plan XTB / Categorie"].str.startswith("Plan 1")
         mask_p2 = ext["Plan XTB / Categorie"].str.startswith("Plan 2")
@@ -145,26 +177,28 @@ def panou_recomandat():
         for idx_p, m in (("PLAN 1", mask_p1), ("PLAN 2", mask_p2)):
             sub_p = ext[m]
             if not sub_p.empty:
+                val_plan = round(sub_p["Valoare EUR (Real)"].sum(), 2)
                 randuri_unite.append({
                     "Tiker": idx_p,
                     "ISIN": "Plan XTB",
                     "Instrument / Companie": " + ".join(sub_p["Tiker"]),
                     "Acțiuni deținute": round(sub_p["Acțiuni deținute"].fillna(0).sum(), 4),
-                    "Valoare Piață": round(sub_p["Valoare Piață"].sum(), 2),
                     "Mon.": "EUR",
                     "Investit EUR (Real)": round(sub_p["Investit EUR (Real)"].sum(), 2),
-                    "Valoare EUR (Real)": round(sub_p["Valoare EUR (Real)"].sum(), 2),
+                    "Valoare EUR (Real)": val_plan,
+                    "Pondere %": round((val_plan / val_t * 100.0), 2) if val_t > 0 else 0.0,
                     "Profit / Pierdere": round(sub_p["Profit / Pierdere"].sum(), 2),
                     "RSI (14)": round(sub_p["RSI (14)"].mean(), 1) if sub_p["RSI (14)"].notna().any() else None,
                     "vs SMA 200 %": round(sub_p["vs SMA 200 %"].mean(), 2) if sub_p["vs SMA 200 %"].notna().any() else None,
                     "Preț mediu": None,
                     "Preț curent": None,
                     "vs Preț Mediu %": None,
+                    "Țintă (-3%)": None,
                     "Mod Execuție": sub_p["Mod Execuție"].iloc[0]
                 })
         ext_unit = pd.concat([pd.DataFrame(randuri_unite), ext[~(mask_p1 | mask_p2)]], ignore_index=True)
 
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții (Model Analitic)</h4>", unsafe_allow_html=True)
         ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
 
         c_search, c_plan, c_edit, c_exp = st.columns((1.15, 1.35, 1.25, 1.25))
@@ -281,7 +315,7 @@ def panou_recomandat():
         if ext_unit.empty:
             st.info("Nicio poziție nu îndeplinește criteriile selectate.")
         else:
-            afiseaza_tabel(ext_unit[list(cols_std)], fmt_std)
+            afiseaza_tabel_model2(ext_unit[list(cols_std)], fmt_std)
 
     else:
         df_planuri = ext[ext["Plan XTB / Categorie"].str.startswith("Plan ")].copy()
@@ -300,6 +334,6 @@ def panou_recomandat():
         if df_planuri.empty:
             st.info("Nicio poziție din planuri nu îndeplinește criteriile selectate.")
         else:
-            afiseaza_tabel(df_planuri[list(cols_std)], fmt_std)
+            afiseaza_tabel_model2(df_planuri[list(cols_std)], fmt_std)
 
 panou_recomandat()
