@@ -1,18 +1,18 @@
 Tiker,ISIN,Instrument / Companie,Plan XTB / Categorie,Alocare Plan,Investit Real,Valoare Piață,Mon.,Profit / Pierdere,Preț Ref.,Zona 1 (-3%),Zona 2 (-6%),Mod Execuție
-SXR8.DE,IE00B5BMR087,iShares Core S&P 500 ETF,Plan 1: sp500 nasdaq100,80% din plan,39.2,42.92,EUR,3.72,704.74,700.0,675.0,Manual la retroceso (urmărești SXR8.DE)
-SXRV.DE,IE00B53SZB19,iShares NASDAQ 100 ETF,Plan 1: sp500 nasdaq100,20% din plan,8.13,10.52,EUR,2.39,1384.8,1390.0,1345.0,Manual la retroceso (împreună cu SXR8)
-SPYD.DE,IE00B6YX5D40,SPDR S&P US Dividend Aristocrats,ETF Dividende (Deținut),Individual,51.01,60.95,EUR,9.94,81.27,80.0,77.0,Păstrează; încasează dividendele
-PEP,US7134481081,PepsiCo,Acțiune Recomandată (Deținută),Individual,37.21,36.97,USD,-0.24,134.17,134.0,130.0,Acumulare graduală la retroceso
-VICI,US9256521090,VICI Properties,REIT Recomandat (Deținut),Individual,80.23,65.81,USD,-14.42,23.88,23.5,22.5,Acumulare mică la retroceso
-NVO,DK0062498333,Novo Nordisk,Acțiune Calitate (Deținută),Individual,199.69,186.33,USD,-13.36,40.57,39.5,38.0,Păstrează; acumulare graduală
-RHM.DE,DE0007030009,Rheinmetall,Acțiune Apărare (Deținută),Individual,184.77,161.86,EUR,-22.91,809.3,750.0,720.0,Păstrează; nu mări automat
-INTC,US4581401001,Intel,Acțiune Tech (Deținută),Individual,54.68,146.83,USD,92.15,53.28,52.0,49.0,Păstrează; redresare în curs
-BATS.L,GB0002875804,British American Tobacco,Acțiune Dividende (Deținută),Individual,71.37,107.92,GBP,36.55,45.31,44.5,43.0,Păstrează; dividend atractiv
-ZTS,US98978V1035,Zoetis,Acțiune Calitate (Deținută),Individual,78.26,75.16,USD,-3.1,81.82,81.0,78.5,Păstrează; așteaptă
-MCD,US5801351017,McDonald's,Acțiune Defensivă (Deținută),Individual,63.94,65.06,USD,1.12,283.32,275.0,266.0,Păstrează; nucleu defensiv
-O,US7561091049,Realty Income,REIT Lunar (Deținut),Individual,52.62,53.82,USD,1.2,58.59,57.5,55.5,Păstrează; dividend lunar
-BMY,US1101221083,Bristol-Myers Squibb,Acțiune Pharma (Deținută),Individual,20.13,28.02,USD,7.89,61.0,60.0,58.0,Păstrează; monitorizează
-OXY,US6745991058,Occidental Petroleum,Acțiune Energie (Deținută),Individual,18.41,24.15,USD,5.74,52.58,52.5,50.5,Păstrează; ciclicitate petrol
-FGEA.DE,IE000YUTMIU2,Fidelity Global Quality Income,ETF Calitate Dividende (Individual),Individual,14.84,14.6,EUR,-0.24,5.762,,,Acumulare graduală / DCA lunar
-VGWE.DE,IE00BK5BR626,Vanguard FTSE All-World High Div,ETF Global Dividende (Individual),Individual,14.84,14.59,EUR,-0.25,94.77,,,Acumulare graduală / DCA lunar
-4GLD.DE,DE000A0S9GB0,Xetra-Gold Bearer Notes ETC,Materii Prime Aur (Individual),Individual,14.84,14.7,EUR,-0.14,110.8,,,Expunere aur fizic (0% TER)
+SXR8.DE,IE00B5BMR087,iShares Core S&P 500 ETF,Plan 1: sp500 nasdaq100,80% din plan,39.2,42.95,EUR,3.75,705.2,700.0,675.0,Manual la retroceso (urmărești SXR8.DE)
+SXRV.DE,IE00B53SZB19,iShares NASDAQ 100 ETF,Plan 1: sp500 nasdaq100,20% din plan,8.13,10.53,EUR,2.4,1385.8,1390.0,1345.0,Manual la retroceso (împreună cu SXR8)
+SPYD.DE,IE00B6YX5D40,SPDR S&P US Dividend Aristocrats,ETF Dividende (Deținut),Individual,51.01,60.97,EUR,9.96,81.3,80.0,77.0,Păstrează; încasează dividendele
+PEP,US7134481081,PepsiCo,Acțiune Recomandată (Deținută),Individual,37.21,36.99,USD,-0.22,134.17,134.0,130.0,Acumulare graduală la retroceso
+VICI,US9256521090,VICI Properties,REIT Recomandat (Deținut),Individual,75.21,65.84,USD,-9.37,23.88,23.5,22.5,Acumulare mică la retroceso
+NVO,DK0062498333,Novo Nordisk,Acțiune Calitate (Deținută),Individual,187.26,186.44,USD,-0.82,40.57,39.5,38.0,Păstrează; acumulare graduală
+RHM.DE,DE0007030009,Rheinmetall,Acțiune Apărare (Deținută),Individual,184.77,161.92,EUR,-22.85,809.6,750.0,720.0,Păstrează; nu mări automat
+INTC,US4581401001,Intel,Acțiune Tech (Deținută),Individual,53.86,146.91,USD,93.05,53.28,52.0,49.0,Păstrează; redresare în curs
+BATS.L,GB0002875804,British American Tobacco,Acțiune Dividende (Deținută),Individual,73.76,107.97,GBP,34.21,45.33,44.5,43.0,Păstrează; dividend atractiv
+ZTS,US98978V1035,Zoetis,Acțiune Calitate (Deținută),Individual,72.72,75.2,USD,2.48,81.82,81.0,78.5,Păstrează; așteaptă
+MCD,US5801351017,McDonald's,Acțiune Defensivă (Deținută),Individual,59.54,65.1,USD,5.56,283.32,275.0,266.0,Păstrează; nucleu defensiv
+O,US7561091049,Realty Income,REIT Lunar (Deținut),Individual,51.21,53.85,USD,2.64,58.59,57.5,55.5,Păstrează; dividend lunar
+BMY,US1101221083,Bristol-Myers Squibb,Acțiune Pharma (Deținută),Individual,18.72,28.03,USD,9.31,61.0,60.0,58.0,Păstrează; monitorizează
+OXY,US6745991058,Occidental Petroleum,Acțiune Energie (Deținută),Individual,18.21,24.16,USD,5.95,52.58,52.5,50.5,Păstrează; ciclicitate petrol
+FGEA.DE,IE000YUTMIU2,Fidelity Global Quality Income,ETF Calitate Dividende (Individual),Individual,14.85,14.6,EUR,-0.25,5.762,,,Acumulare graduală / DCA lunar
+VGWE.DE,IE00BK5BR626,Vanguard FTSE All-World High Div,ETF Global Dividende (Individual),Individual,14.84,14.61,EUR,-0.23,94.84,,,Acumulare graduală / DCA lunar
+4GLD.DE,DE000A0S9GB0,Xetra-Gold Bearer Notes ETC,Materii Prime Aur (Individual),Individual,14.84,14.73,EUR,-0.11,111.0,,,Expunere aur fizic (0% TER)
