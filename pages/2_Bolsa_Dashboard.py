@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import yfinance as yf
 from datetime import datetime
 import pytz
+import os
 
 st.set_page_config(page_title="Dashboard Bursă", layout="wide", initial_sidebar_state="collapsed")
 
@@ -96,6 +97,40 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# --- ÎNCĂRCARE DATE REALE DIN portofoliu_baza.csv ---
+def clasifica_activ(row):
+    t = str(row.get("Tiker", "")).upper()
+    s = str(row.get("Sector", "")).upper()
+    if t in ["VBTC.DE", "VETH.DE", "VT0P.DE", "VSOL.DE", "VXRP.DE"]:
+        return "CRYPTO"
+    if t in ["ISLN.L", "EGLN.L", "SGLD.L", "4GLD.DE"]:
+        return "ETC (Aur/Argint)"
+    if s == "ETF" or t in ["SPYD.DE", "SXR8.DE", "SXRV.DE", "COPX.L", "URNU.DE", "FGEA.DE", "VGWE.DE"]:
+        return "ETF-uri"
+    return "Acțiuni"
+
+@st.cache_data(ttl=60)
+def load_portfolio():
+    if os.path.exists("portofoliu_baza.csv"):
+        df = pd.read_csv("portofoliu_baza.csv")
+        for col in ["Acțiuni", "Preț mediu", "RSI (14)", "vs SMA 200 %", "Preț curent", "Valoare investită", "Valoare piață", "Divid. / an (Est.)"]:
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
+        df["Categorie"] = df.apply(clasifica_activ, axis=1)
+        df["Profit Real (€)"] = df["Valoare piață"] - df["Valoare investită"]
+        df["Randament Real %"] = df.apply(lambda r: (r["Profit Real (€)"] / r["Valoare investită"] * 100) if r["Valoare investită"] > 0 else 0.0, axis=1)
+        return df
+    return pd.DataFrame()
+
+df_port = load_portfolio()
+
+tot_investit = float(df_port["Valoare investită"].sum()) if not df_port.empty else 0.0
+tot_piata = float(df_port["Valoare piață"].sum()) if not df_port.empty else 0.0
+tot_profit = tot_piata - tot_investit
+tot_rand_pct = (tot_profit / tot_investit * 100) if tot_investit > 0 else 0.0
+nr_pozitii = len(df_port)
+div_anual_est = float(df_port["Divid. / an (Est.)"].sum()) if not df_port.empty else 0.0
+
 # --- DATE LIVE PRIN YAHOO FINANCE (CRYPTO ÎN EUR + INDICI) ---
 @st.cache_data(ttl=120)
 def get_live_quotes():
@@ -129,18 +164,19 @@ def fmt_q(sym, dec=2, fallback_p=0.0, fallback_c=0.0):
 col_h1, col_h2, col_h3, col_h4, col_h5 = st.columns([1.8, 2.2, 3.6, 1.5, 1.7])
 
 with col_h1:
-    st.markdown("""
+    st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-label">VALOARE PORTOFOLIU</div>
-        <div class="kpi-value">20.655,87 €</div>
+        <div class="kpi-value">{tot_piata:,.2f} €</div>
     </div>
     """, unsafe_allow_html=True)
 
 with col_h2:
-    st.markdown("""
+    p_cls = "kpi-green" if tot_profit >= 0 else "kpi-red"
+    st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-label">PROFIT TOTAL DE LA ÎNCEPUT</div>
-        <div class="kpi-value"><span class="kpi-green">+16,60% • +2.990,14 €</span></div>
+        <div class="kpi-value"><span class="{p_cls}">{tot_rand_pct:+.2f}% • {tot_profit:+,.2f} €</span></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -159,10 +195,10 @@ with col_h3:
     """, unsafe_allow_html=True)
 
 with col_h4:
-    st.markdown("""
+    st.markdown(f"""
     <div class="kpi-card">
-        <div class="kpi-label">NUMERAR DISPONIBIL</div>
-        <div class="kpi-value">5.911,87 €</div>
+        <div class="kpi-label">DIVIDENDE EST. / AN</div>
+        <div class="kpi-value" style="color:#00e676;">+{div_anual_est:,.2f} €</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -173,29 +209,37 @@ with col_h5:
     <div class="kpi-card">
         <div class="kpi-label">ACTUALIZARE (MADRID)</div>
         <div style="font-size:12px; color:#00e676; font-weight:700;">{now_madrid}</div>
-        <div style="font-size:11px; color:#8b949e;">53 Poziții • Date Live</div>
+        <div style="font-size:11px; color:#8b949e;">{nr_pozitii} Poziții • CSV Conectat</div>
     </div>
     """, unsafe_allow_html=True)
-
 st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-# --- RÂNDUL 2: REZUMAT PORTOFOLIU, STATUS BURSE & ALOCARE ---
+# --- RÂNDUL 2: FILTRE PORTOFOLIU, STATUS BURSE & ALOCARE REALĂ ---
+if "filtru_cat" not in st.session_state:
+    st.session_state.filtru_cat = "TOATE"
+
 c_mid1, c_mid2, c_mid3 = st.columns([2.6, 2.2, 2.6])
 
 with c_mid1:
-    st.markdown("<div style='font-size:13px; font-weight:700; margin-bottom:4px;'>Companiile din portofoliul meu <span style='background:#232734; padding:2px 6px; border-radius:4px;'>53</span></div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='font-size:13px; font-weight:700; margin-bottom:4px;'>Companiile din portofoliul meu <span style='background:#232734; padding:2px 6px; border-radius:4px;'>{nr_pozitii}</span></div>", unsafe_allow_html=True)
     b1, b2, b3, b4, b5 = st.columns(5)
-    b1.button("TOATE", use_container_width=True)
-    b2.button("ACȚIUNI", use_container_width=True)
-    b3.button("ETF / ETC", use_container_width=True)
-    b4.button("CRYPTO", use_container_width=True)
-    b5.button("RSI ≤ 30", use_container_width=True)
+    if b1.button("TOATE", use_container_width=True):
+        st.session_state.filtru_cat = "TOATE"
+    if b2.button("ACȚIUNI", use_container_width=True):
+        st.session_state.filtru_cat = "ACȚIUNI"
+    if b3.button("ETF / ETC", use_container_width=True):
+        st.session_state.filtru_cat = "ETF / ETC"
+    if b4.button("CRYPTO", use_container_width=True):
+        st.session_state.filtru_cat = "CRYPTO"
+    if b5.button("RSI ≤ 30", use_container_width=True):
+        st.session_state.filtru_cat = "RSI30"
 
-    st.markdown("""
+    p_color = "#00e676" if tot_profit >= 0 else "#ff5252"
+    st.markdown(f"""
     <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:4px;">
-        <div class="mini-stat"><div class="kpi-label">VALOARE PORTOFOLIU</div><div class="kpi-value" style="font-size:16px;">20.655,87 €</div></div>
-        <div class="mini-stat"><div class="kpi-label">VARIAȚIE AZI</div><div class="kpi-value" style="font-size:16px; color:#ff5252;">-34,74 € (-0,17%)</div></div>
-        <div class="mini-stat"><div class="kpi-label">CAPITAL INVESTIT</div><div class="kpi-value" style="font-size:16px;">17.797,20 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">VALOARE PORTOFOLIU</div><div class="kpi-value" style="font-size:16px;">{tot_piata:,.2f} €</div></div>
+        <div class="mini-stat"><div class="kpi-label">PROFIT / PIERDERE</div><div class="kpi-value" style="font-size:16px; color:{p_color};">{tot_profit:+,.2f} € ({tot_rand_pct:+.1f}%)</div></div>
+        <div class="mini-stat"><div class="kpi-label">CAPITAL INVESTIT</div><div class="kpi-value" style="font-size:16px;">{tot_investit:,.2f} €</div></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -210,23 +254,26 @@ with c_mid2:
     """, unsafe_allow_html=True)
 
 with c_mid3:
-    alloc_df = pd.DataFrame({
-        "Categorie": ["ETF-uri", "Acțiuni", "Crypto", "ETC (Aur)"],
-        "Procent": [74.4, 10.0, 12.1, 3.5]
-    })
+    if not df_port.empty and tot_piata > 0:
+        grp = df_port.groupby("Categorie")["Valoare piață"].sum().reset_index()
+        grp["Procent"] = (grp["Valoare piață"] / tot_piata) * 100
+        grp = grp.sort_values("Procent", ascending=False)
+    else:
+        grp = pd.DataFrame({"Categorie": ["Acțiuni", "ETF-uri", "Crypto", "ETC (Aur/Argint)"], "Procent": [78, 10, 6, 6]})
+
     fig_alloc = go.Figure(go.Bar(
-        x=alloc_df["Procent"],
-        y=alloc_df["Categorie"],
+        x=grp["Procent"],
+        y=grp["Categorie"],
         orientation="h",
-        marker_color=["#2962ff", "#00b0ff", "#ff9100", "#ffd600"],
-        text=[f"{p:.1f}%" for p in alloc_df["Procent"]],
+        marker_color=["#2962ff", "#00b0ff", "#ff9100", "#ffd600"][:len(grp)],
+        text=[f"{p:.1f}%" for p in grp["Procent"]],
         textposition="outside",
         textfont=dict(color="#e6edf3", size=11)
     ))
     fig_alloc.update_layout(
         height=125, margin=dict(l=5, r=40, t=5, b=5),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(visible=False, range=[0, 92]),
+        xaxis=dict(visible=False, range=[0, 100]),
         yaxis=dict(color="#e6edf3", autorange="reversed", tickfont=dict(size=11))
     )
     st.plotly_chart(fig_alloc, use_container_width=True, config={"displayModeBar": False})
@@ -239,11 +286,11 @@ col_div, col_cry, col_dep = st.columns([1.2, 1.3, 1.2])
 # 1. DIVIDENDE ÎNCASATE
 with col_div:
     st.markdown('<div class="section-banner-green">DIVIDENDE ÎNCASATE</div>', unsafe_allow_html=True)
-    st.markdown("""
+    st.markdown(f"""
     <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px;">
         <div class="mini-stat"><div class="kpi-label">TOTAL NET</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+658,49 €</div></div>
-        <div class="mini-stat"><div class="kpi-label">ANUL ACESTA (2026)</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+366,12 €</div></div>
-        <div class="mini-stat"><div class="kpi-label">LUNA ACEASTA</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+18,81 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">ESTIMAT ANUAL</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+{div_anual_est:,.2f} €</div></div>
+        <div class="mini-stat"><div class="kpi-label">MEDIE LUNARĂ</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+{div_anual_est/12:,.2f} €</div></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -257,28 +304,45 @@ with col_div:
         textfont=dict(size=9, color="#e6edf3")
     ))
     fig_div.update_layout(
-        height=330, margin=dict(l=8, r=8, t=22, b=35),
+        height=310, margin=dict(l=8, r=8, t=22, b=35),
         paper_bgcolor="#131722", plot_bgcolor="#131722",
         yaxis=dict(visible=False, range=[0, 52]),
         xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
     )
     st.plotly_chart(fig_div, use_container_width=True, config={"displayModeBar": False})
 
-# 2. CRYPTO ÎN TIMP REAL (EUR - GRID 2x2)
+# 2. CRYPTO ÎN TIMP REAL (EUR - CONECTAT LA portofoliu_baza.csv)
 with col_cry:
     st.markdown('<div class="section-banner-green">CRYPTO ÎN TIMP REAL (EUR)</div>', unsafe_allow_html=True)
-    st.markdown("""
+    df_crypto = df_port[df_port["Categorie"] == "CRYPTO"] if not df_port.empty else pd.DataFrame()
+    val_cry_tot = float(df_crypto["Valoare piață"].sum()) if not df_crypto.empty else 0.0
+    inv_cry_tot = float(df_crypto["Valoare investită"].sum()) if not df_crypto.empty else 0.0
+    pg_cry_tot = val_cry_tot - inv_cry_tot
+    cry_color = "#00e676" if pg_cry_tot >= 0 else "#ff5252"
+
+    st.markdown(f"""
     <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">
-        <div class="mini-stat"><div class="kpi-label">VALOARE CRYPTO</div><div class="kpi-value" style="font-size:15px;">536,18 €</div></div>
-        <div class="mini-stat"><div class="kpi-label">PROFIT / PIERDERE</div><div class="kpi-value" style="font-size:15px; color:#ff5252;">-86,19 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">VALOARE CRYPTO (ETN)</div><div class="kpi-value" style="font-size:15px;">{val_cry_tot:,.2f} €</div></div>
+        <div class="mini-stat"><div class="kpi-label">PROFIT / PIERDERE</div><div class="kpi-value" style="font-size:15px; color:{cry_color};">{pg_cry_tot:+,.2f} €</div></div>
     </div>
     """, unsafe_allow_html=True)
 
+    def get_etn_info(tiker_csv):
+        if not df_port.empty and tiker_csv in df_port["Tiker"].values:
+            r = df_port[df_port["Tiker"] == tiker_csv].iloc[0]
+            return r["Acțiuni"], f"{r['Valoare piață']:,.2f} €", f"{r['Profit Real (€)']:+,.2f} €"
+        return 0.0, "0,00 €", "0,00 €"
+
+    btc_q, btc_v, btc_pg = get_etn_info("VBTC.DE")
+    eth_q, eth_v, eth_pg = get_etn_info("VETH.DE")
+    sol_q, sol_v, sol_pg = get_etn_info("VT0P.DE")
+    xrp_q, xrp_v, xrp_pg = get_etn_info("VXRP.DE")
+
     monede = [
-        ("BTC-EUR", "Bitcoin", 0.00858, "370,84 €", "-74,57 €", 40200),
-        ("ETH-EUR", "Ethereum", 0.1098, "147,31 €", "-8,58 €", 1250),
-        ("SOL-EUR", "Solana", 0.10, "5,72 €", "-1,12 €", 49.5),
-        ("XRP-EUR", "Ripple", 25.0, "18,04 €", "-3,03 €", 0.67),
+        ("BTC-EUR", "Bitcoin (VBTC)", btc_q, btc_v, btc_pg, 40200),
+        ("ETH-EUR", "Ethereum (VETH)", eth_q, eth_v, eth_pg, 1250),
+        ("SOL-EUR", "Solana / Alt (VT0P)", sol_q, sol_v, sol_pg, 49.5),
+        ("XRP-EUR", "Ripple (XRP)", xrp_q, xrp_v, xrp_pg, 0.67),
     ]
 
     for i in range(0, len(monede), 2):
@@ -303,7 +367,7 @@ with col_cry:
                             <span style="color:{color_line}; font-size:10px; font-weight:700;">{chg:+.2f}%</span>
                         </div>
                         <div style="font-size:10px; color:#8b949e; margin-top:2px;">
-                            {qty} unit. • {val_eur} <span style="color:#ff5252; float:right;">{pg_eur}</span>
+                            {qty:g} unit. • {val_eur} <span style="color:#ff5252; float:right;">{pg_eur}</span>
                         </div>
                     </div>
                     """, unsafe_allow_html=True)
@@ -313,7 +377,7 @@ with col_cry:
                         fill="tozeroy", fillcolor="rgba(0,230,118,0.08)" if chg >= 0 else "rgba(255,82,82,0.08)"
                     ))
                     fig_sp.update_layout(
-                        height=48, margin=dict(l=0, r=0, t=0, b=0),
+                        height=44, margin=dict(l=0, r=0, t=0, b=0),
                         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                         xaxis=dict(visible=False), yaxis=dict(visible=False)
                     )
@@ -322,9 +386,9 @@ with col_cry:
 # 3. BANI DEPUȘI ÎN CONT
 with col_dep:
     st.markdown('<div class="section-banner-green">BANI DEPUȘI ÎN CONT</div>', unsafe_allow_html=True)
-    st.markdown("""
+    st.markdown(f"""
     <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px;">
-        <div class="mini-stat"><div class="kpi-label">TOTAL DEPUS</div><div class="kpi-value" style="font-size:15px;">18.015,00 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">CAPITAL INVESTIT</div><div class="kpi-value" style="font-size:15px;">{tot_investit:,.2f} €</div></div>
         <div class="mini-stat"><div class="kpi-label">ANUL ACESTA (2026)</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+8.000,00 €</div></div>
         <div class="mini-stat"><div class="kpi-label">LUNA ACEASTA</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+545,91 €</div></div>
     </div>
@@ -340,9 +404,37 @@ with col_dep:
         textfont=dict(size=9, color="#e6edf3")
     ))
     fig_dep.update_layout(
-        height=330, margin=dict(l=8, r=8, t=22, b=35),
+        height=310, margin=dict(l=8, r=8, t=22, b=35),
         paper_bgcolor="#131722", plot_bgcolor="#131722",
         yaxis=dict(visible=False, range=[0, 1500]),
         xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
     )
     st.plotly_chart(fig_dep, use_container_width=True, config={"displayModeBar": False})
+
+# --- RÂNDUL 4: TABEL INTERACTIV DE POZIȚII FILTRATE ---
+st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+if not df_port.empty:
+    df_afis = df_port.copy()
+    f = st.session_state.filtru_cat
+    if f == "ACȚIUNI":
+        df_afis = df_afis[df_afis["Categorie"] == "Acțiuni"]
+    elif f == "ETF / ETC":
+        df_afis = df_afis[df_afis["Categorie"].isin(["ETF-uri", "ETC (Aur/Argint)"])]
+    elif f == "CRYPTO":
+        df_afis = df_afis[df_afis["Categorie"] == "CRYPTO"]
+    elif f == "RSI30":
+        df_afis = df_afis[(df_afis["RSI (14)"] > 0) & (df_afis["RSI (14)"] <= 30)]
+
+    st.markdown(f"**Poziții afișate ({f}):** `{len(df_afis)} poziții`")
+    coloane_vizibile = [
+        "Tiker", "Companie", "Categorie", "Acțiuni", "Preț mediu", "Preț curent",
+        "Valoare investită", "Valoare piață", "Profit Real (€)", "Randament Real %",
+        "RSI (14)", "vs SMA 200 %"
+    ]
+    coloane_exist = [c for c in coloane_vizibile if c in df_afis.columns]
+    st.dataframe(
+        df_afis[coloane_exist].sort_values("Valoare piață", ascending=False),
+        use_container_width=True,
+        hide_index=True,
+        height=320
+    )
