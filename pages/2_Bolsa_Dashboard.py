@@ -172,8 +172,8 @@ def load_cash_stats():
             "dep_tot": 0.0, "dep_an": 0.0, "dep_luna": 0.0, "luni_dep": [], "val_dep": []
         }
 
-    dfc = pd.read_csv("cash_operations.csv").fillna({"Simbol": ""})
-    dfc = dfc.drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"])
+    dfc = pd.read_csv("cash_operations.csv").fillna("")
+    dfc = dfc.drop_duplicates()
     dfc["Suma"] = pd.to_numeric(dfc["Suma"], errors="coerce").fillna(0.0)
     dfc["Tip_up"] = dfc["Tip"].astype(str).str.upper()
 
