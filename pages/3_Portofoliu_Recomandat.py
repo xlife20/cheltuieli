@@ -24,10 +24,11 @@ div.stButton > button:hover { background: #20252f !important; border-color: #3b8
 div.stButton > button[kind="primary"] { background: #dc2626 !important; border-color: #ef4444 !important; color: #ffffff !important; }
 div[data-testid="stTextInput"] input { background: #181c23 !important; color: #f1f5f9 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; padding: 0.35rem 0.65rem !important; font-size: 0.85rem !important; }
 
-.tbl-box { width: 100%; max-height: 64vh; overflow: auto; border: 1px solid #262b34; border-radius: 10px; background: #181c23; margin-bottom: 0.8rem; }
-table.stbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: clamp(0.74rem, 0.85vw, 0.85rem); }
-table.stbl thead th { position: sticky; top: 0; z-index: 4; background: #12151a !important; color: #facc15 !important; font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 9px 10px; border-bottom: 1px solid #2e3440 !important; white-space: nowrap; text-align: left; }
-table.stbl td { padding: 7px 10px; border-bottom: 1px solid #222730 !important; white-space: nowrap; color: #e2e8f0 !important; }
+.tbl-box { width: 100%; max-height: 68vh; overflow: auto; border: 1px solid #262b34; border-radius: 10px; background: #181c23; margin-bottom: 0.8rem; }
+table.stbl { width: 100%; table-layout: auto; border-collapse: separate; border-spacing: 0; font-size: clamp(0.72rem, 0.82vw, 0.82rem); }
+table.stbl thead th { position: sticky; top: 0; z-index: 4; background: #12151a !important; color: #facc15 !important; font-weight: 700; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.02em; padding: 7px 6px; border-bottom: 1px solid #2e3440 !important; white-space: normal; line-height: 1.15; text-align: left; }
+table.stbl td { padding: 6px 6px; border-bottom: 1px solid #222730 !important; white-space: nowrap; color: #e2e8f0 !important; }
+table.stbl td:nth-child(3), table.stbl td:last-child { white-space: normal; max-width: 170px; line-height: 1.2; }
 table.stbl tr:nth-child(even) td { background: #161a20; }
 table.stbl tr:hover td { background: #212630 !important; }
 table.stbl th:first-child, table.stbl td:first-child { position: sticky; left: 0; background: #181c23; z-index: 2; border-right: 1px solid #262b34; font-weight: 700; color: #fff !important; }
@@ -47,16 +48,25 @@ from extras import (
     _rezolva_isin_sau_tiker,
 )
 
+def _fmt_actiuni(v):
+    if pd.isna(v) or not isinstance(v, (int, float)):
+        return "<span class='num'>—</span>"
+    val_r = round(float(v), 2)
+    txt = f"{int(val_r)}" if val_r == int(val_r) else f"{val_r:.2f}".rstrip("0").rstrip(".")
+    return f"<span class='num'>{txt}</span>"
+
 def afiseaza_tabel_model2(df, fmt):
     out = df.copy()
     col_color = {"Profit / Pierdere", "vs Preț Mediu %", "vs SMA 200 %"}
     for c in out.columns:
-        if c == "Pondere %":
+        if c == "Acțiuni deținute":
+            out[c] = out[c].apply(_fmt_actiuni)
+        elif c == "Pondere %":
             out[c] = out[c].apply(
                 lambda v: "<span class='num'>—</span>"
                 if (pd.isna(v) or not isinstance(v, (int, float)))
-                else f"<div style='display:flex;align-items:center;justify-content:flex-end;gap:6px;'>"
-                     f"<div style='width:48px;height:6px;background:#262b34;border-radius:3px;overflow:hidden;'>"
+                else f"<div style='display:flex;align-items:center;justify-content:flex-end;gap:4px;'>"
+                     f"<div style='width:34px;height:5px;background:#262b34;border-radius:3px;overflow:hidden;'>"
                      f"<div style='width:{min(100, v*4):.0f}%;height:100%;background:#3b82f6;'></div></div>"
                      f"<span class='num'>{v:.1f}%</span></div>"
             )
@@ -78,6 +88,7 @@ def afiseaza_tabel_model2(df, fmt):
             )
     html = out.fillna("—").to_html(index=False, classes="stbl", border=0, escape=False)
     st.markdown(f"<div class='tbl-box'>{html}</div>", unsafe_allow_html=True)
+
 
 @st.fragment(run_every="60s")
 def panou_recomandat():
