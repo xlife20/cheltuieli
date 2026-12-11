@@ -481,8 +481,11 @@ def _extrage_cash_operations(tabele):
                         })
     if not rows_cash:
         return pd.DataFrame()
-    df_c = pd.DataFrame(rows_cash).drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"])
+    df_c = pd.DataFrame(rows_cash)
+    df_c["Simbol"] = df_c["Simbol"].fillna("")
+    df_c = df_c.drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"])
     return df_c.sort_values("Data").reset_index(drop=True)
+
 
 def incarca_date_portofoliu():
     df_rec = pd.read_csv(BASE_DIR / "recomandate.csv")
@@ -722,7 +725,7 @@ def incarca_date_portofoliu():
         ok2, msg2 = salveaza_csv_pe_github("portofoliu_baza.csv", df_port)
         if not df_cash_nou.empty:
             if (BASE_DIR / "cash_operations.csv").exists():
-                df_cash_vechi = pd.read_csv(BASE_DIR / "cash_operations.csv")
+                df_cash_vechi = pd.read_csv(BASE_DIR / "cash_operations.csv").fillna({"Simbol": ""})
                 df_cash_tot = pd.concat([df_cash_vechi, df_cash_nou], ignore_index=True).drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"]).sort_values("Data")
             else:
                 df_cash_tot = df_cash_nou
