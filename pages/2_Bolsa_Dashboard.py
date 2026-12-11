@@ -1,14 +1,13 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-import requests
-from datetime import datetime, timezone
+import yfinance as yf
+from datetime import datetime
 import pytz
 
-# Configurare pagină (funcționează independent pe pagina 2)
-st.set_page_config(page_title="Bolsa Dashboard", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Dashboard Bursă", layout="wide", initial_sidebar_state="collapsed")
 
-# Stil CSS personalizat pentru tema Dark & carduri
+# --- CSS RESPONSIVE (ADAPTARE AUTOMATĂ LA ECRAN) ---
 st.markdown("""
 <style>
     .stApp {
@@ -16,77 +15,123 @@ st.markdown("""
         color: #e6edf3;
     }
     .block-container {
-        padding-top: 1rem;
-        padding-bottom: 1rem;
-        max-width: 98%;
+        padding-top: 2.8rem !important;
+        padding-bottom: 1rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        max-width: 100% !important;
     }
     .kpi-card {
         background-color: #131722;
         border: 1px solid #2a2e39;
         border-radius: 6px;
-        padding: 10px 14px;
+        padding: 8px 10px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
     .kpi-label {
-        font-size: 11px;
+        font-size: clamp(9px, 0.75vw, 11px);
         color: #8b949e;
         text-transform: uppercase;
-        font-weight: 600;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .kpi-value {
-        font-size: 22px;
-        font-weight: 700;
+        font-size: clamp(14px, 1.35vw, 21px);
+        font-weight: 800;
         color: #ffffff;
+        white-space: nowrap;
     }
-    .kpi-green { color: #00e676; font-weight: 700; }
-    .kpi-red { color: #ff5252; font-weight: 700; }
+    .kpi-sub {
+        font-size: clamp(10px, 0.8vw, 12px);
+        font-weight: 700;
+    }
+    .kpi-green { color: #00e676; }
+    .kpi-red { color: #ff5252; }
+    .ticker-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        height: 100%;
+    }
+    .ticker-box {
+        background-color: #131722;
+        border: 1px solid #2a2e39;
+        border-radius: 6px;
+        padding: 6px 8px;
+        text-align: center;
+    }
+    .mini-stat {
+        background-color: #131722;
+        border: 1px solid #232734;
+        border-radius: 5px;
+        padding: 6px 8px;
+        text-align: center;
+    }
     .section-banner-green {
         background-color: #00b050;
         color: #000000;
         font-weight: 800;
         text-align: center;
-        padding: 6px;
+        padding: 5px;
         border-radius: 4px;
-        font-size: 14px;
-        margin-bottom: 10px;
+        font-size: clamp(11px, 0.95vw, 14px);
+        margin-bottom: 8px;
         text-transform: uppercase;
     }
     .crypto-card {
         background-color: #131722;
         border: 1px solid #232734;
         border-radius: 6px;
-        padding: 8px 10px;
-        margin-bottom: 8px;
+        padding: 7px 9px;
+        margin-bottom: 4px;
+    }
+    @media (max-width: 900px) {
+        .ticker-grid { grid-template-columns: repeat(2, 1fr); }
     }
 </style>
 """, unsafe_allow_html=True)
 
-# --- FUNCȚII DATE LIVE (CRYPTO & INDICI) ---
-@st.cache_data(ttl=60)
-def get_crypto_prices():
-    url = "https://coingecko.com"
-    params = {
-        "vs_currency": "usd",
-        "ids": "bitcoin,ethereum,quant-network,ripple,solana",
-        "sparkline": "true",
-        "price_change_percentage": "24h"
-    }
+# --- DATE LIVE PRIN YAHOO FINANCE ---
+@st.cache_data(ttl=120)
+def get_live_quotes():
+    tickers = ["BTC-USD", "ETH-USD", "QNT-USD", "XRP-USD", "SOL-USD", "^GSPC", "GC=F", "^VIX"]
+    rez = {}
     try:
-        r = requests.get(url, params=params, timeout=5)
-        if r.status_code == 200:
-            return {item["id"]: item for item in r.json()}
+        data = yf.download(tickers, period="5d", interval="1h", progress=False, group_by="ticker")
+        for t in tickers:
+            df_t = data[t].dropna()
+            if len(df_t) >= 2:
+                last_p = float(df_t["Close"].iloc[-1])
+                prev_p = float(df_t["Close"].iloc[-24]) if len(df_t) >= 24 else float(df_t["Close"].iloc[0])
+                chg = ((last_p - prev_p) / prev_p) * 100
+                spark = df_t["Close"].tail(24).tolist()
+                rez[t] = {"price": last_p, "chg": chg, "spark": spark}
     except Exception:
         pass
-    return {}
+    return rez
 
-crypto_data = get_crypto_prices()
+quotes = get_live_quotes()
 
-# --- RÂNDUL 1: ANTET KPI & TICKERE ---
-col_h1, col_h2, col_h3, col_h4, col_h5 = st.columns([2.2, 2.2, 3.2, 1.5, 1.5])
+def fmt_q(sym, dec=2, fallback_p=0.0, fallback_c=0.0):
+    q = quotes.get(sym, {})
+    p = q.get("price", fallback_p)
+    c = q.get("chg", fallback_c)
+    cls = "kpi-green" if c >= 0 else "kpi-red"
+    arrow = "↑" if c >= 0 else "↓"
+    return f"{p:,.{dec}f}", f'<span class="{cls}">{arrow} {c:+.2f}%</span>', q.get("spark", [1, 1.01, 0.99, 1.02])
+
+# --- RÂNDUL 1: ANTET KPI & INDICI PIEȚE ---
+col_h1, col_h2, col_h3, col_h4, col_h5 = st.columns([1.8, 2.2, 3.6, 1.5, 1.7])
 
 with col_h1:
     st.markdown("""
     <div class="kpi-card">
-        <div class="kpi-label">VALOR CARTERA</div>
+        <div class="kpi-label">VALOARE PORTOFOLIU</div>
         <div class="kpi-value">20.655,87 €</div>
     </div>
     """, unsafe_allow_html=True)
@@ -94,102 +139,115 @@ with col_h1:
 with col_h2:
     st.markdown("""
     <div class="kpi-card">
-        <div class="kpi-label">TOTAL DESDE EL INICIO</div>
-        <div class="kpi-value"><span class="kpi-green">+16,60% • +2990,14 €</span></div>
+        <div class="kpi-label">PROFIT TOTAL DE LA ÎNCEPUT</div>
+        <div class="kpi-value"><span class="kpi-green">+16,60% • +2.990,14 €</span></div>
     </div>
     """, unsafe_allow_html=True)
 
 with col_h3:
-    t1, t2, t3, t4 = st.columns(4)
-    btc_p = crypto_data.get("bitcoin", {}).get("current_price", 46820)
-    btc_c = crypto_data.get("bitcoin", {}).get("price_change_percentage_24h", -0.11)
-    t1.metric("BTC/USD", f"{btc_p:,.0f}", f"{btc_c:+.2f}%")
-    t2.metric("S&P 500", "7.046,57", "-3,81%")
-    t3.metric("XAU/USD", "3.729,10", "+1,25%")
-    t4.metric("VIX", "27,06", "+3,15%")
+    btc_p, btc_c, _ = fmt_q("BTC-USD", 0, 70500, 0.5)
+    sp_p, sp_c, _ = fmt_q("^GSPC", 2, 6850, -0.4)
+    au_p, au_c, _ = fmt_q("GC=F", 1, 2920, 0.8)
+    vix_p, vix_c, _ = fmt_q("^VIX", 2, 18.5, -1.2)
+    st.markdown(f"""
+    <div class="ticker-grid">
+        <div class="ticker-box"><div class="kpi-label">BTC / USD</div><div class="kpi-value" style="font-size:15px;">{btc_p}</div><div class="kpi-sub">{btc_c}</div></div>
+        <div class="ticker-box"><div class="kpi-label">S&P 500</div><div class="kpi-value" style="font-size:15px;">{sp_p}</div><div class="kpi-sub">{sp_c}</div></div>
+        <div class="ticker-box"><div class="kpi-label">AUR (XAU)</div><div class="kpi-value" style="font-size:15px;">{au_p}</div><div class="kpi-sub">{au_c}</div></div>
+        <div class="ticker-box"><div class="kpi-label">INDICE VIX</div><div class="kpi-value" style="font-size:15px;">{vix_p}</div><div class="kpi-sub">{vix_c}</div></div>
+    </div>
+    """, unsafe_allow_html=True)
 
 with col_h4:
     st.markdown("""
     <div class="kpi-card">
-        <div class="kpi-label">CASH DISPONIBLE</div>
-        <div class="kpi-value" style="font-size:18px;">5.911,87 €</div>
+        <div class="kpi-label">NUMERAR DISPONIBIL</div>
+        <div class="kpi-value">5.911,87 €</div>
     </div>
     """, unsafe_allow_html=True)
 
 with col_h5:
     madrid_tz = pytz.timezone("Europe/Madrid")
-    now_madrid = datetime.now(madrid_tz).strftime("%H:%M:%S %d/%m/%Y")
+    now_madrid = datetime.now(madrid_tz).strftime("%H:%M:%S • %d/%m/%Y")
     st.markdown(f"""
     <div class="kpi-card">
-        <div class="kpi-label">ACTUALIZACIÓN (MADRID)</div>
-        <div style="font-size:13px; color:#00e676; font-weight:700;">{now_madrid}</div>
-        <div style="font-size:11px; color:#8b949e;">53 Posiciones • Live</div>
+        <div class="kpi-label">ACTUALIZARE (MADRID)</div>
+        <div style="font-size:12px; color:#00e676; font-weight:700;">{now_madrid}</div>
+        <div style="font-size:11px; color:#8b949e;">53 Poziții • Date Live</div>
     </div>
     """, unsafe_allow_html=True)
 
-st.markdown("---")
+st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-# --- RÂNDUL 2: REZUMAT PORTOFOLIU & STATUS BURSE ---
-c_mid1, c_mid2, c_mid3 = st.columns([2.5, 2.5, 2.5])
+# --- RÂNDUL 2: REZUMAT PORTOFOLIU, STATUS BURSE & ALOCARE ---
+c_mid1, c_mid2, c_mid3 = st.columns([2.6, 2.2, 2.6])
 
 with c_mid1:
-    st.markdown("**Compañías de mi portafolio** `53`")
-    f_cols = st.columns(5)
-    f_cols[0].button("TODOS", use_container_width=True)
-    f_cols[1].button("ACCIONES", use_container_width=True)
-    f_cols[2].button("ETF / ETC", use_container_width=True)
-    f_cols[3].button("CRYPTO", use_container_width=True)
-    f_cols[4].button("RSI ≤ 30", use_container_width=True)
+    st.markdown("<div style='font-size:13px; font-weight:700; margin-bottom:4px;'>Companiile din portofoliul meu <span style='background:#232734; padding:2px 6px; border-radius:4px;'>53</span></div>", unsafe_allow_html=True)
+    b1, b2, b3, b4, b5 = st.columns(5)
+    b1.button("TOATE", use_container_width=True)
+    b2.button("ACȚIUNI", use_container_width=True)
+    b3.button("ETF / ETC", use_container_width=True)
+    b4.button("CRYPTO", use_container_width=True)
+    b5.button("RSI ≤ 30", use_container_width=True)
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("VALOR CARTERA", "20.655,87 €")
-    m2.metric("VARIACIÓN HOY", "-34,74 €", "-0,17%")
-    m3.metric("CAPITAL INVERTIDO", "17.797,20 €")
+    st.markdown("""
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:4px;">
+        <div class="mini-stat"><div class="kpi-label">VALOARE PORTOFOLIU</div><div class="kpi-value" style="font-size:16px;">20.655,87 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">VARIAȚIE AZI</div><div class="kpi-value" style="font-size:16px; color:#ff5252;">-34,74 € (-0,17%)</div></div>
+        <div class="mini-stat"><div class="kpi-label">CAPITAL INVESTIT</div><div class="kpi-value" style="font-size:16px;">17.797,20 €</div></div>
+    </div>
+    """, unsafe_allow_html=True)
 
 with c_mid2:
     st.markdown("""
     <div class="kpi-card" style="text-align:center;">
-        <div style="font-weight:700; font-size:14px;">🏛️ WALL STREET LIVE</div>
-        <div style="font-size:12px; color:#8b949e;">Se deschide în 4h 29m (15:30 CET)</div>
-        <div style="margin-top:6px; font-size:13px;">🇪🇸 Madrid: <span class="kpi-green">● DESCHISĂ</span></div>
+        <div style="font-weight:800; font-size:14px;">🏛️ STATUS BURSE LIVE</div>
+        <div style="font-size:12px; color:#8b949e; margin-top:4px;">🇺🇸 Wall Street: deschidere la 15:30 CET</div>
+        <div style="font-size:12px; margin-top:4px;">🇪🇸 Europa / Xetra / Madrid: <span class="kpi-green">● DESCHISĂ</span></div>
+        <div style="font-size:11px; color:#8b949e; margin-top:4px;">🪙 Piața Crypto: <span class="kpi-green">● 24/7 ACTIVĂ</span></div>
     </div>
     """, unsafe_allow_html=True)
 
 with c_mid3:
     alloc_df = pd.DataFrame({
-        "Categoría": ["ETF", "ETC", "CRYPTO", "ETC (Aur)"],
+        "Categorie": ["ETF-uri", "Acțiuni", "Crypto", "ETC (Aur)"],
         "Procent": [74.4, 10.0, 12.1, 3.5]
     })
     fig_alloc = go.Figure(go.Bar(
         x=alloc_df["Procent"],
-        y=alloc_df["Categoría"],
+        y=alloc_df["Categorie"],
         orientation="h",
         marker_color=["#2962ff", "#00b0ff", "#ff9100", "#ffd600"],
         text=[f"{p:.1f}%" for p in alloc_df["Procent"]],
-        textposition="outside"
+        textposition="outside",
+        textfont=dict(color="#e6edf3", size=11)
     ))
     fig_alloc.update_layout(
-        height=130, margin=dict(l=10, r=40, t=5, b=5),
+        height=125, margin=dict(l=5, r=40, t=5, b=5),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(visible=False, range=[0, 90]),
-        yaxis=dict(color="#e6edf3", autorange="reversed")
+        xaxis=dict(visible=False, range=[0, 92]),
+        yaxis=dict(color="#e6edf3", autorange="reversed", tickfont=dict(size=11))
     )
     st.plotly_chart(fig_alloc, use_container_width=True, config={"displayModeBar": False})
 
-st.markdown("---")
+st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-# --- RÂNDUL 3: CELE 3 COLOANE PRINCIPALE (DIVIDENDE | CRYPTO | DEPUNERI) ---
+# --- RÂNDUL 3: CELE 3 COLOANE PRINCIPALE ---
 col_div, col_cry, col_dep = st.columns([1.2, 1.3, 1.2])
 
-# 1. DIVIDENDOS RECIBIDOS
+# 1. DIVIDENDE ÎNCASATE
 with col_div:
-    st.markdown('<div class="section-banner-green">DIVIDENDOS RECIBIDOS</div>', unsafe_allow_html=True)
-    d1, d2, d3 = st.columns(3)
-    d1.metric("TOTAL NETO", "+658,49 €")
-    d2.metric("ESTE AÑO (2026)", "+366,12 €")
-    d3.metric("ESTE MES", "+18,81 €")
+    st.markdown('<div class="section-banner-green">DIVIDENDE ÎNCASATE</div>', unsafe_allow_html=True)
+    st.markdown("""
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px;">
+        <div class="mini-stat"><div class="kpi-label">TOTAL NET</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+658,49 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">ANUL ACESTA (2026)</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+366,12 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">LUNA ACEASTA</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+18,81 €</div></div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    luni_div = ["abr 2024", "jul", "oct", "ene 2025", "abr", "jul", "oct", "ene 2026", "abr", "jul", "oct", "dic"]
+    luni_div = ["Apr 24", "Iul 24", "Oct 24", "Ian 25", "Apr 25", "Iul 25", "Oct 25", "Ian 26", "Apr 26", "Iul 26", "Oct 26", "Dec 26"]
     val_div = [6.3, 11.9, 13.7, 26.7, 25.0, 29.0, 31.6, 33.2, 42.9, 39.3, 27.6, 24.1]
     culori_div = ["#2979ff"]*3 + ["#ffd600"]*4 + ["#00e676"]*5
 
@@ -199,51 +257,54 @@ with col_div:
         textfont=dict(size=9, color="#e6edf3")
     ))
     fig_div.update_layout(
-        height=340, margin=dict(l=10, r=10, t=25, b=30),
+        height=330, margin=dict(l=8, r=8, t=22, b=35),
         paper_bgcolor="#131722", plot_bgcolor="#131722",
-        yaxis=dict(visible=False, range=[0, 50]),
-        xaxis=dict(color="#8b949e", tickfont=dict(size=10))
+        yaxis=dict(visible=False, range=[0, 52]),
+        xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
     )
     st.plotly_chart(fig_div, use_container_width=True, config={"displayModeBar": False})
 
-# 2. CRYPTO EN VIVO
+# 2. CRYPTO ÎN TIMP REAL
 with col_cry:
-    st.markdown('<div class="section-banner-green">CRYPTO EN VIVO</div>', unsafe_allow_html=True)
-    c_top1, c_top2 = st.columns(2)
-    c_top1.metric("VALOR CRYPTO", "557,52 €")
-    c_top2.metric("P/G CRYPTO", "-93,38 €", delta_color="inverse")
+    st.markdown('<div class="section-banner-green">CRYPTO ÎN TIMP REAL</div>', unsafe_allow_html=True)
+    st.markdown("""
+    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">
+        <div class="mini-stat"><div class="kpi-label">VALOARE CRYPTO</div><div class="kpi-value" style="font-size:15px;">557,52 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">PROFIT / PIERDERE</div><div class="kpi-value" style="font-size:15px; color:#ff5252;">-93,38 €</div></div>
+    </div>
+    """, unsafe_allow_html=True)
 
     monede = [
-        ("bitcoin", "Bitcoin", "BTC-USD", 0.00858, "370,84 €", "-74,57 €"),
-        ("ethereum", "Ethereum", "ETH-USD", 0.1098, "147,31 €", "-8,58 €"),
-        ("quant-network", "Quant", "QNT-USD", 0.202, "21,34 €", "-7,19 €"),
-        ("ripple", "Ripple", "XRP-USD", 25.0, "18,04 €", "-3,03 €"),
-        ("solana", "Solana", "SOL-USD", 0.10, "5,72 €", "-1,12 €"),
+        ("BTC-USD", "Bitcoin", 0.00858, "370,84 €", "-74,57 €", 70500),
+        ("ETH-USD", "Ethereum", 0.1098, "147,31 €", "-8,58 €", 2150),
+        ("QNT-USD", "Quant", 0.202, "21,34 €", "-7,19 €", 95),
+        ("XRP-USD", "Ripple", 25.0, "18,04 €", "-3,03 €", 1.45),
+        ("SOL-USD", "Solana", 0.10, "5,72 €", "-1,12 €", 135),
     ]
 
     for i in range(0, len(monede), 2):
         row_cols = st.columns(2)
         for j in range(2):
             if i + j < len(monede):
-                cid, nume, sim, qty, val_eur, pg_eur = monede[i + j]
-                info = crypto_data.get(cid, {})
-                price = info.get("current_price", 0.0)
-                chg = info.get("price_change_percentage_24h", 0.0)
-                spark = info.get("sparkline_in_7d", {}).get("price", [1, 1.02, 0.99, 1.01])[-24:]
+                sim, nume, qty, val_eur, pg_eur, fb_p = monede[i + j]
+                q = quotes.get(sim, {})
+                price = q.get("price", fb_p)
+                chg = q.get("chg", 0.0)
+                spark = q.get("spark", [1, 1.01, 0.99, 1.02])
                 color_line = "#00e676" if chg >= 0 else "#ff5252"
 
                 with row_cols[j]:
                     st.markdown(f"""
                     <div class="crypto-card">
-                        <div style="display:flex; justify-content:space-between; font-size:12px;">
+                        <div style="display:flex; justify-content:space-between; font-size:11px;">
                             <b>{nume}</b> <span style="color:#8b949e;">{sim}</span>
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:baseline;">
-                            <span style="font-size:16px; font-weight:700;">{price:,.2f} <small>USD</small></span>
-                            <span style="color:{color_line}; font-size:11px; font-weight:700;">{chg:+.2f}% 24h</span>
+                            <span style="font-size:14px; font-weight:700;">{price:,.2f} <small>USD</small></span>
+                            <span style="color:{color_line}; font-size:10px; font-weight:700;">{chg:+.2f}%</span>
                         </div>
                         <div style="font-size:10px; color:#8b949e; margin-top:2px;">
-                            {qty} uds • {val_eur} <span style="color:#ff5252; float:right;">{pg_eur}</span>
+                            {qty} unit. • {val_eur} <span style="color:#ff5252; float:right;">{pg_eur}</span>
                         </div>
                     </div>
                     """, unsafe_allow_html=True)
@@ -253,21 +314,24 @@ with col_cry:
                         fill="tozeroy", fillcolor="rgba(0,230,118,0.08)" if chg >= 0 else "rgba(255,82,82,0.08)"
                     ))
                     fig_sp.update_layout(
-                        height=45, margin=dict(l=0, r=0, t=0, b=0),
+                        height=38, margin=dict(l=0, r=0, t=0, b=0),
                         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                         xaxis=dict(visible=False), yaxis=dict(visible=False)
                     )
-                    st.plotly_chart(fig_sp, use_container_width=True, config={"displayModeBar": False}, key=f"sp_{cid}")
+                    st.plotly_chart(fig_sp, use_container_width=True, config={"displayModeBar": False}, key=f"sp_{sim}")
 
-# 3. DINERO INGRESADO
+# 3. BANI DEPUȘI ÎN CONT
 with col_dep:
-    st.markdown('<div class="section-banner-green">DINERO INGRESADO</div>', unsafe_allow_html=True)
-    p1, p2, p3 = st.columns(3)
-    p1.metric("TOTAL INGRESADO", "18.015,00 €")
-    p2.metric("ESTE AÑO (2026)", "+8.000,00 €")
-    p3.metric("ESTE MES", "+545,91 €")
+    st.markdown('<div class="section-banner-green">BANI DEPUȘI ÎN CONT</div>', unsafe_allow_html=True)
+    st.markdown("""
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px;">
+        <div class="mini-stat"><div class="kpi-label">TOTAL DEPUS</div><div class="kpi-value" style="font-size:15px;">18.015,00 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">ANUL ACESTA (2026)</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+8.000,00 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">LUNA ACEASTA</div><div class="kpi-value" style="font-size:15px; color:#00e676;">+545,91 €</div></div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    luni_dep = ["abr 2024", "jul", "oct", "ene 2025", "abr", "jul", "oct", "ene 2026", "abr", "jul", "oct", "dic"]
+    luni_dep = ["Apr 24", "Iul 24", "Oct 24", "Ian 25", "Apr 25", "Iul 25", "Oct 25", "Ian 26", "Apr 26", "Iul 26", "Oct 26", "Dec 26"]
     val_dep = [1115, 1278, 300, 350, 200, 150, 820, 400, 1180, 1250, 1100, 501]
     culori_dep = ["#2979ff"]*3 + ["#ffd600"]*4 + ["#00e676"]*5
 
@@ -277,10 +341,9 @@ with col_dep:
         textfont=dict(size=9, color="#e6edf3")
     ))
     fig_dep.update_layout(
-        height=340, margin=dict(l=10, r=10, t=25, b=30),
+        height=330, margin=dict(l=8, r=8, t=22, b=35),
         paper_bgcolor="#131722", plot_bgcolor="#131722",
         yaxis=dict(visible=False, range=[0, 1500]),
-        xaxis=dict(color="#8b949e", tickfont=dict(size=10))
+        xaxis=dict(color="#8b949e", tickfont=dict(size=9), tickangle=-35)
     )
     st.plotly_chart(fig_dep, use_container_width=True, config={"displayModeBar": False})
-
