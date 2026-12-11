@@ -873,6 +873,7 @@ def panou_live():
                     "Mod Execuție": sub_p["Mod Execuție"].iloc[0]
                 })
         ext_unit = pd.concat([pd.DataFrame(randuri_unite), ext[~(mask_p1 | mask_p2)]], ignore_index=True)
+        st.page_link("pages/2_Bolsa_Dashboard.py", label="📊 Deschide Bolsa Dashboard")
 
         st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții (Planuri Unite)</h4>", unsafe_allow_html=True)
         ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
