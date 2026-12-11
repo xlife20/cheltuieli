@@ -150,6 +150,7 @@ def panou_recomandat():
     nav1, nav2, _ = st.columns((1.6, 1.6, 1.8))
     nav1.page_link("extras.py", label="📁 Înapoi la Portofoliu Complet")
     nav2.page_link("pages/2_Bolsa_Dashboard.py", label="📊 Deschide Bolsa Dashboard")
+
     if "imp_status_rec" in st.session_state and st.session_state["imp_status_rec"]:
         st_tip, st_txt = st.session_state["imp_status_rec"]
         if st_tip == "success":
@@ -392,13 +393,20 @@ def panou_recomandat():
             st.rerun()
 
         if tiker_activ == "PLAN 1":
-            tikere_cautate = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan 1")]["Tiker"].tolist()
+            sub_sel = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan 1")]
         elif tiker_activ == "PLAN 2":
-            tikere_cautate = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan 2")]["Tiker"].tolist()
+            sub_sel = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan 2")]
         else:
-            tikere_cautate = [tiker_activ]
+            sub_sel = df_rec[df_rec["Tiker"].astype(str).str.strip().str.upper() == tiker_activ.upper()]
 
-        baze_cautate = tuple(t.partition(".")[0].upper() for t in tikere_cautate)
+        tikere_cautate = sub_sel["Tiker"].astype(str).str.strip().str.upper().tolist() or [tiker_activ.upper()]
+        baze_cautate = set(t.partition(".")[0] for t in tikere_cautate)
+        nume_cautate = [
+            str(n).strip().lower()
+            for n in sub_sel["Instrument / Companie"].dropna().tolist()
+            if len(str(n).strip()) >= 4
+        ]
+
         col_div_st, col_ach_dr = st.columns(2)
 
         with col_div_st:
@@ -406,7 +414,16 @@ def panou_recomandat():
             if os.path.exists("cash_operations.csv"):
                 dfc = pd.read_csv("cash_operations.csv").fillna("")
                 dfc["Suma"] = pd.to_numeric(dfc["Suma"], errors="coerce").fillna(0.0)
-                mask_t = dfc["Simbol"].astype(str).str.upper().str.startswith(baze_cautate)
+                sim_up = dfc["Simbol"].astype(str).str.strip().str.upper()
+                sim_baza = sim_up.str.partition(".")[0]
+                sim_low = dfc["Simbol"].astype(str).str.strip().str.lower()
+
+                mask_t = sim_up.isin(tikere_cautate) | sim_baza.isin(baze_cautate)
+                for nm in nume_cautate:
+                    cuvant_cheie = nm.split()[0]
+                    if len(cuvant_cheie) >= 4:
+                        mask_t = mask_t | sim_low.str.contains(cuvant_cheie, regex=False, na=False)
+
                 mask_d = dfc["Tip"].astype(str).str.upper().str.contains("DIVID|WITHHOLDING", na=False)
                 df_d_t = dfc[mask_t & mask_d].copy()
                 if not df_d_t.empty:
@@ -423,7 +440,9 @@ def panou_recomandat():
             st.markdown(f"**🛒 Istoric achiziții — `{tiker_activ}`**")
             if os.path.exists("tranzactii_xtb.csv"):
                 dftr = pd.read_csv("tranzactii_xtb.csv")
-                mask_tr = dftr["Tiker"].astype(str).str.upper().str.startswith(baze_cautate)
+                tr_up = dftr["Tiker"].astype(str).str.strip().str.upper()
+                tr_baza = tr_up.str.partition(".")[0]
+                mask_tr = tr_up.isin(tikere_cautate) | tr_baza.isin(baze_cautate)
                 df_tr_t = dftr[mask_tr].copy()
                 if not df_tr_t.empty:
                     df_tr_afis = df_tr_t[["Data", "Tiker", "Cantitate", "Pret_Orig", "Moneda", "Pret_EUR", "Total_EUR"]].rename(
