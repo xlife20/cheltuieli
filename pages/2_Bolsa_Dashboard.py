@@ -96,10 +96,10 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- DATE LIVE PRIN YAHOO FINANCE ---
+# --- DATE LIVE PRIN YAHOO FINANCE (CRYPTO ÎN EUR + INDICI) ---
 @st.cache_data(ttl=120)
 def get_live_quotes():
-    tickers = ["BTC-USD", "ETH-USD", "QNT-USD", "XRP-USD", "SOL-USD", "^GSPC", "GC=F", "^VIX"]
+    tickers = ["BTC-EUR", "ETH-EUR", "SOL-EUR", "XRP-EUR", "^GSPC", "GC=F", "^VIX"]
     rez = {}
     try:
         data = yf.download(tickers, period="5d", interval="1h", progress=False, group_by="ticker")
@@ -145,13 +145,13 @@ with col_h2:
     """, unsafe_allow_html=True)
 
 with col_h3:
-    btc_p, btc_c, _ = fmt_q("BTC-USD", 0, 70500, 0.5)
-    sp_p, sp_c, _ = fmt_q("^GSPC", 2, 6850, -0.4)
-    au_p, au_c, _ = fmt_q("GC=F", 1, 2920, 0.8)
-    vix_p, vix_c, _ = fmt_q("^VIX", 2, 18.5, -1.2)
+    btc_p, btc_c, _ = fmt_q("BTC-EUR", 0, 40200, -2.5)
+    sp_p, sp_c, _ = fmt_q("^GSPC", 2, 7046.57, -0.4)
+    au_p, au_c, _ = fmt_q("GC=F", 1, 3729.1, 1.2)
+    vix_p, vix_c, _ = fmt_q("^VIX", 2, 27.06, 3.1)
     st.markdown(f"""
     <div class="ticker-grid">
-        <div class="ticker-box"><div class="kpi-label">BTC / USD</div><div class="kpi-value" style="font-size:15px;">{btc_p}</div><div class="kpi-sub">{btc_c}</div></div>
+        <div class="ticker-box"><div class="kpi-label">BTC / EUR</div><div class="kpi-value" style="font-size:15px;">{btc_p} €</div><div class="kpi-sub">{btc_c}</div></div>
         <div class="ticker-box"><div class="kpi-label">S&P 500</div><div class="kpi-value" style="font-size:15px;">{sp_p}</div><div class="kpi-sub">{sp_c}</div></div>
         <div class="ticker-box"><div class="kpi-label">AUR (XAU)</div><div class="kpi-value" style="font-size:15px;">{au_p}</div><div class="kpi-sub">{au_c}</div></div>
         <div class="ticker-box"><div class="kpi-label">INDICE VIX</div><div class="kpi-value" style="font-size:15px;">{vix_p}</div><div class="kpi-sub">{vix_c}</div></div>
@@ -264,22 +264,21 @@ with col_div:
     )
     st.plotly_chart(fig_div, use_container_width=True, config={"displayModeBar": False})
 
-# 2. CRYPTO ÎN TIMP REAL
+# 2. CRYPTO ÎN TIMP REAL (EUR - GRID 2x2)
 with col_cry:
-    st.markdown('<div class="section-banner-green">CRYPTO ÎN TIMP REAL</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-banner-green">CRYPTO ÎN TIMP REAL (EUR)</div>', unsafe_allow_html=True)
     st.markdown("""
     <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">
-        <div class="mini-stat"><div class="kpi-label">VALOARE CRYPTO</div><div class="kpi-value" style="font-size:15px;">557,52 €</div></div>
-        <div class="mini-stat"><div class="kpi-label">PROFIT / PIERDERE</div><div class="kpi-value" style="font-size:15px; color:#ff5252;">-93,38 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">VALOARE CRYPTO</div><div class="kpi-value" style="font-size:15px;">536,18 €</div></div>
+        <div class="mini-stat"><div class="kpi-label">PROFIT / PIERDERE</div><div class="kpi-value" style="font-size:15px; color:#ff5252;">-86,19 €</div></div>
     </div>
     """, unsafe_allow_html=True)
 
     monede = [
-        ("BTC-USD", "Bitcoin", 0.00858, "370,84 €", "-74,57 €", 70500),
-        ("ETH-USD", "Ethereum", 0.1098, "147,31 €", "-8,58 €", 2150),
-        ("QNT-USD", "Quant", 0.202, "21,34 €", "-7,19 €", 95),
-        ("XRP-USD", "Ripple", 25.0, "18,04 €", "-3,03 €", 1.45),
-        ("SOL-USD", "Solana", 0.10, "5,72 €", "-1,12 €", 135),
+        ("BTC-EUR", "Bitcoin", 0.00858, "370,84 €", "-74,57 €", 40200),
+        ("ETH-EUR", "Ethereum", 0.1098, "147,31 €", "-8,58 €", 1250),
+        ("SOL-EUR", "Solana", 0.10, "5,72 €", "-1,12 €", 49.5),
+        ("XRP-EUR", "Ripple", 25.0, "18,04 €", "-3,03 €", 0.67),
     ]
 
     for i in range(0, len(monede), 2):
@@ -300,7 +299,7 @@ with col_cry:
                             <b>{nume}</b> <span style="color:#8b949e;">{sim}</span>
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:baseline;">
-                            <span style="font-size:14px; font-weight:700;">{price:,.2f} <small>USD</small></span>
+                            <span style="font-size:14px; font-weight:700;">{price:,.2f} <small>EUR</small></span>
                             <span style="color:{color_line}; font-size:10px; font-weight:700;">{chg:+.2f}%</span>
                         </div>
                         <div style="font-size:10px; color:#8b949e; margin-top:2px;">
@@ -314,7 +313,7 @@ with col_cry:
                         fill="tozeroy", fillcolor="rgba(0,230,118,0.08)" if chg >= 0 else "rgba(255,82,82,0.08)"
                     ))
                     fig_sp.update_layout(
-                        height=38, margin=dict(l=0, r=0, t=0, b=0),
+                        height=48, margin=dict(l=0, r=0, t=0, b=0),
                         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                         xaxis=dict(visible=False), yaxis=dict(visible=False)
                     )
