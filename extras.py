@@ -492,6 +492,7 @@ def incarca_date_portofoliu():
     df_port = pd.read_csv(BASE_DIR / "portofoliu_baza.csv")
     data_start = DATA_START
     df_cash_nou = pd.DataFrame()
+    rows_tranzactii = []
 
     if "fisiere_incarcate" in st.session_state and st.session_state["fisiere_incarcate"]:
         tabele = extrage_tabele_din_fisiere(st.session_state["fisiere_incarcate"])
@@ -589,6 +590,22 @@ def incarca_date_portofoliu():
                             rata_fx_zi = _curs_la_data(fx_istoric, d["mon"], dt_row if pd.notna(dt_row) else None)
                             d["inv"] += float(v_vol) * p_unit * rata_fx_zi
                             d["fi"] = True
+                        if pd.notna(v_vol) and pd.notna(v_op):
+                            p_unit_orig = float(v_op) / 100.0 if (d["mon"] == "GBP" and float(v_op) > 200) else float(v_op)
+                            rata_fx_tr = _curs_la_data(fx_istoric, d["mon"], dt_row if pd.notna(dt_row) else None)
+                            p_unit_eur = round(p_unit_orig * rata_fx_tr, 4)
+                            tot_eur = round(float(v_val) - float(v_pr), 2) if (pd.notna(v_val) and pd.notna(v_pr)) else round(float(v_vol) * p_unit_eur, 2)
+                            if float(v_vol) > 0 and tot_eur > 0:
+                                p_unit_eur = round(tot_eur / float(v_vol), 4)
+                            rows_tranzactii.append({
+                                "Tiker": tiker_xtb,
+                                "Data": dt_row.strftime("%Y-%m-%d %H:%M:%S") if pd.notna(dt_row) else "",
+                                "Cantitate": round(float(v_vol), 4),
+                                "Pret_Orig": round(p_unit_orig, 4),
+                                "Moneda": d["mon"],
+                                "Pret_EUR": p_unit_eur,
+                                "Total_EUR": tot_eur,
+                            })
 
         noi_port = []
         for baza, d in upd.items():
@@ -730,6 +747,10 @@ def incarca_date_portofoliu():
             else:
                 df_cash_tot = df_cash_nou
             salveaza_csv_pe_github("cash_operations.csv", df_cash_tot)
+        if rows_tranzactii:
+            df_tr = pd.DataFrame(rows_tranzactii).drop_duplicates().sort_values("Data")
+            salveaza_csv_pe_github("tranzactii_xtb.csv", df_tr)
+
         st.session_state["salveaza_gh_acum"] = False
         if ok1 and ok2:
             st.session_state["imp_status"] = ("success", "✅ Importat (poziții + dividende + depuneri) și salvat permanent pe GitHub!")
