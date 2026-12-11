@@ -218,7 +218,7 @@ def _rezolva_isin_sau_tiker(cod_input):
                     nume_rez = str(item["name"]).strip().title()
                 if este_isin and not tiker_rez and item.get("ticker"):
                     tk_fg = str(item["ticker"]).strip().upper()
-                    ex_fg = str(item["exchCode", ""]).strip().upper()
+                    ex_fg = str(item.get("exchCode", "")).strip().upper()
                     rev_map = {"GR": ".DE", "GY": ".DE", "LN": ".L", "SM": ".MC", "IM": ".MI"}
                     tiker_rez = tk_fg + rev_map.get(ex_fg, "")
     except Exception:
@@ -405,6 +405,36 @@ def _detecteaza_moneda_tiker(tiker_xtb, mon_default="USD"):
         return "GBP"
     return mon_default
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def _istoric_fx_zilnic():
+    fx_map = {"USD": {}, "GBP": {}}
+    if yf is None:
+        return fx_map
+    for par, mon in (("EURUSD=X", "USD"), ("EURGBP=X", "GBP")):
+        try:
+            h = yf.Ticker(par).history(period="5y", interval="1d")
+            if h is not None and not h.empty:
+                for idx_dt, row in h.iterrows():
+                    val_c = float(row["Close"])
+                    if val_c > 0:
+                        fx_map[mon][idx_dt.strftime("%Y-%m-%d")] = val_c
+        except Exception:
+            pass
+    return fx_map
+
+def _curs_la_data(fx_map, mon, dt_obj):
+    if mon == "EUR":
+        return 1.0
+    fallback = 1.0775 if mon == "USD" else 0.8350
+    serie = fx_map.get(mon, {})
+    if not serie or dt_obj is None:
+        return (1.0 / fallback) * 1.005
+    for delta_zile in range(0, 7):
+        cheie = (dt_obj - pd.Timedelta(days=delta_zile)).strftime("%Y-%m-%d")
+        if cheie in serie:
+            return (1.0 / serie[cheie]) * 1.005
+    return (1.0 / fallback) * 1.005
+
 def incarca_date_portofoliu():
     df_rec = pd.read_csv(BASE_DIR / "recomandate.csv")
     df_port = pd.read_csv(BASE_DIR / "portofoliu_baza.csv")
@@ -414,6 +444,7 @@ def incarca_date_portofoliu():
         tabele = extrage_tabele_din_fisiere(st.session_state["fisiere_incarcate"])
         map_rec = {t.partition(".")[0]: t for t in df_rec["Tiker"]}
         map_port = {t.partition(".")[0]: t for t in df_port["Tiker"]}
+        fx_istoric = _istoric_fx_zilnic()
         upd = {}
 
         for foaie, raw in tabele:
@@ -483,6 +514,7 @@ def incarca_date_portofoliu():
                         v_op = num_val(r.get(c_op)) if c_op else None
                         v_val = num_val(r.get(c_val)) if c_val else None
                         v_pr = num_val(r.get(c_pr)) if c_pr else None
+                        dt_row = pd.to_datetime(r.get(c_dt), dayfirst=True, errors="coerce") if c_dt else None
 
                         if pd.notna(v_vol):
                             d["vol"] += float(v_vol)
@@ -494,8 +526,14 @@ def incarca_date_portofoliu():
                         if pd.notna(v_pr):
                             d["pr"] += float(v_pr)
                             d["fp"] = True
+
                         if pd.notna(v_val) and pd.notna(v_pr):
                             d["inv"] += float(v_val) - float(v_pr)
+                            d["fi"] = True
+                        elif pd.notna(v_vol) and pd.notna(v_op):
+                            p_unit = float(v_op) / 100.0 if (d["mon"] == "GBP" and float(v_op) > 200) else float(v_op)
+                            rata_fx_zi = _curs_la_data(fx_istoric, d["mon"], dt_row if pd.notna(dt_row) else None)
+                            d["inv"] += float(v_vol) * p_unit * rata_fx_zi
                             d["fi"] = True
 
         noi_port = []
@@ -607,6 +645,7 @@ def incarca_date_portofoliu():
     tot_port = float(df_port["Valoare piață"].sum())
     if tot_port > 0:
         df_port["Pond. %"] = (df_port["Valoare piață"] / tot_port * 100.0).round(2)
+
     map_port_rows = df_port.set_index("Tiker").to_dict("index")
     for i, r in df_rec.iterrows():
         t = r["Tiker"]
@@ -632,7 +671,7 @@ def incarca_date_portofoliu():
         ok2, msg2 = salveaza_csv_pe_github("portofoliu_baza.csv", df_port)
         st.session_state["salveaza_gh_acum"] = False
         if ok1 and ok2:
-            st.session_state["imp_status"] = ("success", "✅ Importat, completat automat (OpenFIGI + YF + TV) și salvat permanent pe GitHub!")
+            st.session_state["imp_status"] = ("success", "✅ Importat cu curs valutar istoric și salvat permanent pe GitHub!")
         else:
             st.session_state["imp_status"] = ("error", f"⚠️ Importat în sesiune, dar nesalvat pe GitHub: {msg1} / {msg2}")
 
@@ -1080,4 +1119,3 @@ def panou_live():
             })
 
 panou_live()
-
