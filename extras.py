@@ -218,7 +218,7 @@ def _rezolva_isin_sau_tiker(cod_input):
                     nume_rez = str(item["name"]).strip().title()
                 if este_isin and not tiker_rez and item.get("ticker"):
                     tk_fg = str(item["ticker"]).strip().upper()
-                    ex_fg = str(item.get("exchCode", "")).strip().upper()
+                    ex_fg = str(item["exchCode", ""]).strip().upper()
                     rev_map = {"GR": ".DE", "GY": ".DE", "LN": ".L", "SM": ".MC", "IM": ".MI"}
                     tiker_rez = tk_fg + rev_map.get(ex_fg, "")
     except Exception:
@@ -435,13 +435,59 @@ def _curs_la_data(fx_map, mon, dt_obj):
             return (1.0 / serie[cheie]) * 1.005
     return (1.0 / fallback) * 1.005
 
+def _extrage_cash_operations(tabele):
+    rows_cash = []
+    for _, raw in tabele:
+        if raw is None or raw.empty:
+            continue
+        for hdr in range(len(raw)):
+            linie_txt = " ".join(str(x).lower() for x in raw.iloc[hdr].values)
+            if "type" in linie_txt and "time" in linie_txt and "amount" in linie_txt and "ticker" not in linie_txt:
+                sub = raw.iloc[hdr + 1:].copy()
+                sub.columns = [str(c).strip() for c in raw.iloc[hdr].values]
+                col = lambda chei: next((c for c in sub.columns if any(k in c.lower() for k in chei)), None)
+
+                c_typ = col(("type", "tipo"))
+                c_tm = col(("time", "fecha", "hora", "data"))
+                c_sym = col(("symbol", "instrument", "símbolo"))
+                c_amt = col(("amount", "importe", "suma"))
+                if not (c_typ and c_tm and c_amt):
+                    continue
+
+                num_val = lambda val: pd.to_numeric(str(val).replace("€", "").replace("$", "").replace("£", "").replace(",", ".").strip(), errors="coerce") if pd.notna(val) else None
+
+                for _, r in sub.iterrows():
+                    primul_cel = str(r.iloc[0]).strip().lower()
+                    if primul_cel in ("account number", "closed positions", "open positions", "total"):
+                        break
+                    tip = str(r.get(c_typ, "")).strip()
+                    if not tip or tip.lower() in ("nan", "none", "total"):
+                        continue
+                    dt_val = pd.to_datetime(r.get(c_tm), dayfirst=True, errors="coerce")
+                    amt_val = num_val(r.get(c_amt))
+                    sym_val = str(r.get(c_sym, "")).strip() if c_sym and pd.notna(r.get(c_sym)) else ""
+                    if pd.notna(dt_val) and pd.notna(amt_val):
+                        rows_cash.append({
+                            "Data": dt_val.strftime("%Y-%m-%d %H:%M:%S"),
+                            "Luna": dt_val.strftime("%Y-%m"),
+                            "Tip": tip,
+                            "Simbol": sym_val,
+                            "Suma": round(float(amt_val), 2),
+                        })
+    if not rows_cash:
+        return pd.DataFrame()
+    df_c = pd.DataFrame(rows_cash).drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"])
+    return df_c.sort_values("Data").reset_index(drop=True)
+
 def incarca_date_portofoliu():
     df_rec = pd.read_csv(BASE_DIR / "recomandate.csv")
     df_port = pd.read_csv(BASE_DIR / "portofoliu_baza.csv")
     data_start = DATA_START
+    df_cash_nou = pd.DataFrame()
 
     if "fisiere_incarcate" in st.session_state and st.session_state["fisiere_incarcate"]:
         tabele = extrage_tabele_din_fisiere(st.session_state["fisiere_incarcate"])
+        df_cash_nou = _extrage_cash_operations(tabele)
         map_rec = {t.partition(".")[0]: t for t in df_rec["Tiker"]}
         map_port = {t.partition(".")[0]: t for t in df_port["Tiker"]}
         fx_istoric = _istoric_fx_zilnic()
@@ -669,9 +715,16 @@ def incarca_date_portofoliu():
     if st.session_state.get("salveaza_gh_acum"):
         ok1, msg1 = salveaza_csv_pe_github("recomandate.csv", df_rec)
         ok2, msg2 = salveaza_csv_pe_github("portofoliu_baza.csv", df_port)
+        if not df_cash_nou.empty:
+            if (BASE_DIR / "cash_operations.csv").exists():
+                df_cash_vechi = pd.read_csv(BASE_DIR / "cash_operations.csv")
+                df_cash_tot = pd.concat([df_cash_vechi, df_cash_nou], ignore_index=True).drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"]).sort_values("Data")
+            else:
+                df_cash_tot = df_cash_nou
+            salveaza_csv_pe_github("cash_operations.csv", df_cash_tot)
         st.session_state["salveaza_gh_acum"] = False
         if ok1 and ok2:
-            st.session_state["imp_status"] = ("success", "✅ Importat cu curs valutar istoric și salvat permanent pe GitHub!")
+            st.session_state["imp_status"] = ("success", "✅ Importat (poziții + dividende + depuneri) și salvat permanent pe GitHub!")
         else:
             st.session_state["imp_status"] = ("error", f"⚠️ Importat în sesiune, dar nesalvat pe GitHub: {msg1} / {msg2}")
 
