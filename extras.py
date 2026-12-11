@@ -539,9 +539,11 @@ def incarca_date_portofoliu():
             if lipsa_isin and meta["isin"]:
                 df_rec.at[i, "ISIN"] = meta["isin"]
 
-    toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"]))))
+    toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"])).union({"EURUSD=X", "EURGBP=X"})))
     preturi_live, surse_live = preia_cotatii_live(toate_tikere)
-    fx_live = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17}
+    eur_usd = preturi_live.get("EURUSD=X", 1.0775)
+    eur_gbp = preturi_live.get("EURGBP=X", 0.8550)
+    fx_live = {"EUR": 1.0, "USD": 1.0 / eur_usd, "GBP": 1.0 / eur_gbp}
 
     for i, r in df_port.iterrows():
         t = r["Tiker"]
