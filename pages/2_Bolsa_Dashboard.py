@@ -132,23 +132,24 @@ def load_portfolio():
         pass
 
     eur_usd = preturi_live.get("EURUSD=X", 1.0775)
-    eur_gbp = preturi_live.get("EURGBP=X", 0.8550)
+    eur_gbp = preturi_live.get("EURGBP=X", 0.8350)
 
     def actualizeaza_rand(row):
         t = str(row["Tiker"]).strip()
         qty = float(row["Acțiuni"])
         p_curent = preturi_live.get(t, float(row["Preț curent"]))
 
+        # XTB aplică comision de 0.5% (0.995) la evaluarea în EUR a activelor în USD/GBP
         if t.endswith((".DE", ".MC", ".MI")):
             val_eur = qty * p_curent
         elif t.endswith(".L"):
             if t in ["BATS.L", "ABF.L"]:
                 p_gbp = p_curent / 100.0 if p_curent > 200 else p_curent
-                val_eur = (qty * p_gbp) / eur_gbp
+                val_eur = ((qty * p_gbp) / eur_gbp) * 0.995
             else:
-                val_eur = (qty * p_curent) / eur_usd
+                val_eur = ((qty * p_curent) / eur_usd) * 0.995
         else:
-            val_eur = (qty * p_curent) / eur_usd
+            val_eur = ((qty * p_curent) / eur_usd) * 0.995
 
         inv_eur = float(row["Valoare investită"])
         profit_eur = val_eur - inv_eur
@@ -157,17 +158,6 @@ def load_portfolio():
 
     df[["Preț curent", "Valoare piață", "Profit Real (€)", "Randament Real %"]] = df.apply(actualizeaza_rand, axis=1)
     return df
-
-    if os.path.exists("portofoliu_baza.csv"):
-        df = pd.read_csv("portofoliu_baza.csv")
-        for col in ["Acțiuni", "Preț mediu", "RSI (14)", "vs SMA 200 %", "Preț curent", "Valoare investită", "Valoare piață", "Divid. / an (Est.)"]:
-            if col in df.columns:
-                df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
-        df["Categorie"] = df.apply(clasifica_activ, axis=1)
-        df["Profit Real (€)"] = df["Valoare piață"] - df["Valoare investită"]
-        df["Randament Real %"] = df.apply(lambda r: (r["Profit Real (€)"] / r["Valoare investită"] * 100) if r["Valoare investită"] > 0 else 0.0, axis=1)
-        return df
-    return pd.DataFrame()
 
 df_port = load_portfolio()
 
@@ -377,26 +367,27 @@ with col_cry:
     def get_etn_info(tiker_csv):
         if not df_port.empty and tiker_csv in df_port["Tiker"].values:
             r = df_port[df_port["Tiker"] == tiker_csv].iloc[0]
-            return r["Acțiuni"], f"{r['Valoare piață']:,.2f} €", f"{r['Profit Real (€)']:+,.2f} €"
-        return 0.0, "0,00 €", "0,00 €"
+            pg_val = float(r["Profit Real (€)"])
+            return r["Acțiuni"], f"{r['Valoare piață']:,.2f} €", f"{pg_val:+,.2f} €", ("#00e676" if pg_val >= 0 else "#ff5252")
+        return 0.0, "0,00 €", "0,00 €", "#8b949e"
 
-    btc_q, btc_v, btc_pg = get_etn_info("VBTC.DE")
-    eth_q, eth_v, eth_pg = get_etn_info("VETH.DE")
-    sol_q, sol_v, sol_pg = get_etn_info("VT0P.DE")
-    xrp_q, xrp_v, xrp_pg = get_etn_info("VXRP.DE")
+    btc_q, btc_v, btc_pg, btc_clr = get_etn_info("VBTC.DE")
+    eth_q, eth_v, eth_pg, eth_clr = get_etn_info("VETH.DE")
+    sol_q, sol_v, sol_pg, sol_clr = get_etn_info("VT0P.DE")
+    xrp_q, xrp_v, xrp_pg, xrp_clr = get_etn_info("VXRP.DE")
 
     monede = [
-        ("BTC-EUR", "Bitcoin (VBTC)", btc_q, btc_v, btc_pg, 40200),
-        ("ETH-EUR", "Ethereum (VETH)", eth_q, eth_v, eth_pg, 1250),
-        ("SOL-EUR", "Solana / Alt (VT0P)", sol_q, sol_v, sol_pg, 49.5),
-        ("XRP-EUR", "Ripple (XRP)", xrp_q, xrp_v, xrp_pg, 0.67),
+        ("BTC-EUR", "Bitcoin (VBTC)", btc_q, btc_v, btc_pg, btc_clr, 40200),
+        ("ETH-EUR", "Ethereum (VETH)", eth_q, eth_v, eth_pg, eth_clr, 1250),
+        ("SOL-EUR", "Solana / Alt (VT0P)", sol_q, sol_v, sol_pg, sol_clr, 49.5),
+        ("XRP-EUR", "Ripple (XRP)", xrp_q, xrp_v, xrp_pg, xrp_clr, 0.67),
     ]
 
     for i in range(0, len(monede), 2):
         row_cols = st.columns(2)
         for j in range(2):
             if i + j < len(monede):
-                sim, nume, qty, val_eur, pg_eur, fb_p = monede[i + j]
+                sim, nume, qty, val_eur, pg_eur, pg_clr, fb_p = monede[i + j]
                 q = quotes.get(sim, {})
                 price = q.get("price", fb_p)
                 chg = q.get("chg", 0.0)
@@ -414,7 +405,7 @@ with col_cry:
                             <span style="color:{color_line}; font-size:10px; font-weight:700;">{chg:+.2f}%</span>
                         </div>
                         <div style="font-size:10px; color:#8b949e; margin-top:2px;">
-                            {qty:g} unit. • {val_eur} <span style="color:#ff5252; float:right;">{pg_eur}</span>
+                            {qty:g} unit. • {val_eur} <span style="color:{pg_clr}; float:right;">{pg_eur}</span>
                         </div>
                     </div>
                     """, unsafe_allow_html=True)
