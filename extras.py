@@ -362,13 +362,14 @@ def extrage_tabele_din_fisiere(lista_fisiere):
                             xls = pd.ExcelFile(b)
                             tabele.extend((s, pd.read_excel(xls, sheet_name=s, header=None)) for s in xls.sheet_names)
                         else:
-                            tabele.append((e, pd.read_csv(b, header=None)))
+                            tabele.append((e, pd.read_csv(b, header=None, sep=None, engine="python")))
         elif nume.endswith(".xlsx"):
             xls = pd.ExcelFile(buf)
             tabele.extend((s, pd.read_excel(xls, sheet_name=s, header=None)) for s in xls.sheet_names)
         elif nume.endswith(".csv"):
-            tabele.append((nume, pd.read_csv(buf, header=None)))
+            tabele.append((nume, pd.read_csv(buf, header=None, sep=None, engine="python")))
     return tabele
+
 
 def salveaza_csv_pe_github(nume_fisier, df):
     try:
@@ -442,7 +443,11 @@ def _extrage_cash_operations(tabele):
             continue
         for hdr in range(len(raw)):
             linie_txt = " ".join(str(x).lower() for x in raw.iloc[hdr].values)
-            if "type" in linie_txt and "time" in linie_txt and "amount" in linie_txt and "volume" not in linie_txt:
+            if (any(k in linie_txt for k in ("type", "tipo"))
+                    and any(k in linie_txt for k in ("time", "fecha", "hora"))
+                    and any(k in linie_txt for k in ("amount", "importe", "suma"))
+                    and "volume" not in linie_txt and "volumen" not in linie_txt):
+
                 sub = raw.iloc[hdr + 1:].copy()
                 sub.columns = [str(c).strip() for c in raw.iloc[hdr].values]
                 col = lambda chei: next((c for c in sub.columns if any(k in c.lower() for k in chei)), None)
