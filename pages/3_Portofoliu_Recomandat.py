@@ -45,6 +45,42 @@ from extras import (
     _rezolva_isin_sau_tiker,
 )
 
+PONDERI_TINTA = {
+    "VWCE": 30.0, "VGWE": 30.0,
+    "PLAN 1": 25.0,
+    "SXR8": 20.0,
+    "SXRV": 5.0,
+    "SPYD": 5.0,
+    "FGEA": 5.0,
+    "NVO": 5.0,
+    "RHM": 5.0,
+    "INTC": 3.0,
+    "BATS": 4.0,
+    "ZTS": 2.0,
+    "MCD": 2.0,
+    "PEP": 2.0,
+    "BMY": 1.0,
+    "OXY": 1.0,
+    "O": 3.0,
+    "VICI": 3.0,
+    "4GLD": 3.0,
+}
+
+def _calc_info_pondere(tiker, val_actuala, val_totala):
+    tk_up = str(tiker).strip().upper()
+    baza = tk_up if tk_up == "PLAN 1" else tk_up.partition(".")[0]
+    tinta_pct = PONDERI_TINTA.get(baza, 0.0)
+    pond_act = (val_actuala / val_totala * 100.0) if val_totala > 0 else 0.0
+    if tinta_pct <= 0:
+        return pond_act, 0.0, 0.0, f"{pond_act:.1f}%"
+    val_tinta_eur = val_totala * (tinta_pct / 100.0)
+    lipsa_eur = max(0.0, val_tinta_eur - val_actuala)
+    if pond_act >= tinta_pct:
+        eticheta = f"✅ {pond_act:.1f}% / {tinta_pct:.0f}%"
+    else:
+        eticheta = f"{pond_act:.1f}% / {tinta_pct:.0f}% (-{lipsa_eur:.0f}€)"
+    return pond_act, tinta_pct, lipsa_eur, eticheta
+
 def _fmt_actiuni_txt(v):
     if pd.isna(v) or not isinstance(v, (int, float)):
         return "—"
@@ -83,6 +119,11 @@ def afiseaza_tabel_interactiv(df_in, key_tbl):
             return "color: #f87171; font-weight: 600;"
         return ""
 
+    def _style_pondere(val):
+        if isinstance(val, str) and val.startswith("✅"):
+            return "color: #4ade80; font-weight: 700;"
+        return "color: #93c5fd;"
+
     styler = (
         df_disp.style
         .format({
@@ -96,6 +137,7 @@ def afiseaza_tabel_interactiv(df_in, key_tbl):
             "vs Preț Mediu %": "{:+.2f}%",
         }, na_rep="—")
         .map(_style_pos_neg, subset=["Profit / Pierdere", "vs SMA 200 %", "vs Preț Mediu %"])
+        .map(_style_pondere, subset=["Pondere %"])
     )
 
     event = st.dataframe(
@@ -114,7 +156,7 @@ def afiseaza_tabel_interactiv(df_in, key_tbl):
             "Mon.": st.column_config.TextColumn("MON.", width="small"),
             "Investit EUR (Real)": st.column_config.NumberColumn("INVESTIT (€)", width="small"),
             "Valoare EUR (Real)": st.column_config.NumberColumn("VALOARE (€)", width="small"),
-            "Pondere %": st.column_config.ProgressColumn("PONDERE %", format="%.1f%%", min_value=0, max_value=30, width="small"),
+            "Pondere %": st.column_config.TextColumn("PONDERE (ACT / ȚINTĂ)", width="medium"),
             "Profit / Pierdere": st.column_config.NumberColumn("PROFIT / PIERDERE", width="small"),
             "RSI (14)": st.column_config.NumberColumn("RSI (14)", width="small"),
             "vs SMA 200 %": st.column_config.NumberColumn("VS SMA 200 %", width="small"),
@@ -127,7 +169,6 @@ def afiseaza_tabel_interactiv(df_in, key_tbl):
     if rows_sel:
         return str(df_disp.iloc[rows_sel[0]]["Tiker"]).strip()
     return ""
-
 @st.fragment(run_every="60s")
 def panou_recomandat():
     df_rec, df_port, data_start, surse_live = incarca_date_portofoliu()
@@ -243,7 +284,6 @@ def panou_recomandat():
         if pd.isna(r_row["Acțiuni deținute"]):
             ext.at[idx_r, "Acțiuni deținute"] = 0.0
 
-    ext["Pondere %"] = (ext["Valoare EUR (Real)"] / val_t * 100.0).round(2) if val_t > 0 else 0.0
     tiker_activ = ""
 
     if mod_rec == "unit":
@@ -262,7 +302,7 @@ def panou_recomandat():
                     "Mon.": "EUR",
                     "Investit EUR (Real)": round(sub_p["Investit EUR (Real)"].sum(), 2),
                     "Valoare EUR (Real)": val_plan,
-                    "Pondere %": round((val_plan / val_t * 100.0), 2) if val_t > 0 else 0.0,
+                    "Pondere %": "",
                     "Profit / Pierdere": round(sub_p["Profit / Pierdere"].sum(), 2),
                     "RSI (14)": round(sub_p["RSI (14)"].mean(), 1) if sub_p["RSI (14)"].notna().any() else None,
                     "vs SMA 200 %": round(sub_p["vs SMA 200 %"].mean(), 2) if sub_p["vs SMA 200 %"].notna().any() else None,
@@ -272,6 +312,17 @@ def panou_recomandat():
                 })
         ext_unit = pd.concat([pd.DataFrame(randuri_unite), ext[~(mask_p1 | mask_p2)]], ignore_index=True)
 
+        atinse = []
+        etichete_pond = []
+        for _, r in ext_unit.iterrows():
+            p_act, p_tinta, lipsa_e, et = _calc_info_pondere(r["Tiker"], float(r["Valoare EUR (Real)"] or 0.0), val_t)
+            etichete_pond.append(et)
+            if p_tinta > 0 and p_act >= p_tinta:
+                atinse.append(f"**{r['Tiker']}** ({p_act:.1f}% / {p_tinta:.0f}%)")
+        ext_unit["Pondere %"] = etichete_pond
+
+        if atinse:
+            st.success(f"🎯 Pondere țintă atinsă pentru: {', '.join(atinse)}")
         st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții <small style='color:#94a3b8;font-size:0.78rem;'>(Bifează rândul din stânga pentru detalii instant)</small></h4>", unsafe_allow_html=True)
         ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
 
@@ -393,6 +444,10 @@ def panou_recomandat():
 
     else:
         df_planuri = ext[ext["Plan XTB / Categorie"].str.startswith("Plan ")].copy()
+        df_planuri["Pondere %"] = [
+            _calc_info_pondere(r["Tiker"], float(r["Valoare EUR (Real)"] or 0.0), val_t)[3]
+            for _, r in df_planuri.iterrows()
+        ]
         st.markdown(f"<h4 style='margin:0.4rem 0;'>📋 Plan XTB Investiții — {len(df_planuri)} Poziții</h4>", unsafe_allow_html=True)
         df_planuri = aplica_filtre_tehnice(df_planuri, "f_plan")
 
