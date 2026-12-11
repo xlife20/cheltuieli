@@ -1,7 +1,6 @@
 from datetime import date
 import os
 import time
-import urllib.parse
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -35,9 +34,6 @@ table.stbl tr:nth-child(even) td { background: #161a20; }
 table.stbl tr:hover td { background: #212630 !important; }
 table.stbl th:first-child, table.stbl td:first-child { position: sticky; left: 0; background: #181c23; z-index: 2; border-right: 1px solid #262b34; font-weight: 700; color: #fff !important; }
 table.stbl thead th:first-child { background: #12151a !important; color: #facc15 !important; z-index: 5; }
-.tk-link { color: #60a5fa !important; text-decoration: none !important; font-weight: 700; display: inline-block; padding: 2px 7px; border-radius: 5px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.28); }
-.tk-link:hover { background: rgba(59,130,246,0.28); color: #ffffff !important; border-color: #60a5fa; }
-.tk-link-active { color: #12151a !important; background: #facc15 !important; border-color: #facc15 !important; }
 .num { text-align: right !important; font-variant-numeric: tabular-nums; display: block; }
 .pos { color: #4ade80 !important; font-weight: 600; }
 .neg { color: #f87171 !important; font-weight: 600; }
@@ -60,19 +56,11 @@ def _fmt_actiuni(v):
     txt = f"{int(val_r)}" if val_r == int(val_r) else f"{val_r:.2f}".rstrip("0").rstrip(".")
     return f"<span class='num'>{txt}</span>"
 
-def afiseaza_tabel_model2(df, fmt, tiker_activ="", clicabil=True):
+def afiseaza_tabel_model2(df, fmt):
     out = df.copy()
     col_color = {"Profit / Pierdere", "vs Preț Mediu %", "vs SMA 200 %", "Sumă Netă (€)"}
     for c in out.columns:
-        if c == "Tiker" and clicabil:
-            def _mk_link(tk):
-                tk_str = str(tk).strip()
-                cls = "tk-link tk-link-active" if tk_str == tiker_activ else "tk-link"
-                q_val = "" if tk_str == tiker_activ else urllib.parse.quote(tk_str)
-                href = f"?tk={q_val}" if q_val else "?"
-                return f"<a class='{cls}' href='{href}' target='_self' title='Click pentru detalii {tk_str}'>{tk_str}</a>"
-            out[c] = out[c].apply(_mk_link)
-        elif c == "Acțiuni deținute":
+        if c == "Acțiuni deținute":
             out[c] = out[c].apply(_fmt_actiuni)
         elif c == "Pondere %":
             out[c] = out[c].apply(
@@ -98,7 +86,7 @@ def afiseaza_tabel_model2(df, fmt, tiker_activ="", clicabil=True):
 
 @st.fragment(run_every="60s")
 def panou_recomandat():
-    tiker_activ = str(st.query_params.get("tk", "")).strip()
+    tiker_activ = st.session_state.setdefault("tiker_activ_rec", "")
     df_rec, df_port, data_start, surse_live = incarca_date_portofoliu()
     azi = date.today()
     ani, luni, zile = azi.year - data_start.year, azi.month - data_start.month, azi.day - data_start.day
@@ -157,7 +145,6 @@ def panou_recomandat():
             st.success(st_txt)
         else:
             st.error(st_txt)
-
     cols_std = (
         "Tiker", "ISIN", "Instrument / Companie", "Acțiuni deținute",
         "Mon.", "Investit EUR (Real)", "Valoare EUR (Real)", "Pondere %",
@@ -246,7 +233,7 @@ def panou_recomandat():
                 })
         ext_unit = pd.concat([pd.DataFrame(randuri_unite), ext[~(mask_p1 | mask_p2)]], ignore_index=True)
 
-        st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții <small style='color:#94a3b8;font-size:0.78rem;'>(Click pe tiker pentru dividende și achiziții)</small></h4>", unsafe_allow_html=True)
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții</h4>", unsafe_allow_html=True)
         ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
 
         c_search, c_plan, c_edit, c_exp = st.columns((1.15, 1.35, 1.25, 1.25))
@@ -360,10 +347,11 @@ def panou_recomandat():
                 | ext_unit["ISIN"].str.lower().str.contains(q, na=False)
             ]
 
+        df_curent_afis = ext_unit
         if ext_unit.empty:
             st.info("Nicio poziție nu îndeplinește criteriile selectate.")
         else:
-            afiseaza_tabel_model2(ext_unit[list(cols_std)], fmt_std, tiker_activ=tiker_activ, clicabil=True)
+            afiseaza_tabel_model2(ext_unit[list(cols_std)], fmt_std)
 
     else:
         df_planuri = ext[ext["Plan XTB / Categorie"].str.startswith("Plan ")].copy()
@@ -379,18 +367,33 @@ def panou_recomandat():
                 st.rerun(scope="fragment")
 
         df_planuri = filtreaza_text(df_planuri, q_plan, "Instrument / Companie", "Plan XTB / Categorie")
+        df_curent_afis = df_planuri
         if df_planuri.empty:
             st.info("Nicio poziție din planuri nu îndeplinește criteriile selectate.")
         else:
-            afiseaza_tabel_model2(df_planuri[list(cols_std)], fmt_std, tiker_activ=tiker_activ, clicabil=True)
+            afiseaza_tabel_model2(df_planuri[list(cols_std)], fmt_std)
+
+    tikere_bara = df_curent_afis["Tiker"].dropna().tolist()
+    if tikere_bara:
+        st.caption("🔍 Click pe un tiker pentru a vedea instant dividendele nete și achizițiile (fără refresh):")
+        cols_btn = st.columns(min(len(tikere_bara), 8))
+        for idx_b, tk_b in enumerate(tikere_bara):
+            este_sel = (tk_b == tiker_activ)
+            if cols_btn[idx_b % 8].button(
+                f"{'🟡 ' if este_sel else ''}{tk_b}",
+                key=f"sel_tk_btn_{idx_b}_{tk_b}",
+                use_container_width=True
+            ):
+                st.session_state.tiker_activ_rec = "" if este_sel else tk_b
+                st.rerun(scope="fragment")
 
     if tiker_activ:
         st.divider()
         hdr_det, btn_cls_det = st.columns((4.2, 0.8))
         hdr_det.markdown(f"<h4 style='margin:0.2rem 0;'>🔍 Detalii pentru <span style='color:#facc15;'>{tiker_activ}</span></h4>", unsafe_allow_html=True)
         if btn_cls_det.button("✖ Închide", key="btn_close_det", use_container_width=True):
-            st.query_params.clear()
-            st.rerun()
+            st.session_state.tiker_activ_rec = ""
+            st.rerun(scope="fragment")
 
         if tiker_activ == "PLAN 1":
             sub_sel = df_rec[df_rec["Plan XTB / Categorie"].str.startswith("Plan 1")]
@@ -410,7 +413,7 @@ def panou_recomandat():
         col_div_st, col_ach_dr = st.columns(2)
 
         with col_div_st:
-            st.markdown(f"**💵 Dividende încasate — `{tiker_activ}`**")
+            st.markdown(f"**💵 Dividende încasate (Net) — `{tiker_activ}`**")
             if os.path.exists("cash_operations.csv"):
                 dfc = pd.read_csv("cash_operations.csv").fillna("")
                 dfc["Suma"] = pd.to_numeric(dfc["Suma"], errors="coerce").fillna(0.0)
@@ -424,13 +427,24 @@ def panou_recomandat():
                     if len(cuvant_cheie) >= 4:
                         mask_t = mask_t | sim_low.str.contains(cuvant_cheie, regex=False, na=False)
 
-                mask_d = dfc["Tip"].astype(str).str.upper().str.contains("DIVID|WITHHOLDING", na=False)
-                df_d_t = dfc[mask_t & mask_d].copy()
-                if not df_d_t.empty:
-                    df_d_afis = df_d_t[["Data", "Simbol", "Tip", "Suma"]].rename(columns={"Suma": "Sumă Netă (€)"})
-                    tot_d_t = df_d_afis["Sumă Netă (€)"].sum()
-                    st.caption(f"Total net încasat: **{tot_d_t:+.2f} €**")
-                    afiseaza_tabel_model2(df_d_afis, {"Sumă Netă (€)": "{:+.2f} €"}, clicabil=False)
+                tip_up = dfc["Tip"].astype(str).str.upper()
+                df_d_tot = dfc[mask_t & tip_up.str.contains("DIVID|WITHHOLDING", na=False)].copy()
+                if not df_d_tot.empty:
+                    brut_val = float(df_d_tot[df_d_tot["Suma"] > 0]["Suma"].sum())
+                    taxa_val = float(df_d_tot[df_d_tot["Suma"] < 0]["Suma"].sum())
+                    net_val = brut_val + taxa_val
+
+                    df_d_tot["Zi"] = df_d_tot["Data"].astype(str).str[:10]
+                    df_net_zi = (
+                        df_d_tot.groupby(["Zi", "Simbol"], as_index=False)["Suma"]
+                        .sum()
+                        .rename(columns={"Zi": "Data", "Suma": "Sumă Netă (€)"})
+                        .sort_values("Data", ascending=False)
+                    )
+                    df_net_zi = df_net_zi[df_net_zi["Sumă Netă (€)"] != 0]
+
+                    st.caption(f"Brut: **{brut_val:+.2f} €** | Taxă: **{taxa_val:+.2f} €** | **Total Net Încasat: {net_val:+.2f} €**")
+                    afiseaza_tabel_model2(df_net_zi, {"Sumă Netă (€)": "{:+.2f} €"})
                 else:
                     st.info(f"Nu există dividende înregistrate în cash_operations.csv pentru {tiker_activ}.")
             else:
@@ -460,10 +474,10 @@ def panou_recomandat():
                         "Preț Orig.": "{:.2f}",
                         "Preț EUR": "{:.2f} €",
                         "Total EUR": "{:.2f} €"
-                    }, clicabil=False)
+                    })
                 else:
-                    st.info(f"Nu s-au găsit achiziții pentru {tiker_activ}. Re-importă o dată raportul XTB.")
+                    st.info(f"Nu s-au găsit achiziții pentru {tiker_activ}.")
             else:
-                st.info("Re-importă o dată raportul XTB din pagina principală pentru a genera istoricul achizițiilor.")
+                st.info("Fișierul tranzactii_xtb.csv nu este disponibil.")
 
 panou_recomandat()
