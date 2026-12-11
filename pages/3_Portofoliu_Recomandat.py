@@ -4,6 +4,39 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+st.set_page_config(page_title="Portofoliu Recomandat", layout="wide")
+
+st.markdown("""<style>
+[data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu { display: none !important; }
+.stApp { background: #13161b !important; color: #f1f5f9 !important; }
+.block-container { padding: 0.8rem 1.2rem 1rem !important; max-width: 100% !important; }
+h1, h2, h3, h4, p, span, label { color: #f1f5f9; }
+hr { margin: 0.6rem 0 !important; border-color: #262b34 !important; }
+[data-stale="true"], .stApp [data-stale="true"], [data-testid="stAppViewBlockContainer"], div[data-testid="stVerticalBlock"] { opacity: 1 !important; transition: none !important; }
+[data-testid="stStatusWidget"] { display: none !important; }
+
+.kpi { border: 1px solid #262b34; border-radius: 10px; padding: 8px 14px; background: #181c23; height: 70px; display: flex; flex-direction: column; justify-content: center; }
+.pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(34,197,94,0.14); color: #4ade80 !important; border: 1px solid rgba(34,197,94,0.3); padding: 3px 10px; border-radius: 14px; font-size: 0.8rem; font-weight: 600; width: 100%; margin-top: 2px; white-space: nowrap; }
+.timer-pill { display: inline-flex; align-items: center; justify-content: center; background: rgba(37,99,235,0.18); color: #60a5fa !important; border: 1px solid rgba(59,130,246,0.35); padding: 3px 10px; border-radius: 14px; font-size: 0.78rem; font-weight: 600; width: 100%; margin-top: 4px; white-space: nowrap; }
+
+div.stButton > button { background: #181c23 !important; color: #e2e8f0 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; font-weight: 600 !important; padding: 0.35rem 0.75rem !important; }
+div.stButton > button:hover { background: #20252f !important; border-color: #3b82f6 !important; color: #fff !important; }
+div.stButton > button[kind="primary"] { background: #dc2626 !important; border-color: #ef4444 !important; color: #ffffff !important; }
+div[data-testid="stTextInput"] input { background: #181c23 !important; color: #f1f5f9 !important; border: 1px solid #2c323d !important; border-radius: 8px !important; padding: 0.35rem 0.65rem !important; font-size: 0.85rem !important; }
+
+.tbl-box { width: 100%; max-height: 64vh; overflow: auto; border: 1px solid #262b34; border-radius: 10px; background: #181c23; margin-bottom: 0.8rem; }
+table.stbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: clamp(0.74rem, 0.85vw, 0.85rem); }
+table.stbl thead th { position: sticky; top: 0; z-index: 4; background: #12151a !important; color: #facc15 !important; font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 9px 10px; border-bottom: 1px solid #2e3440 !important; white-space: nowrap; text-align: left; }
+table.stbl td { padding: 7px 10px; border-bottom: 1px solid #222730 !important; white-space: nowrap; color: #e2e8f0 !important; }
+table.stbl tr:nth-child(even) td { background: #161a20; }
+table.stbl tr:hover td { background: #212630 !important; }
+table.stbl th:first-child, table.stbl td:first-child { position: sticky; left: 0; background: #181c23; z-index: 2; border-right: 1px solid #262b34; font-weight: 700; color: #fff !important; }
+table.stbl thead th:first-child { background: #12151a !important; color: #facc15 !important; z-index: 5; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; display: block; }
+.pos { color: #4ade80 !important; font-weight: 600; }
+.neg { color: #f87171 !important; font-weight: 600; }
+</style>""", unsafe_allow_html=True)
+
 from extras import (
     filtreaza_text,
     incarca_date_portofoliu,
