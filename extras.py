@@ -218,7 +218,7 @@ def _rezolva_isin_sau_tiker(cod_input):
                     nume_rez = str(item["name"]).strip().title()
                 if este_isin and not tiker_rez and item.get("ticker"):
                     tk_fg = str(item["ticker"]).strip().upper()
-                    ex_fg = str(item["exchCode", ""]).strip().upper()
+                    ex_fg = str(item.get("exchCode", "")).strip().upper()
                     rev_map = {"GR": ".DE", "GY": ".DE", "LN": ".L", "SM": ".MC", "IM": ".MI"}
                     tiker_rez = tk_fg + rev_map.get(ex_fg, "")
     except Exception:
@@ -442,14 +442,14 @@ def _extrage_cash_operations(tabele):
             continue
         for hdr in range(len(raw)):
             linie_txt = " ".join(str(x).lower() for x in raw.iloc[hdr].values)
-            if "type" in linie_txt and "time" in linie_txt and "amount" in linie_txt and "ticker" not in linie_txt:
+            if "type" in linie_txt and "time" in linie_txt and "amount" in linie_txt and "volume" not in linie_txt:
                 sub = raw.iloc[hdr + 1:].copy()
                 sub.columns = [str(c).strip() for c in raw.iloc[hdr].values]
                 col = lambda chei: next((c for c in sub.columns if any(k in c.lower() for k in chei)), None)
 
                 c_typ = col(("type", "tipo"))
                 c_tm = col(("time", "fecha", "hora", "data"))
-                c_sym = col(("symbol", "instrument", "símbolo"))
+                c_sym = col(("ticker", "symbol", "instrument", "símbolo"))
                 c_amt = col(("amount", "importe", "suma"))
                 if not (c_typ and c_tm and c_amt):
                     continue
