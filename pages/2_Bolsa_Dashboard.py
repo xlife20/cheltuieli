@@ -111,6 +111,53 @@ def clasifica_activ(row):
 
 @st.cache_data(ttl=60)
 def load_portfolio():
+    if not os.path.exists("portofoliu_baza.csv"):
+        return pd.DataFrame()
+
+    df = pd.read_csv("portofoliu_baza.csv")
+    for col in ["Acțiuni", "Preț mediu", "RSI (14)", "vs SMA 200 %", "Preț curent", "Valoare investită", "Valoare piață", "Divid. / an (Est.)"]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
+
+    df["Categorie"] = df.apply(clasifica_activ, axis=1)
+
+    lista_tikere = df["Tiker"].dropna().unique().tolist() + ["EURUSD=X", "EURGBP=X"]
+    preturi_live = {}
+    try:
+        data_live = yf.download(lista_tikere, period="2d", interval="1h", progress=False, group_by="ticker")
+        for t in lista_tikere:
+            if t in data_live and not data_live[t]["Close"].dropna().empty:
+                preturi_live[t] = float(data_live[t]["Close"].dropna().iloc[-1])
+    except Exception:
+        pass
+
+    eur_usd = preturi_live.get("EURUSD=X", 1.0775)
+    eur_gbp = preturi_live.get("EURGBP=X", 0.8550)
+
+    def actualizeaza_rand(row):
+        t = str(row["Tiker"]).strip()
+        qty = float(row["Acțiuni"])
+        p_curent = preturi_live.get(t, float(row["Preț curent"]))
+
+        if t.endswith((".DE", ".MC", ".MI")):
+            val_eur = qty * p_curent
+        elif t.endswith(".L"):
+            if t in ["BATS.L", "ABF.L"]:
+                p_gbp = p_curent / 100.0 if p_curent > 200 else p_curent
+                val_eur = (qty * p_gbp) / eur_gbp
+            else:
+                val_eur = (qty * p_curent) / eur_usd
+        else:
+            val_eur = (qty * p_curent) / eur_usd
+
+        inv_eur = float(row["Valoare investită"])
+        profit_eur = val_eur - inv_eur
+        rand_pct = (profit_eur / inv_eur * 100) if inv_eur > 0 else 0.0
+        return pd.Series([round(p_curent, 4), round(val_eur, 2), round(profit_eur, 2), round(rand_pct, 2)])
+
+    df[["Preț curent", "Valoare piață", "Profit Real (€)", "Randament Real %"]] = df.apply(actualizeaza_rand, axis=1)
+    return df
+
     if os.path.exists("portofoliu_baza.csv"):
         df = pd.read_csv("portofoliu_baza.csv")
         for col in ["Acțiuni", "Preț mediu", "RSI (14)", "vs SMA 200 %", "Preț curent", "Valoare investită", "Valoare piață", "Divid. / an (Est.)"]:
