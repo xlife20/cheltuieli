@@ -55,6 +55,8 @@ table.stbl tr:hover td:first-child { background: #212630 !important; }
 .neg { color: #f87171 !important; font-weight: 600; }
 </style>""", unsafe_allow_html=True)
 
+TIKERE_LSE_USD = {"ISLN.L", "EGLN.L", "SGLD.L", "COPX.L"}
+
 def afiseaza_tabel(df, fmt):
     out = df.copy()
     col_color = {"Profit / Pierdere", "Rand. %", "vs Preț Mediu %", "vs SMA 200 %"}
@@ -120,7 +122,8 @@ def _pret_tradingview(tiker):
 @st.cache_data(ttl=58, show_spinner=False)
 def preia_cotatii_live(tikere):
     preturi, surse = {}, {}
-    for t in tikere:
+    lista_ext = list(tikere) + ["EURUSD=X", "EURGBP=X"]
+    for t in lista_ext:
         t_clean = t.replace(".US", "")
         val = None
         if yf is not None:
@@ -131,15 +134,16 @@ def preia_cotatii_live(tikere):
                     val = float(p)
                     if t_clean.endswith(".L") and val > 500:
                         val = val / 100.0
-                    surse[t] = "YF"
+                    if not t.endswith("=X"):
+                        surse[t] = "YF"
             except Exception:
                 val = None
-        if val is None:
+        if val is None and not t.endswith("=X"):
             val = _pret_tradingview(t_clean)
             if val is not None:
                 surse[t] = "TV"
         if val is not None and val > 0:
-            preturi[t] = round(val, 4)
+            preturi[t] = round(val, 5 if t.endswith("=X") else 4)
     return preturi, surse
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -163,7 +167,14 @@ def _cauta_sugestii_yf(query_txt):
                     continue
                 nume = str(item.get("longname") or item.get("shortname") or sym).strip()
                 isin = str(item.get("isin") or "").strip().upper()
-                mon = "EUR" if sym.endswith((".DE", ".MC", ".MI", ".PA", ".AS")) else ("GBP" if sym.endswith(".L") else "USD")
+                if sym in TIKERE_LSE_USD:
+                    mon = "USD"
+                elif sym.endswith((".DE", ".MC", ".MI", ".PA", ".AS")):
+                    mon = "EUR"
+                elif sym.endswith(".L"):
+                    mon = "GBP"
+                else:
+                    mon = "USD"
                 eticheta = f"{sym} | {isin if isin else 'ISIN auto'} — {nume} ({mon})"
                 sugestii.append({"eticheta": eticheta, "tiker": sym, "isin": isin or None, "nume": nume, "mon": mon})
     except Exception:
@@ -207,15 +218,23 @@ def _rezolva_isin_sau_tiker(cod_input):
                     nume_rez = str(item["name"]).strip().title()
                 if este_isin and not tiker_rez and item.get("ticker"):
                     tk_fg = str(item["ticker"]).strip().upper()
-                    ex_fg = str(item.get("exchCode", "")).strip().upper()
+                    ex_fg = str(item["exchCode", ""]).strip().upper()
                     rev_map = {"GR": ".DE", "GY": ".DE", "LN": ".L", "SM": ".MC", "IM": ".MI"}
                     tiker_rez = tk_fg + rev_map.get(ex_fg, "")
     except Exception:
         pass
 
     tk_final = (tiker_rez or cod).replace(".US", "")
-    mon_auto = "EUR" if tk_final.endswith((".DE", ".MC", ".MI", ".PA", ".AS")) else ("GBP" if tk_final.endswith(".L") else "USD")
-    if yf is not None:
+    if tk_final in TIKERE_LSE_USD:
+        mon_auto = "USD"
+    elif tk_final.endswith((".DE", ".MC", ".MI", ".PA", ".AS")):
+        mon_auto = "EUR"
+    elif tk_final.endswith(".L"):
+        mon_auto = "GBP"
+    else:
+        mon_auto = "USD"
+
+    if yf is not None and tk_final not in TIKERE_LSE_USD:
         try:
             cur_yf = yf.Ticker(tk_final).fast_info.get("currency")
             if cur_yf and str(cur_yf).upper() in ("EUR", "USD", "GBP"):
@@ -377,6 +396,15 @@ def salveaza_csv_pe_github(nume_fisier, df):
     except Exception as e:
         return False, f"Eroare conexiune GitHub: {e}"
 
+def _detecteaza_moneda_tiker(tiker_xtb, mon_default="USD"):
+    if tiker_xtb in TIKERE_LSE_USD:
+        return "USD"
+    if tiker_xtb.endswith((".DE", ".MC", ".MI", ".PA", ".AS")):
+        return "EUR"
+    if tiker_xtb.endswith(".L"):
+        return "GBP"
+    return mon_default
+
 def incarca_date_portofoliu():
     df_rec = pd.read_csv(BASE_DIR / "recomandate.csv")
     df_port = pd.read_csv(BASE_DIR / "portofoliu_baza.csv")
@@ -394,79 +422,83 @@ def incarca_date_portofoliu():
             if any(x in foaie.lower() for x in ("closed", "cerrad", "cash", "efectivo")):
                 continue
 
-            hdr = next((i for i in range(min(60, len(raw))) if "ticker" in " ".join(str(x).lower() for x in raw.iloc[i].values) and "volume" in " ".join(str(x).lower() for x in raw.iloc[i].values)), None)
-            if hdr is None:
-                continue
+            for hdr in range(len(raw)):
+                linie_txt = " ".join(str(x).lower() for x in raw.iloc[hdr].values)
+                if "ticker" in linie_txt and "volume" in linie_txt and "open price" in linie_txt:
+                    sub = raw.iloc[hdr + 1:].copy()
+                    sub.columns = [str(c).strip() for c in raw.iloc[hdr].values]
+                    col = lambda chei: next((c for c in sub.columns if any(k in c.lower() for k in chei)), None)
 
-            sub = raw.iloc[hdr + 1:].copy()
-            sub.columns = [str(c).strip() for c in raw.iloc[hdr].values]
-            col = lambda chei: next((c for c in sub.columns if any(k in c.lower() for k in chei)), None)
+                    c_sym = col(("ticker", "symbol", "símbolo", "tiker"))
+                    c_typ = col(("type", "tipo"))
+                    c_dt = col(("open time", "hora", "fecha", "data"))
+                    c_val = col(("value", "market", "mercado"))
+                    c_pr = col(("net profit", "profit", "beneficio"))
+                    c_vol = col(("volume", "volumen"))
+                    c_op = col(("open price", "precio apertura"))
+                    c_cur = col(("currency", "moneda", "divisa"))
 
-            c_sym = col(("ticker", "symbol", "símbolo", "tiker"))
-            c_typ = col(("type", "tipo"))
-            c_dt = col(("open time", "hora", "fecha", "data"))
-            c_val = col(("value", "market", "mercado"))
-            c_pr = col(("net profit", "profit", "beneficio"))
-            c_vol = col(("volume", "volumen"))
-            c_op = col(("open price", "precio apertura"))
-            c_cur = col(("currency", "moneda", "divisa"))
-
-            if not c_sym:
-                continue
-
-            if c_dt:
-                dt = [d.date() for d in pd.to_datetime(sub[c_dt], dayfirst=True, errors="coerce").dropna() if date(2015, 1, 1) <= d.date() <= date.today()]
-                if dt:
-                    data_start = min(data_start, min(dt))
-
-            mon_foaie = "EUR" if "eur" in foaie.lower() else ("GBP" if "gbp" in foaie.lower() else "USD")
-            num_val = lambda val: pd.to_numeric(str(val).replace("€", "").replace("$", "").replace("£", "").replace(",", ".").strip(), errors="coerce") if pd.notna(val) else None
-
-            for _, r in sub.iterrows():
-                if c_typ:
-                    tip_row = str(r.get(c_typ, "")).strip().upper()
-                    if tip_row not in ("BUY", "SELL"):
+                    if not c_sym:
                         continue
 
-                raw_sym = str(r.get(c_sym, "")).strip().upper()
-                if not raw_sym or raw_sym in ("NAN", "NONE", "TOTAL") or "CVR" in raw_sym or ("." not in raw_sym and len(raw_sym) >= 12):
-                    continue
+                    if c_dt:
+                        dt = [d.date() for d in pd.to_datetime(sub[c_dt], dayfirst=True, errors="coerce").dropna() if date(2015, 1, 1) <= d.date() <= date.today()]
+                        if dt:
+                            data_start = min(data_start, min(dt))
 
-                baza = raw_sym.partition(".")[0]
-                tiker_xtb = raw_sym.replace(".PL", ".DE").replace(".ES", ".MC").replace(".IT", ".MI").replace(".US", "")
-                if tiker_xtb.endswith(".UK"):
-                    tiker_xtb = tiker_xtb[:-3] + ".L"
+                    mon_foaie = "EUR" if "eur" in foaie.lower() else ("GBP" if "gbp" in foaie.lower() else "USD")
+                    num_val = lambda val: pd.to_numeric(str(val).replace("€", "").replace("$", "").replace("£", "").replace(",", ".").strip(), errors="coerce") if pd.notna(val) else None
 
-                d = upd.setdefault(baza, {
-                    "tiker": tiker_xtb, "mon": mon_foaie,
-                    "inv": 0.0, "val": 0.0, "pr": 0.0, "vol": 0.0, "cost_tot": 0.0,
-                    "fi": False, "fv": False, "fp": False
-                })
-                if c_cur and pd.notna(r.get(c_cur)):
-                    m_txt = str(r.get(c_cur)).strip().upper()
-                    if m_txt in ("EUR", "USD", "GBP"):
-                        d["mon"] = m_txt
+                    for _, r in sub.iterrows():
+                        primul_cel = str(r.iloc[0]).strip().lower()
+                        if primul_cel in ("account number", "closed positions", "cash operations", "total"):
+                            break
 
-                v_vol = num_val(r.get(c_vol)) if c_vol else None
-                v_op = num_val(r.get(c_op)) if c_op else None
-                v_val = num_val(r.get(c_val)) if c_val else None
-                v_pr = num_val(r.get(c_pr)) if c_pr else None
+                        if c_typ:
+                            tip_row = str(r.get(c_typ, "")).strip().upper()
+                            if tip_row not in ("BUY", "SELL"):
+                                continue
 
-                if pd.notna(v_vol):
-                    d["vol"] += float(v_vol)
-                    if pd.notna(v_op):
-                        d["cost_tot"] += float(v_vol) * float(v_op)
-                if pd.notna(v_val):
-                    d["val"] += float(v_val)
-                    d["fv"] = True
-                if pd.notna(v_pr):
-                    d["pr"] += float(v_pr)
-                    d["fp"] = True
-                if pd.notna(v_val) and pd.notna(v_pr):
-                    d["inv"] += float(v_val) - float(v_pr)
-                    d["fi"] = True
+                        raw_sym = str(r.get(c_sym, "")).strip().upper()
+                        if not raw_sym or raw_sym in ("NAN", "NONE", "TOTAL") or "CVR" in raw_sym or ("." not in raw_sym and len(raw_sym) >= 12):
+                            continue
+
+                        baza = raw_sym.partition(".")[0]
+                        tiker_xtb = raw_sym.replace(".PL", ".DE").replace(".ES", ".MC").replace(".IT", ".MI").replace(".US", "")
+                        if tiker_xtb.endswith(".UK"):
+                            tiker_xtb = tiker_xtb[:-3] + ".L"
+
+                        mon_detectata = _detecteaza_moneda_tiker(tiker_xtb, mon_foaie)
+                        d = upd.setdefault(baza, {
+                            "tiker": tiker_xtb, "mon": mon_detectata,
+                            "inv": 0.0, "val": 0.0, "pr": 0.0, "vol": 0.0, "cost_tot": 0.0,
+                            "fi": False, "fv": False, "fp": False
+                        })
+                        if c_cur and pd.notna(r.get(c_cur)):
+                            m_txt = str(r.get(c_cur)).strip().upper()
+                            if m_txt in ("EUR", "USD", "GBP") and tiker_xtb not in TIKERE_LSE_USD:
+                                d["mon"] = m_txt
+
+                        v_vol = num_val(r.get(c_vol)) if c_vol else None
+                        v_op = num_val(r.get(c_op)) if c_op else None
+                        v_val = num_val(r.get(c_val)) if c_val else None
+                        v_pr = num_val(r.get(c_pr)) if c_pr else None
+
+                        if pd.notna(v_vol):
+                            d["vol"] += float(v_vol)
+                            if pd.notna(v_op):
+                                d["cost_tot"] += float(v_vol) * float(v_op)
+                        if pd.notna(v_val):
+                            d["val"] += float(v_val)
+                            d["fv"] = True
+                        if pd.notna(v_pr):
+                            d["pr"] += float(v_pr)
+                            d["fp"] = True
+                        if pd.notna(v_val) and pd.notna(v_pr):
+                            d["inv"] += float(v_val) - float(v_pr)
+                            d["fi"] = True
+
         noi_port = []
-
         for baza, d in upd.items():
             p_med = round(d["cost_tot"] / d["vol"], 4) if d["vol"] > 0 and d["cost_tot"] > 0 else 0.0
             if baza in map_rec:
@@ -480,6 +512,7 @@ def incarca_date_portofoliu():
 
             if baza in map_port:
                 idx = df_port["Tiker"] == map_port[baza]
+                df_port.loc[idx, "Mon."] = d["mon"]
                 if d["fi"]:
                     df_port.loc[idx, "Valoare investită"] = round(d["inv"], 2)
                 if d["fv"]:
@@ -539,20 +572,26 @@ def incarca_date_portofoliu():
             if lipsa_isin and meta["isin"]:
                 df_rec.at[i, "ISIN"] = meta["isin"]
 
-    toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"])).union({"EURUSD=X", "EURGBP=X"})))
+    toate_tikere = tuple(sorted(set(df_rec["Tiker"]).union(set(df_port["Tiker"]))))
     preturi_live, surse_live = preia_cotatii_live(toate_tikere)
+
     eur_usd = preturi_live.get("EURUSD=X", 1.0775)
-    eur_gbp = preturi_live.get("EURGBP=X", 0.8550)
-    fx_live = {"EUR": 1.0, "USD": 1.0 / eur_usd, "GBP": 1.0 / eur_gbp}
+    eur_gbp = preturi_live.get("EURGBP=X", 0.8350)
+    fx_live = {
+        "EUR": 1.0,
+        "USD": (1.0 / eur_usd) * 0.995,
+        "GBP": (1.0 / eur_gbp) * 0.995,
+    }
 
     for i, r in df_port.iterrows():
-        t = r["Tiker"]
+        t = str(r["Tiker"]).strip()
+        mon = _detecteaza_moneda_tiker(t, str(r["Mon."]).strip().upper())
+        df_port.at[i, "Mon."] = mon
         if t in preturi_live:
             p_nou = preturi_live[t]
             df_port.at[i, "Preț curent"] = p_nou
             act = float(r["Acțiuni"])
             inv = float(r["Valoare investită"])
-            mon = r["Mon."]
             val_noua = round(act * p_nou * fx_live.get(mon, 1.0), 2)
             if val_noua > 0:
                 df_port.at[i, "Valoare piață"] = val_noua
@@ -568,7 +607,6 @@ def incarca_date_portofoliu():
     tot_port = float(df_port["Valoare piață"].sum())
     if tot_port > 0:
         df_port["Pond. %"] = (df_port["Valoare piață"] / tot_port * 100.0).round(2)
-
     map_port_rows = df_port.set_index("Tiker").to_dict("index")
     for i, r in df_rec.iterrows():
         t = r["Tiker"]
@@ -576,18 +614,18 @@ def incarca_date_portofoliu():
             df_rec.at[i, "Preț Ref."] = preturi_live[t]
         if t in map_port_rows:
             pr_row = map_port_rows[t]
+            df_rec.at[i, "Mon."] = pr_row["Mon."]
             inv_port = float(pr_row["Valoare investită"] or 0.0)
             if inv_port == 0 and float(pr_row["Acțiuni"] or 0.0) > 0 and float(pr_row["Preț mediu"] or 0.0) > 0:
-                inv_port = round(float(pr_row["Acțiuni"]) * float(pr_row["Preț mediu"]) * fx_live.get(r["Mon."], 1.0), 2)
+                inv_port = round(float(pr_row["Acțiuni"]) * float(pr_row["Preț mediu"]) * fx_live.get(pr_row["Mon."], 1.0), 2)
                 df_port.loc[df_port["Tiker"] == t, "Valoare investită"] = inv_port
-            if float(r["Investit Real"] or 0.0) == 0 and inv_port > 0:
+            if inv_port > 0:
                 df_rec.at[i, "Investit Real"] = inv_port
             inv_final = float(df_rec.at[i, "Investit Real"] or 0.0)
             val_final = float(pr_row["Valoare piață"] or 0.0)
             if inv_final > 0 or val_final > 0:
                 df_rec.at[i, "Valoare Piață"] = val_final
                 df_rec.at[i, "Profit / Pierdere"] = round(val_final - inv_final, 2)
-
 
     if st.session_state.get("salveaza_gh_acum"):
         ok1, msg1 = salveaza_csv_pe_github("recomandate.csv", df_rec)
@@ -599,6 +637,7 @@ def incarca_date_portofoliu():
             st.session_state["imp_status"] = ("error", f"⚠️ Importat în sesiune, dar nesalvat pe GitHub: {msg1} / {msg2}")
 
     return df_rec, df_port, data_start, surse_live
+
 def filtreaza_text(df, q_raw, col_nume, col_extra):
     q = q_raw.strip().lower()
     if not q:
@@ -974,7 +1013,6 @@ def panou_live():
                         st.session_state["imp_status"] = ("error", f"⚠️ Eroare salvare GitHub: {msg_gh}")
                     st.rerun(scope="fragment")
 
-
         if q_rec:
             q = q_rec.strip().lower()
             ext_unit = ext_unit[
@@ -1042,3 +1080,4 @@ def panou_live():
             })
 
 panou_live()
+
