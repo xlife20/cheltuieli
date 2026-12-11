@@ -1,0 +1,763 @@
+Data,Luna,Tip,Simbol,Suma
+2025-02-11 12:53:53,2025-02,Deposit,,300.0
+2025-02-11 16:26:37,2025-02,Deposit,,30.0
+2025-02-11 16:26:39,2025-02,Stock purchase,Nvidia,-29.65
+2025-02-12 09:02:13,2025-02,Stock purchase,S&P US Dividend Aristocrats,-17.91
+2025-02-12 09:08:06,2025-02,Stock purchase,ABF,-23.12
+2025-02-12 14:34:57,2025-02,Stock purchase,Ford Motor,-17.77
+2025-02-13 09:06:43,2025-02,Stock purchase,BAT,-37.33
+2025-02-13 14:32:38,2025-02,Stamp duty,ABF,-0.12
+2025-02-14 14:45:16,2025-02,Stamp duty,BAT,-0.2
+2025-02-14 14:50:33,2025-02,Stock purchase,Intel,-11.95
+2025-02-18 12:28:26,2025-02,Deposit,,300.0
+2025-02-18 15:42:49,2025-02,Stock purchase,Merck,-19.77
+2025-02-18 15:48:40,2025-02,Stock purchase,Pepsi,-13.74
+2025-02-19 08:14:53,2025-02,Stock purchase,BAT,-36.4
+2025-02-19 09:44:55,2025-02,Subaccount transfer,,15.0
+2025-02-19 09:44:55,2025-02,Subaccount transfer,,-15.0
+2025-02-19 09:44:57,2025-02,Stock purchase,Core S&P 500,-7.37
+2025-02-19 09:44:57,2025-02,Stock purchase,NASDAQ 100,-7.42
+2025-02-20 14:17:52,2025-02,Stamp duty,BAT,-0.19
+2025-02-20 14:38:55,2025-02,Stock purchase,Walgreens Boots,-5.19
+2025-02-20 14:38:56,2025-02,Stock purchase,Walgreens Boots,-94.81
+2025-02-21 14:34:52,2025-02,Stock purchase,UnitedHealth,-19.98
+2025-02-21 15:30:23,2025-02,Close trade,Alibaba,-1.32
+2025-02-21 15:36:09,2025-02,Close trade,Alibaba,-1.12
+2025-02-21 16:04:00,2025-02,Stock purchase,C4 Therapeutics Inc,-11.58
+2025-02-25 08:19:58,2025-02,Stock purchase,Ethereum,-13.76
+2025-02-25 16:17:09,2025-02,Stock purchase,ABF,-22.41
+2025-02-26 08:13:57,2025-02,Subaccount transfer,,15.0
+2025-02-26 08:13:57,2025-02,Subaccount transfer,,-15.0
+2025-02-26 08:13:58,2025-02,Stock purchase,NASDAQ 100,-7.4
+2025-02-26 08:13:58,2025-02,Stock purchase,Core S&P 500,-7.38
+2025-02-26 16:20:06,2025-02,Stamp duty,ABF,-0.13
+2025-02-28 08:15:18,2025-02,Stock purchase,Ethereum,-12.08
+2025-03-03 10:38:01,2025-03,Withholding tax,Ford Motor,-0.17
+2025-03-03 10:38:01,2025-03,Dividend,Ford Motor,0.57
+2025-03-03 10:55:26,2025-03,Free funds interest,,0.35
+2025-03-03 10:55:27,2025-03,Free funds interest tax,,-0.07
+2025-03-04 17:17:06,2025-03,Stock purchase,Intel,-10.02
+2025-03-06 16:08:39,2025-03,Stock purchase,UGI Corporation,-30.42
+2025-03-06 20:58:43,2025-03,Stock purchase,Nvidia,-9.99
+2025-03-07 12:29:45,2025-03,Subaccount transfer,,15.0
+2025-03-07 12:29:45,2025-03,Subaccount transfer,,-15.0
+2025-03-07 12:29:47,2025-03,Stock purchase,Core S&P 500,-7.38
+2025-03-07 12:29:47,2025-03,Stock purchase,NASDAQ 100,-7.32
+2025-03-10 14:05:39,2025-03,Stock purchase,Crypto Leaders,-14.76
+2025-03-11 08:15:13,2025-03,Stock purchase,Ethereum,-21.06
+2025-03-11 14:26:45,2025-03,Stock purchase,Intel,-35.93
+2025-03-11 16:05:27,2025-03,Stock purchase,S&P US Dividend Aristocrats,-17.17
+2025-03-14 07:51:30,2025-03,Deposit,,73.0
+2025-03-14 15:12:56,2025-03,Stock purchase,Realty,-25.96
+2025-03-18 10:50:00,2025-03,Withholding tax,UnitedHealth,-0.03
+2025-03-18 10:50:00,2025-03,Dividend,UnitedHealth,0.09
+2025-03-20 13:53:00,2025-03,Stock purchase,LyondellBasell,-33.78
+2025-03-31 07:05:11,2025-03,Stock purchase,Ethereum,-20.0
+2025-03-31 09:36:03,2025-03,Withholding tax,Pepsi,-0.04
+2025-03-31 09:36:03,2025-03,Dividend,Pepsi,0.12
+2025-03-31 13:36:17,2025-03,Stock purchase,Pfizer,-23.05
+2025-04-01 09:12:03,2025-04,Dividend,S&P US Dividend Aristocrats,0.1
+2025-04-01 09:43:00,2025-04,Withholding tax,UGI Corporation,-0.1
+2025-04-01 09:43:00,2025-04,Dividend,UGI Corporation,0.34
+2025-04-02 09:41:26,2025-04,Dividend,Nvidia,0.0
+2025-04-02 09:41:45,2025-04,Dividend,Nvidia,0.0
+2025-04-03 17:38:35,2025-04,Deposit,,300.0
+2025-04-03 18:18:36,2025-04,Stock purchase,LyondellBasell,-29.22
+2025-04-03 19:37:14,2025-04,Stock purchase,Alexandria,-19.71
+2025-04-04 14:48:13,2025-04,Stock purchase,UGI Corporation,-28.41
+2025-04-04 14:57:01,2025-04,Stock purchase,Oxy,-18.32
+2025-04-04 14:58:54,2025-04,Stock purchase,Nike,-24.84
+2025-04-04 16:22:59,2025-04,Stock purchase,Nvidia,-17.23
+2025-04-06 17:59:26,2025-04,Free funds interest,,0.11
+2025-04-06 17:59:27,2025-04,Free funds interest tax,,-0.03
+2025-04-07 09:59:01,2025-04,Withholding tax,Merck,-0.05
+2025-04-07 09:59:01,2025-04,Dividend,Merck,0.18
+2025-04-15 09:00:22,2025-04,Withholding tax,Realty,-0.04
+2025-04-15 09:00:22,2025-04,Dividend,Realty,0.12
+2025-04-30 09:35:37,2025-04,Stock purchase,S&P US Dividend Aristocrats,-15.93
+2025-05-02 19:30:16,2025-05,Stock purchase,UnitedHealth,-16.18
+2025-05-02 19:31:11,2025-05,Stock purchase,Alexandria,-16.59
+2025-05-02 19:33:54,2025-05,Stock purchase,C4 Therapeutics Inc,-10.95
+2025-05-04 12:11:56,2025-05,Free funds interest,,0.51
+2025-05-04 12:11:59,2025-05,Free funds interest tax,,-0.1
+2025-05-07 09:51:01,2025-05,Dividend,BAT,0.7
+2025-05-07 14:28:51,2025-05,Stock purchase,LyondellBasell,-24.5
+2025-05-09 19:09:44,2025-05,Stock purchase,Pfizer,-20.05
+2025-05-13 19:53:45,2025-05,Stock purchase,UnitedHealth,-27.97
+2025-05-14 20:58:36,2025-05,Deposit,,298.0
+2025-05-15 09:22:12,2025-05,Withholding tax,Realty,-0.04
+2025-05-15 09:22:12,2025-05,Dividend,Realty,0.12
+2025-05-15 17:38:06,2025-05,Stock purchase,Pepsi,-23.52
+2025-05-21 17:45:00,2025-05,Stock purchase,Medical Properties,-12.6
+2025-05-21 17:46:21,2025-05,Stock purchase,Kraft Heinz,-23.91
+2025-05-23 15:34:28,2025-05,Stock purchase,Alexandria,-30.15
+2025-06-01 08:53:19,2025-06,Free funds interest tax,,-0.05
+2025-06-01 08:53:19,2025-06,Free funds interest,,0.25
+2025-06-02 09:23:00,2025-06,Withholding tax,Ford Motor,-0.08
+2025-06-02 09:23:00,2025-06,Dividend,Ford Motor,0.26
+2025-06-06 07:08:31,2025-06,Stock purchase,Diageo,-23.26
+2025-06-09 09:42:00,2025-06,Dividend,LyondellBasell,0.6
+2025-06-09 13:56:56,2025-06,Stamp duty,Diageo,-0.12
+2025-06-11 18:35:00,2025-06,Deposit,,10.0
+2025-06-11 19:55:00,2025-06,Deposit,,290.0
+2025-06-13 05:06:11,2025-06,Withholding tax,Realty,-0.04
+2025-06-13 05:06:11,2025-06,Dividend,Realty,0.12
+2025-06-13 09:44:05,2025-06,Withholding tax,Pfizer,-0.11
+2025-06-13 09:44:05,2025-06,Dividend,Pfizer,0.37
+2025-06-23 15:35:15,2025-06,Stock purchase,Diageo,-21.72
+2025-06-24 09:49:04,2025-06,Withholding tax,UnitedHealth,-0.03
+2025-06-24 09:49:04,2025-06,Dividend,UnitedHealth,0.09
+2025-06-24 09:49:04,2025-06,Withholding tax,UnitedHealth,-0.06
+2025-06-24 09:49:04,2025-06,Dividend,UnitedHealth,0.19
+2025-06-24 09:49:05,2025-06,Withholding tax,UnitedHealth,-0.03
+2025-06-24 09:49:05,2025-06,Dividend,UnitedHealth,0.09
+2025-06-24 16:41:59,2025-06,Stamp duty,Diageo,-0.12
+2025-06-27 09:42:01,2025-06,Withholding tax,Kraft Heinz,-0.1
+2025-06-27 09:42:01,2025-06,Dividend,Kraft Heinz,0.34
+2025-06-30 09:05:03,2025-06,Withholding tax,Pepsi,-0.07
+2025-06-30 09:05:03,2025-06,Dividend,Pepsi,0.24
+2025-06-30 09:05:04,2025-06,Withholding tax,Pepsi,-0.04
+2025-06-30 09:05:04,2025-06,Dividend,Pepsi,0.12
+2025-07-01 09:07:01,2025-07,Dividend,S&P US Dividend Aristocrats,0.09
+2025-07-01 09:07:02,2025-07,Dividend,S&P US Dividend Aristocrats,0.09
+2025-07-01 09:29:00,2025-07,Withholding tax,UGI Corporation,-0.1
+2025-07-01 09:29:00,2025-07,Dividend,UGI Corporation,0.32
+2025-07-01 09:34:06,2025-07,Withholding tax,Nike,-0.05
+2025-07-01 09:34:06,2025-07,Dividend,Nike,0.17
+2025-07-03 09:32:22,2025-07,Dividend,Nvidia,0.0
+2025-07-03 09:32:25,2025-07,Dividend,Nvidia,0.0
+2025-07-03 09:32:31,2025-07,Dividend,Nvidia,0.0
+2025-07-03 13:10:34,2025-07,Free funds interest tax,,-0.06
+2025-07-03 13:10:34,2025-07,Free funds interest,,0.31
+2025-07-04 09:54:00,2025-07,Dividend,ABF,0.24
+2025-07-08 09:53:00,2025-07,Withholding tax,Merck,-0.05
+2025-07-08 09:53:00,2025-07,Dividend,Merck,0.17
+2025-07-15 05:53:11,2025-07,Withholding tax,Realty,-0.03
+2025-07-15 05:53:11,2025-07,Dividend,Realty,0.11
+2025-07-15 09:08:00,2025-07,Withholding tax,Alexandria,-0.17
+2025-07-15 09:08:00,2025-07,Dividend,Alexandria,0.56
+2025-07-15 09:08:02,2025-07,Withholding tax,Alexandria,-0.08
+2025-07-15 09:08:02,2025-07,Dividend,Alexandria,0.28
+2025-07-15 09:45:01,2025-07,Withholding tax,Oxy,-0.03
+2025-07-15 09:45:01,2025-07,Dividend,Oxy,0.1
+2025-07-17 09:51:01,2025-07,Withholding tax,Medical Properties,-0.06
+2025-07-17 09:51:01,2025-07,Dividend,Medical Properties,0.21
+2025-07-29 17:33:32,2025-07,Stock purchase,Novo Nordisk,-47.43
+2025-07-29 17:35:25,2025-07,Stock purchase,Intel,-17.78
+2025-07-30 18:23:16,2025-07,Stock purchase,UPS,-77.44
+2025-08-01 09:59:00,2025-08,Dividend,BAT,0.69
+2025-08-01 16:00:45,2025-08,Stock purchase,Novo Nordisk,-41.75
+2025-08-01 17:00:16,2025-08,Stock purchase,UnitedHealth,-41.68
+2025-08-04 09:43:03,2025-08,Stock purchase,Diageo,-20.8
+2025-08-05 12:48:07,2025-08,Free funds interest tax,,-0.07
+2025-08-05 13:09:58,2025-08,Free funds interest,,0.33
+2025-08-05 19:21:24,2025-08,Stamp duty,Diageo,-0.11
+2025-08-11 17:39:59,2025-08,Stock purchase,LyondellBasell,-83.57
+2025-08-15 05:51:37,2025-08,Withholding tax,Realty,-0.03
+2025-08-15 05:51:37,2025-08,Dividend,Realty,0.11
+2025-08-26 14:05:04,2025-08,Withholding tax,Novo Nordisk,-0.14
+2025-08-26 14:05:04,2025-08,Dividend,Novo Nordisk,0.5
+2025-09-02 09:28:00,2025-09,Withholding tax,Ford Motor,-0.08
+2025-09-02 09:28:00,2025-09,Dividend,Ford Motor,0.26
+2025-09-02 09:56:28,2025-09,Withholding tax,Pfizer,-0.11
+2025-09-02 09:56:28,2025-09,Dividend,Pfizer,0.37
+2025-09-02 09:59:01,2025-09,Dividend,LyondellBasell,0.59
+2025-09-02 09:59:01,2025-09,Dividend,LyondellBasell,2.34
+2025-09-03 14:31:42,2025-09,Free funds interest tax,,-0.03
+2025-09-03 14:45:16,2025-09,Free funds interest,,0.12
+2025-09-04 09:59:03,2025-09,Withholding tax,UPS,-0.42
+2025-09-04 09:59:03,2025-09,Dividend,UPS,1.4
+2025-09-15 05:51:31,2025-09,Withholding tax,Realty,-0.03
+2025-09-15 05:51:31,2025-09,Dividend,Realty,0.11
+2025-09-15 11:30:59,2025-09,Stock sell,Walgreens Boots,4.73
+2025-09-15 11:30:59,2025-09,Stock sell,Walgreens Boots,81.7
+2025-09-16 12:32:27,2025-09,Correction,,0.04
+2025-09-16 12:32:27,2025-09,Correction,,0.72
+2025-09-16 19:59:46,2025-09,Stock purchase,Kenvue Inc,-15.25
+2025-09-23 09:59:05,2025-09,Withholding tax,UnitedHealth,-0.06
+2025-09-23 09:59:05,2025-09,Dividend,UnitedHealth,0.19
+2025-09-23 09:59:05,2025-09,Withholding tax,UnitedHealth,-0.02
+2025-09-23 09:59:05,2025-09,Dividend,UnitedHealth,0.08
+2025-09-23 09:59:06,2025-09,Withholding tax,UnitedHealth,-0.02
+2025-09-23 09:59:06,2025-09,Dividend,UnitedHealth,0.08
+2025-09-23 09:59:07,2025-09,Withholding tax,UnitedHealth,-0.11
+2025-09-23 09:59:07,2025-09,Dividend,UnitedHealth,0.37
+2025-09-24 15:14:27,2025-09,Stock purchase,Kenvue Inc,-29.11
+2025-09-25 14:36:03,2025-09,Stock purchase,Target,-18.74
+2025-09-25 14:36:41,2025-09,Stock purchase,BMS,-18.82
+2025-09-25 14:47:14,2025-09,Stock purchase,Kenvue Inc,-42.59
+2025-09-25 15:35:29,2025-09,Stock purchase,SeaStar Medical,-10.26
+2025-09-26 09:42:01,2025-09,Withholding tax,Kraft Heinz,-0.1
+2025-09-26 09:42:01,2025-09,Dividend,Kraft Heinz,0.34
+2025-09-30 09:27:02,2025-09,Withholding tax,Pepsi,-0.04
+2025-09-30 09:27:02,2025-09,Dividend,Pepsi,0.12
+2025-09-30 09:27:03,2025-09,Withholding tax,Pepsi,-0.07
+2025-09-30 09:27:03,2025-09,Dividend,Pepsi,0.24
+2025-09-30 09:56:02,2025-09,Dividend,S&P US Dividend Aristocrats,0.09
+2025-09-30 09:56:03,2025-09,Dividend,S&P US Dividend Aristocrats,0.09
+2025-10-01 09:56:00,2025-10,Withholding tax,UGI Corporation,-0.1
+2025-10-01 09:56:00,2025-10,Dividend,UGI Corporation,0.32
+2025-10-01 09:57:12,2025-10,Withholding tax,Nike,-0.05
+2025-10-01 09:57:12,2025-10,Dividend,Nike,0.17
+2025-10-01 16:04:33,2025-10,Stock purchase,Kenvue Inc,-68.61
+2025-10-02 05:50:20,2025-10,Dividend,Nvidia,0.0
+2025-10-02 05:50:29,2025-10,Dividend,Nvidia,0.0
+2025-10-02 05:50:31,2025-10,Dividend,Nvidia,0.0
+2025-10-03 11:52:20,2025-10,Free funds interest tax,,-0.02
+2025-10-03 12:06:55,2025-10,Free funds interest,,0.1
+2025-10-07 09:57:01,2025-10,Withholding tax,Merck,-0.05
+2025-10-07 09:57:01,2025-10,Dividend,Merck,0.17
+2025-10-07 10:22:33,2025-10,Deposit,,300.0
+2025-10-09 09:59:03,2025-10,Withholding tax,Medical Properties,-0.06
+2025-10-09 09:59:03,2025-10,Dividend,Medical Properties,0.21
+2025-10-10 13:39:35,2025-10,Stock purchase,Comcast,-13.18
+2025-10-10 13:40:05,2025-10,Stock purchase,Verizon,-35.16
+2025-10-10 13:40:34,2025-10,Stock purchase,VICI Properties,-27.03
+2025-10-10 19:26:33,2025-10,Stock purchase,LyondellBasell,-77.9
+2025-10-15 05:50:16,2025-10,Withholding tax,Realty,-0.04
+2025-10-15 05:50:16,2025-10,Dividend,Realty,0.12
+2025-10-15 09:37:00,2025-10,Withholding tax,Oxy,-0.03
+2025-10-15 09:37:00,2025-10,Dividend,Oxy,0.1
+2025-10-15 09:59:13,2025-10,Withholding tax,Alexandria,-0.08
+2025-10-15 09:59:13,2025-10,Dividend,Alexandria,0.28
+2025-10-15 09:59:14,2025-10,Withholding tax,Alexandria,-0.08
+2025-10-15 09:59:14,2025-10,Dividend,Alexandria,0.28
+2025-10-15 09:59:14,2025-10,Withholding tax,Alexandria,-0.17
+2025-10-15 09:59:14,2025-10,Dividend,Alexandria,0.56
+2025-10-17 11:03:12,2025-10,Stock purchase,Rheinmetall,-16.61
+2025-10-22 15:10:12,2025-10,Stock purchase,AiRWA,-13.68
+2025-10-23 17:01:18,2025-10,Stock purchase,AiRWA,-10.91
+2025-10-27 13:26:10,2025-10,Fractional shares,AiRWA,2.06
+2025-10-28 19:28:10,2025-10,Stock purchase,Alexandria,-108.3
+2025-10-30 11:00:33,2025-10,Deposit,,300.0
+2025-10-30 13:30:40,2025-10,Stock purchase,Alexandria,-96.15
+2025-10-30 13:34:45,2025-10,Stock purchase,Comcast,-46.3
+2025-10-30 13:36:49,2025-10,Stock purchase,Wendy's,-14.83
+2025-10-30 15:56:03,2025-10,Stock purchase,Realty,-25.31
+2025-11-03 10:58:19,2025-11,Withholding tax,BMS,-0.08
+2025-11-03 10:58:19,2025-11,Dividend,BMS,0.27
+2025-11-06 10:40:28,2025-11,Free funds interest tax,,-0.01
+2025-11-06 11:00:25,2025-11,Free funds interest,,0.03
+2025-11-06 15:29:32,2025-11,Stock purchase,Alexandria,-46.26
+2025-11-07 10:58:00,2025-11,Dividend,BAT,0.68
+2025-11-14 06:50:05,2025-11,Withholding tax,Realty,-0.04
+2025-11-14 06:50:05,2025-11,Dividend,Realty,0.12
+2025-11-14 06:50:09,2025-11,Withholding tax,Realty,-0.04
+2025-11-14 06:50:09,2025-11,Dividend,Realty,0.12
+2025-11-26 10:56:02,2025-11,Withholding tax,Kenvue Inc,-0.27
+2025-11-26 10:56:02,2025-11,Dividend,Kenvue Inc,0.89
+2025-11-26 10:56:02,2025-11,Withholding tax,Kenvue Inc,-0.16
+2025-11-26 10:56:02,2025-11,Dividend,Kenvue Inc,0.54
+2025-11-26 10:56:02,2025-11,Withholding tax,Kenvue Inc,-0.11
+2025-11-26 10:56:02,2025-11,Dividend,Kenvue Inc,0.36
+2025-11-26 10:56:02,2025-11,Withholding tax,Kenvue Inc,-0.05
+2025-11-26 10:56:02,2025-11,Dividend,Kenvue Inc,0.18
+2025-12-01 10:54:00,2025-12,Withholding tax,Ford Motor,-0.08
+2025-12-01 10:54:00,2025-12,Dividend,Ford Motor,0.26
+2025-12-01 10:59:00,2025-12,Withholding tax,Target,-0.07
+2025-12-01 10:59:00,2025-12,Dividend,Target,0.24
+2025-12-01 10:59:03,2025-12,Withholding tax,Pfizer,-0.11
+2025-12-01 10:59:03,2025-12,Dividend,Pfizer,0.37
+2025-12-01 10:59:04,2025-12,Withholding tax,Pfizer,-0.11
+2025-12-01 10:59:04,2025-12,Dividend,Pfizer,0.37
+2025-12-02 15:01:51,2025-12,Stock purchase,Rheinmetall,-14.65
+2025-12-04 10:59:00,2025-12,Dividend,Diageo,0.54
+2025-12-04 10:59:06,2025-12,Withholding tax,UPS,-0.42
+2025-12-04 10:59:06,2025-12,Dividend,UPS,1.4
+2025-12-04 13:13:55,2025-12,Free funds interest tax,,-0.01
+2025-12-04 13:18:04,2025-12,Free funds interest,,0.02
+2025-12-08 10:59:01,2025-12,Dividend,LyondellBasell,2.34
+2025-12-08 10:59:01,2025-12,Dividend,LyondellBasell,0.58
+2025-12-08 10:59:02,2025-12,Dividend,LyondellBasell,0.58
+2025-12-08 10:59:02,2025-12,Dividend,LyondellBasell,2.34
+2025-12-10 08:04:12,2025-12,Stock purchase,Diageo,-73.59
+2025-12-11 16:03:49,2025-12,Stock purchase,VICI Properties,-47.95
+2025-12-11 16:05:00,2025-12,Stock purchase,Kraft Heinz,-41.82
+2025-12-15 06:50:39,2025-12,Withholding tax,Realty,-0.03
+2025-12-15 06:50:39,2025-12,Dividend,Realty,0.11
+2025-12-15 06:50:45,2025-12,Withholding tax,Realty,-0.03
+2025-12-15 06:50:45,2025-12,Dividend,Realty,0.11
+2025-12-15 10:48:00,2025-12,Withholding tax,Wendy's,-0.07
+2025-12-15 10:48:00,2025-12,Dividend,Wendy's,0.24
+2025-12-16 10:59:02,2025-12,Withholding tax,UnitedHealth,-0.11
+2025-12-16 10:59:02,2025-12,Dividend,UnitedHealth,0.37
+2025-12-16 10:59:02,2025-12,Withholding tax,UnitedHealth,-0.03
+2025-12-16 10:59:02,2025-12,Dividend,UnitedHealth,0.09
+2025-12-16 10:59:03,2025-12,Withholding tax,UnitedHealth,-0.06
+2025-12-16 10:59:03,2025-12,Dividend,UnitedHealth,0.19
+2025-12-18 15:42:07,2025-12,Stamp duty,Diageo,-0.37
+2025-12-23 14:45:00,2025-12,Dividend,Diageo,0.55
+2025-12-23 14:50:50,2025-12,Dividend,Diageo,-0.54
+2025-12-23 14:50:54,2025-12,Dividend,Diageo,-0.54
+2025-12-23 14:51:54,2025-12,Dividend,Diageo,-0.54
+2025-12-26 06:50:06,2025-12,Dividend,Nvidia,0.0
+2025-12-26 06:50:07,2025-12,Dividend,Nvidia,0.0
+2025-12-26 06:50:08,2025-12,Dividend,Nvidia,0.0
+2025-12-26 10:59:02,2025-12,Withholding tax,Kraft Heinz,-0.1
+2025-12-26 10:59:02,2025-12,Dividend,Kraft Heinz,0.34
+2025-12-31 10:57:10,2025-12,Dividend,S&P US Dividend Aristocrats,0.09
+2025-12-31 10:57:11,2025-12,Dividend,S&P US Dividend Aristocrats,0.09
+2026-01-01 10:59:00,2026-01,Withholding tax,UGI Corporation,-0.05
+2026-01-01 10:59:00,2026-01,Dividend,UGI Corporation,0.32
+2026-01-02 10:57:02,2026-01,Withholding tax,Nike,-0.03
+2026-01-02 10:57:02,2026-01,Dividend,Nike,0.17
+2026-01-05 14:26:10,2026-01,Fractional shares,SeaStar Medical,0.23
+2026-01-06 10:59:02,2026-01,Withholding tax,Pepsi,-0.02
+2026-01-06 10:59:02,2026-01,Dividend,Pepsi,0.12
+2026-01-06 10:59:02,2026-01,Withholding tax,Pepsi,-0.04
+2026-01-06 10:59:02,2026-01,Dividend,Pepsi,0.24
+2026-01-07 12:25:52,2026-01,Free funds interest tax,,-0.01
+2026-01-07 12:41:31,2026-01,Free funds interest,,0.01
+2026-01-08 10:58:01,2026-01,Withholding tax,VICI Properties,-0.12
+2026-01-08 10:58:01,2026-01,Dividend,VICI Properties,0.77
+2026-01-08 10:58:02,2026-01,Withholding tax,VICI Properties,-0.06
+2026-01-08 10:58:02,2026-01,Dividend,VICI Properties,0.38
+2026-01-08 10:59:01,2026-01,Withholding tax,Medical Properties,-0.03
+2026-01-08 10:59:01,2026-01,Dividend,Medical Properties,0.23
+2026-01-08 10:59:09,2026-01,Withholding tax,Merck,-0.03
+2026-01-08 10:59:09,2026-01,Dividend,Merck,0.18
+2026-01-09 10:59:00,2026-01,Dividend,ABF,0.48
+2026-01-15 06:50:05,2026-01,Withholding tax,Realty,-0.02
+2026-01-15 06:50:05,2026-01,Dividend,Realty,0.12
+2026-01-15 10:57:01,2026-01,Withholding tax,Oxy,-0.02
+2026-01-15 10:57:01,2026-01,Dividend,Oxy,0.1
+2026-01-15 10:58:14,2026-01,Withholding tax,Alexandria,-0.18
+2026-01-15 10:58:14,2026-01,Dividend,Alexandria,1.23
+2026-01-15 10:58:14,2026-01,Withholding tax,Alexandria,-0.05
+2026-01-15 10:58:14,2026-01,Dividend,Alexandria,0.31
+2026-01-15 10:58:15,2026-01,Withholding tax,Alexandria,-0.18
+2026-01-15 10:58:15,2026-01,Dividend,Alexandria,1.23
+2026-01-15 10:58:15,2026-01,Withholding tax,Alexandria,-0.02
+2026-01-15 10:58:15,2026-01,Dividend,Alexandria,0.15
+2026-01-15 10:58:15,2026-01,Withholding tax,Alexandria,-0.09
+2026-01-15 10:58:15,2026-01,Dividend,Alexandria,0.62
+2026-01-28 12:07:11,2026-01,Stock sell,CONTRA WALGREENS BOOTS - CVR,0.0
+2026-01-28 12:07:11,2026-01,Stock sell,CONTRA WALGREENS BOOTS - CVR,0.08
+2026-02-02 10:58:02,2026-02,Withholding tax,Verizon,-0.09
+2026-02-02 10:58:02,2026-02,Dividend,Verizon,0.58
+2026-02-02 10:59:07,2026-02,Withholding tax,BMS,-0.04
+2026-02-02 10:59:07,2026-02,Dividend,BMS,0.26
+2026-02-02 14:54:41,2026-02,Stock purchase,Physical Silver,-10.97
+2026-02-03 18:10:37,2026-02,Free funds interest tax,,-0.01
+2026-02-03 18:23:07,2026-02,Free funds interest,,0.01
+2026-02-04 10:59:00,2026-02,Dividend,BAT,0.69
+2026-02-04 10:59:01,2026-02,Withholding tax,Comcast,-0.02
+2026-02-04 10:59:01,2026-02,Dividend,Comcast,0.14
+2026-02-04 10:59:01,2026-02,Withholding tax,Comcast,-0.08
+2026-02-04 10:59:01,2026-02,Dividend,Comcast,0.56
+2026-02-11 10:36:04,2026-02,Deposit,,200.0
+2026-02-11 10:48:51,2026-02,Stock purchase,Ethereum,-19.51
+2026-02-11 10:49:22,2026-02,Stock purchase,Crypto Leaders,-29.26
+2026-02-13 06:50:02,2026-02,Withholding tax,Realty,-0.02
+2026-02-13 06:50:02,2026-02,Dividend,Realty,0.11
+2026-02-13 06:50:06,2026-02,Withholding tax,Realty,-0.02
+2026-02-13 06:50:06,2026-02,Dividend,Realty,0.11
+2026-02-16 11:10:33,2026-02,Stock purchase,Bitcoin,-61.17
+2026-02-24 14:54:19,2026-02,Stock purchase,Novo Nordisk,-66.41
+2026-02-24 14:55:01,2026-02,Stock purchase,Ethereum,-9.39
+2026-02-25 10:58:00,2026-02,Withholding tax,Kenvue Inc,-0.05
+2026-02-25 10:58:00,2026-02,Dividend,Kenvue Inc,0.35
+2026-02-25 10:58:00,2026-02,Withholding tax,Kenvue Inc,-0.13
+2026-02-25 10:58:00,2026-02,Dividend,Kenvue Inc,0.88
+2026-02-25 10:58:00,2026-02,Withholding tax,Kenvue Inc,-0.03
+2026-02-25 10:58:00,2026-02,Dividend,Kenvue Inc,0.18
+2026-02-25 10:58:00,2026-02,Withholding tax,Kenvue Inc,-0.08
+2026-02-25 10:58:00,2026-02,Dividend,Kenvue Inc,0.53
+2026-03-01 10:59:03,2026-03,Withholding tax,Target,-0.04
+2026-03-01 10:59:03,2026-03,Dividend,Target,0.24
+2026-03-02 10:56:01,2026-03,Withholding tax,Ford Motor,-0.04
+2026-03-02 10:56:01,2026-03,Dividend,Ford Motor,0.25
+2026-03-02 15:07:49,2026-03,Stock purchase,Novo Nordisk,-15.89
+2026-03-03 13:41:11,2026-03,Deposit,,100.0
+2026-03-03 14:38:20,2026-03,Stock purchase,Novo Nordisk,-15.85
+2026-03-03 16:46:05,2026-03,Stock purchase,SoFi,-16.18
+2026-03-04 08:00:41,2026-03,Stock purchase,Banco Sabadell,-11.88
+2026-03-05 01:08:57,2026-03,Free funds interest tax,,-0.01
+2026-03-05 01:15:47,2026-03,Free funds interest,,0.03
+2026-03-05 10:59:00,2026-03,Withholding tax,UPS,-0.21
+2026-03-05 10:59:00,2026-03,Dividend,UPS,1.41
+2026-03-05 17:42:26,2026-03,Tax IFTT,Banco Sabadell,-0.02
+2026-03-06 10:59:03,2026-03,Withholding tax,Pfizer,-0.06
+2026-03-06 10:59:03,2026-03,Dividend,Pfizer,0.37
+2026-03-09 10:59:01,2026-03,Dividend,LyondellBasell,1.19
+2026-03-09 10:59:01,2026-03,Dividend,LyondellBasell,0.3
+2026-03-11 15:16:27,2026-03,Stock purchase,Wendy's,-29.73
+2026-03-12 15:12:25,2026-03,Stock purchase,Diageo,-33.78
+2026-03-13 06:50:06,2026-03,Withholding tax,Realty,-0.02
+2026-03-13 06:50:06,2026-03,Dividend,Realty,0.12
+2026-03-13 06:50:07,2026-03,Withholding tax,Realty,-0.02
+2026-03-13 06:50:07,2026-03,Dividend,Realty,0.12
+2026-03-13 16:32:13,2026-03,Stamp duty,Diageo,-0.18
+2026-03-16 10:53:00,2026-03,Withholding tax,Wendy's,-0.04
+2026-03-16 10:53:00,2026-03,Dividend,Wendy's,0.24
+2026-03-17 10:59:08,2026-03,Withholding tax,UnitedHealth,-0.06
+2026-03-17 10:59:08,2026-03,Dividend,UnitedHealth,0.38
+2026-03-17 10:59:09,2026-03,Withholding tax,UnitedHealth,-0.01
+2026-03-17 10:59:09,2026-03,Dividend,UnitedHealth,0.09
+2026-03-17 10:59:09,2026-03,Withholding tax,UnitedHealth,-0.03
+2026-03-17 10:59:09,2026-03,Dividend,UnitedHealth,0.19
+2026-03-17 10:59:10,2026-03,Withholding tax,UnitedHealth,-0.01
+2026-03-17 10:59:10,2026-03,Dividend,UnitedHealth,0.09
+2026-03-23 16:06:15,2026-03,Deposit,,100.0
+2026-03-23 16:19:24,2026-03,Stock purchase,Kraft Heinz,-36.77
+2026-03-23 16:21:10,2026-03,Stock purchase,Physical Silver,-13.0
+2026-03-23 16:23:26,2026-03,Stock purchase,Alexandria,-42.07
+2026-03-27 10:57:00,2026-03,Withholding tax,Kraft Heinz,-0.1
+2026-03-27 10:57:00,2026-03,Dividend,Kraft Heinz,0.69
+2026-03-27 10:57:00,2026-03,Withholding tax,Kraft Heinz,-0.05
+2026-03-27 10:57:00,2026-03,Dividend,Kraft Heinz,0.35
+2026-03-31 09:57:13,2026-03,Dividend,S&P US Dividend Aristocrats,0.09
+2026-03-31 09:59:07,2026-03,Withholding tax,Pepsi,-0.04
+2026-03-31 09:59:07,2026-03,Dividend,Pepsi,0.25
+2026-03-31 09:59:07,2026-03,Withholding tax,Pepsi,-0.02
+2026-03-31 09:59:07,2026-03,Dividend,Pepsi,0.12
+2026-04-01 05:50:07,2026-04,Dividend,Nvidia,0.0
+2026-04-01 05:50:09,2026-04,Dividend,Nvidia,0.0
+2026-04-01 05:50:10,2026-04,Dividend,Nvidia,0.0
+2026-04-01 09:57:02,2026-04,Withholding tax,Nike,-0.03
+2026-04-01 09:57:02,2026-04,Dividend,Nike,0.18
+2026-04-01 09:57:18,2026-04,Withholding tax,UGI Corporation,-0.05
+2026-04-01 09:57:18,2026-04,Dividend,UGI Corporation,0.32
+2026-04-01 13:30:28,2026-04,Stock purchase,Nike,-10.9
+2026-04-03 15:16:05,2026-04,Free funds interest tax,,-0.01
+2026-04-03 15:29:12,2026-04,Free funds interest,,0.01
+2026-04-07 09:59:00,2026-04,Withholding tax,Merck,-0.03
+2026-04-07 09:59:00,2026-04,Dividend,Merck,0.18
+2026-04-08 09:58:00,2026-04,Withholding tax,Novo Nordisk,-0.28
+2026-04-08 09:58:00,2026-04,Dividend,Novo Nordisk,1.04
+2026-04-08 09:58:00,2026-04,Withholding tax,Novo Nordisk,-0.56
+2026-04-08 09:58:00,2026-04,Dividend,Novo Nordisk,2.07
+2026-04-08 09:58:00,2026-04,Withholding tax,Novo Nordisk,-0.14
+2026-04-08 09:58:00,2026-04,Dividend,Novo Nordisk,0.52
+2026-04-08 09:58:01,2026-04,Withholding tax,Novo Nordisk,-0.14
+2026-04-08 09:58:01,2026-04,Dividend,Novo Nordisk,0.52
+2026-04-09 09:58:01,2026-04,Withholding tax,Medical Properties,-0.03
+2026-04-09 09:58:01,2026-04,Dividend,Medical Properties,0.23
+2026-04-09 09:59:17,2026-04,Withholding tax,VICI Properties,-0.12
+2026-04-09 09:59:17,2026-04,Dividend,VICI Properties,0.77
+2026-04-09 09:59:18,2026-04,Withholding tax,VICI Properties,-0.06
+2026-04-09 09:59:18,2026-04,Dividend,VICI Properties,0.38
+2026-04-13 09:58:03,2026-04,Withholding tax,Novo Nordisk,-0.55
+2026-04-13 09:58:03,2026-04,Dividend,Novo Nordisk,2.04
+2026-04-13 09:58:03,2026-04,Withholding tax,Novo Nordisk,-0.14
+2026-04-13 09:58:03,2026-04,Dividend,Novo Nordisk,0.51
+2026-04-13 09:58:03,2026-04,Withholding tax,Novo Nordisk,-0.28
+2026-04-13 09:58:03,2026-04,Dividend,Novo Nordisk,1.02
+2026-04-14 11:10:16,2026-04,Withholding tax,Novo Nordisk,0.28
+2026-04-14 11:10:16,2026-04,Dividend,Novo Nordisk,-1.04
+2026-04-14 11:12:14,2026-04,Withholding tax,Novo Nordisk,0.14
+2026-04-14 11:12:14,2026-04,Dividend,Novo Nordisk,-0.52
+2026-04-14 11:12:32,2026-04,Withholding tax,Novo Nordisk,0.56
+2026-04-14 11:12:32,2026-04,Dividend,Novo Nordisk,-2.07
+2026-04-14 11:12:34,2026-04,Withholding tax,Novo Nordisk,0.28
+2026-04-14 11:12:34,2026-04,Dividend,Novo Nordisk,-1.04
+2026-04-14 11:13:24,2026-04,Withholding tax,Novo Nordisk,0.14
+2026-04-14 11:13:24,2026-04,Dividend,Novo Nordisk,-0.52
+2026-04-15 05:50:03,2026-04,Withholding tax,Realty,-0.02
+2026-04-15 05:50:03,2026-04,Dividend,Realty,0.11
+2026-04-15 05:50:05,2026-04,Withholding tax,Realty,-0.02
+2026-04-15 05:50:05,2026-04,Dividend,Realty,0.11
+2026-04-15 09:52:00,2026-04,Withholding tax,Oxy,-0.02
+2026-04-15 09:52:00,2026-04,Dividend,Oxy,0.11
+2026-04-15 09:59:06,2026-04,Withholding tax,Alexandria,-0.09
+2026-04-15 09:59:06,2026-04,Dividend,Alexandria,0.61
+2026-04-15 09:59:06,2026-04,Withholding tax,Alexandria,-0.18
+2026-04-15 09:59:06,2026-04,Dividend,Alexandria,1.22
+2026-04-15 09:59:06,2026-04,Withholding tax,Alexandria,-0.02
+2026-04-15 09:59:06,2026-04,Dividend,Alexandria,0.15
+2026-04-15 09:59:06,2026-04,Withholding tax,Alexandria,-0.05
+2026-04-15 09:59:06,2026-04,Dividend,Alexandria,0.3
+2026-04-22 09:59:01,2026-04,Dividend,Versant Media Group,0.03
+2026-04-22 09:59:09,2026-04,Withholding tax,Comcast,-0.08
+2026-04-22 09:59:09,2026-04,Dividend,Comcast,0.56
+2026-04-22 09:59:09,2026-04,Withholding tax,Comcast,-0.02
+2026-04-22 09:59:09,2026-04,Dividend,Comcast,0.14
+2026-04-24 13:33:45,2026-04,Stock sell,Intel,35.23
+2026-04-27 13:32:56,2026-04,Stock purchase,Italian Sea,-10.5
+2026-04-27 17:22:56,2026-04,Stock purchase,Nike,-24.32
+2026-04-27 17:58:54,2026-04,Stock sell,Versant Media Group,3.35
+2026-04-28 16:51:58,2026-04,Stock purchase,Gladstone Capital,-13.82
+2026-04-29 09:50:08,2026-04,Deposit,,250.0
+2026-04-29 14:36:26,2026-04,Stock purchase,AiRWA,-16.72
+2026-05-01 09:59:04,2026-05,Withholding tax,Verizon,-0.09
+2026-05-01 09:59:04,2026-05,Dividend,Verizon,0.6
+2026-05-01 09:59:11,2026-05,Withholding tax,BMS,-0.04
+2026-05-01 09:59:11,2026-05,Dividend,BMS,0.27
+2026-05-01 19:21:03,2026-05,Stock sell,Intel,42.43
+2026-05-04 08:03:07,2026-05,Free funds interest tax,,-0.01
+2026-05-04 08:08:38,2026-05,Free funds interest,,0.02
+2026-05-07 09:59:00,2026-05,Dividend,BAT,0.71
+2026-05-07 13:30:15,2026-05,Stock purchase,Zoetis,-38.9
+2026-05-08 11:43:03,2026-05,Stock purchase,Rheinmetall,-24.96
+2026-05-08 17:07:30,2026-05,Stock purchase,McDonald's,-59.33
+2026-05-11 15:14:37,2026-05,Stock purchase,Zoetis,-33.7
+2026-05-15 05:50:06,2026-05,Withholding tax,Realty,-0.02
+2026-05-15 05:50:06,2026-05,Dividend,Realty,0.12
+2026-05-15 05:50:09,2026-05,Withholding tax,Realty,-0.02
+2026-05-15 05:50:09,2026-05,Dividend,Realty,0.12
+2026-05-15 09:59:08,2026-05,Withholding tax,Rheinmetall,-0.03
+2026-05-15 09:59:08,2026-05,Dividend,Rheinmetall,0.12
+2026-05-15 09:59:08,2026-05,Withholding tax,Rheinmetall,-0.06
+2026-05-15 09:59:08,2026-05,Dividend,Rheinmetall,0.23
+2026-05-20 13:30:15,2026-05,Stock purchase,Gladstone Capital,-16.31
+2026-05-20 13:34:52,2026-05,Stock purchase,Gladstone Capital,-2.09
+2026-05-21 15:25:16,2026-05,Withholding tax,Realty,0.36
+2026-05-27 09:53:00,2026-05,Withholding tax,Kenvue Inc,-0.08
+2026-05-27 09:53:00,2026-05,Dividend,Kenvue Inc,0.53
+2026-05-27 09:53:00,2026-05,Withholding tax,Kenvue Inc,-0.05
+2026-05-27 09:53:00,2026-05,Dividend,Kenvue Inc,0.35
+2026-05-27 09:53:00,2026-05,Withholding tax,Kenvue Inc,-0.03
+2026-05-27 09:53:00,2026-05,Dividend,Kenvue Inc,0.18
+2026-05-27 09:53:00,2026-05,Withholding tax,Kenvue Inc,-0.13
+2026-05-27 09:53:00,2026-05,Dividend,Kenvue Inc,0.89
+2026-05-29 09:58:03,2026-05,Withholding tax,Banco Sabadell,-0.38
+2026-05-29 09:58:03,2026-05,Dividend,Banco Sabadell,2.0
+2026-05-29 09:59:07,2026-05,Withholding tax,Gladstone Capital,-0.02
+2026-05-29 09:59:07,2026-05,Dividend,Gladstone Capital,0.11
+2026-06-01 09:58:00,2026-06,Withholding tax,Ford Motor,-0.04
+2026-06-01 09:58:00,2026-06,Dividend,Ford Motor,0.26
+2026-06-01 09:59:00,2026-06,Withholding tax,Target,-0.04
+2026-06-01 09:59:00,2026-06,Dividend,Target,0.24
+2026-06-03 15:55:52,2026-06,Free funds interest tax,,-0.01
+2026-06-03 16:04:13,2026-06,Free funds interest,,0.05
+2026-06-04 09:54:00,2026-06,Dividend,Diageo,0.17
+2026-06-04 09:54:00,2026-06,Dividend,Diageo,0.34
+2026-06-04 09:54:00,2026-06,Dividend,Diageo,0.69
+2026-06-04 09:59:06,2026-06,Withholding tax,UPS,-0.21
+2026-06-04 09:59:06,2026-06,Dividend,UPS,1.4
+2026-06-08 09:59:03,2026-06,Dividend,LyondellBasell,1.19
+2026-06-08 09:59:03,2026-06,Dividend,LyondellBasell,0.3
+2026-06-11 12:54:13,2026-06,Subaccount transfer,,20.0
+2026-06-11 12:54:13,2026-06,Subaccount transfer,,-20.0
+2026-06-11 12:54:14,2026-06,Stock purchase,Physical Gold,-11.97
+2026-06-11 12:54:14,2026-06,Stock purchase,Physical Silver,-8.0
+2026-06-11 12:54:32,2026-06,Stock purchase,Copper Miners,-9.96
+2026-06-11 12:54:32,2026-06,Stock purchase,Uranium,-9.9
+2026-06-11 12:54:32,2026-06,Subaccount transfer,,20.0
+2026-06-11 12:54:32,2026-06,Subaccount transfer,,-20.0
+2026-06-11 14:42:37,2026-06,Stock sell,NASDAQ 100,1.01
+2026-06-11 14:42:41,2026-06,Stock purchase,Core S&P 500,-1.64
+2026-06-12 09:56:05,2026-06,Withholding tax,Pfizer,-0.06
+2026-06-12 09:56:05,2026-06,Dividend,Pfizer,0.37
+2026-06-15 05:50:39,2026-06,Withholding tax,Realty,-0.02
+2026-06-15 05:50:39,2026-06,Dividend,Realty,0.12
+2026-06-15 05:50:40,2026-06,Withholding tax,Realty,-0.02
+2026-06-15 05:50:40,2026-06,Dividend,Realty,0.12
+2026-06-15 09:54:00,2026-06,Withholding tax,Wendy's,-0.04
+2026-06-15 09:54:00,2026-06,Dividend,Wendy's,0.24
+2026-06-15 09:54:00,2026-06,Withholding tax,Wendy's,-0.09
+2026-06-15 09:54:00,2026-06,Dividend,Wendy's,0.6
+2026-06-16 09:59:04,2026-06,Withholding tax,McDonald's,-0.06
+2026-06-16 09:59:04,2026-06,Dividend,McDonald's,0.4
+2026-06-17 18:00:34,2026-06,Stock purchase,Comcast,-9.96
+2026-06-17 18:00:35,2026-06,Stock purchase,Comcast,-59.75
+2026-06-23 09:59:11,2026-06,Withholding tax,UnitedHealth,-0.03
+2026-06-23 09:59:11,2026-06,Dividend,UnitedHealth,0.2
+2026-06-23 09:59:11,2026-06,Withholding tax,UnitedHealth,-0.06
+2026-06-23 09:59:11,2026-06,Dividend,UnitedHealth,0.4
+2026-06-23 09:59:12,2026-06,Withholding tax,UnitedHealth,-0.01
+2026-06-23 09:59:12,2026-06,Dividend,UnitedHealth,0.09
+2026-06-26 00:00:06,2026-06,Withholding tax,Nvidia,-0.01
+2026-06-26 00:00:06,2026-06,Dividend,Nvidia,0.04
+2026-06-26 00:00:09,2026-06,Dividend,Nvidia,0.02
+2026-06-26 00:00:10,2026-06,Withholding tax,Nvidia,-0.01
+2026-06-26 00:00:10,2026-06,Dividend,Nvidia,0.05
+2026-06-26 09:58:00,2026-06,Withholding tax,Kraft Heinz,-0.05
+2026-06-26 09:58:00,2026-06,Dividend,Kraft Heinz,0.35
+2026-06-26 09:58:00,2026-06,Withholding tax,Kraft Heinz,-0.11
+2026-06-26 09:58:00,2026-06,Dividend,Kraft Heinz,0.7
+2026-06-30 09:57:09,2026-06,Dividend,S&P US Dividend Aristocrats,0.1
+2026-06-30 09:57:10,2026-06,Dividend,S&P US Dividend Aristocrats,0.1
+2026-06-30 09:59:06,2026-06,Withholding tax,Gladstone Capital,-0.02
+2026-06-30 09:59:06,2026-06,Dividend,Gladstone Capital,0.11
+2026-06-30 09:59:06,2026-06,Dividend,Gladstone Capital,0.15
+2026-06-30 12:09:42,2026-06,Withholding tax,Pepsi,-0.06
+2026-06-30 12:09:42,2026-06,Dividend,Pepsi,0.39
+2026-07-01 09:58:01,2026-07,Withholding tax,UGI Corporation,-0.05
+2026-07-01 09:58:01,2026-07,Dividend,UGI Corporation,0.33
+2026-07-01 09:59:28,2026-07,Withholding tax,Nike,-0.03
+2026-07-01 09:59:28,2026-07,Dividend,Nike,0.23
+2026-07-01 09:59:28,2026-07,Withholding tax,Nike,-0.02
+2026-07-01 09:59:28,2026-07,Dividend,Nike,0.1
+2026-07-01 09:59:29,2026-07,Withholding tax,Nike,-0.03
+2026-07-01 09:59:29,2026-07,Dividend,Nike,0.18
+2026-07-02 09:58:07,2026-07,Withholding tax,Pepsi,-0.02
+2026-07-02 09:58:07,2026-07,Dividend,Pepsi,0.13
+2026-07-02 09:58:07,2026-07,Withholding tax,Pepsi,-0.04
+2026-07-02 09:58:07,2026-07,Dividend,Pepsi,0.26
+2026-07-02 12:08:52,2026-07,Withholding tax,,0.06
+2026-07-03 09:59:00,2026-07,Dividend,ABF,0.24
+2026-07-03 14:15:55,2026-07,Withholding tax,,-0.06
+2026-07-06 12:30:37,2026-07,Free funds interest tax,,-0.01
+2026-07-06 12:42:31,2026-07,Free funds interest,,0.02
+2026-07-07 12:32:49,2026-07,Dividend,Pepsi,-0.13
+2026-07-07 12:32:49,2026-07,Dividend,Pepsi,-0.26
+2026-07-07 16:26:56,2026-07,Withholding tax,Pepsi,0.02
+2026-07-07 16:26:56,2026-07,Withholding tax,Pepsi,0.04
+2026-07-08 09:59:14,2026-07,Withholding tax,Merck,-0.03
+2026-07-08 09:59:14,2026-07,Dividend,Merck,0.19
+2026-07-09 09:59:06,2026-07,Withholding tax,VICI Properties,-0.12
+2026-07-09 09:59:06,2026-07,Dividend,VICI Properties,0.78
+2026-07-09 09:59:07,2026-07,Withholding tax,VICI Properties,-0.06
+2026-07-09 09:59:07,2026-07,Dividend,VICI Properties,0.39
+2026-07-15 05:50:05,2026-07,Withholding tax,Realty,-0.02
+2026-07-15 05:50:05,2026-07,Dividend,Realty,0.12
+2026-07-15 09:52:00,2026-07,Withholding tax,Oxy,-0.02
+2026-07-15 09:52:00,2026-07,Dividend,Oxy,0.11
+2026-07-15 09:59:11,2026-07,Withholding tax,Alexandria,-0.09
+2026-07-15 09:59:11,2026-07,Dividend,Alexandria,0.63
+2026-07-15 09:59:11,2026-07,Withholding tax,Alexandria,-0.19
+2026-07-15 09:59:11,2026-07,Dividend,Alexandria,1.25
+2026-07-15 09:59:11,2026-07,Withholding tax,Alexandria,-0.02
+2026-07-15 09:59:11,2026-07,Dividend,Alexandria,0.16
+2026-07-15 09:59:11,2026-07,Withholding tax,Alexandria,-0.05
+2026-07-15 09:59:11,2026-07,Dividend,Alexandria,0.31
+2026-07-16 09:58:01,2026-07,Withholding tax,Medical Properties,-0.03
+2026-07-16 09:58:01,2026-07,Dividend,Medical Properties,0.23
+2026-07-22 09:54:00,2026-07,Withholding tax,Comcast,-0.15
+2026-07-22 09:54:00,2026-07,Dividend,Comcast,1.01
+2026-07-22 09:54:00,2026-07,Withholding tax,Comcast,-0.09
+2026-07-22 09:54:00,2026-07,Dividend,Comcast,0.58
+2026-07-22 09:54:00,2026-07,Withholding tax,Comcast,-0.02
+2026-07-22 09:54:00,2026-07,Dividend,Comcast,0.14
+2026-07-31 09:55:03,2026-07,Withholding tax,Gladstone Capital,-0.02
+2026-07-31 09:55:03,2026-07,Dividend,Gladstone Capital,0.15
+2026-07-31 09:55:03,2026-07,Dividend,Gladstone Capital,0.11
+2026-08-03 09:59:01,2026-08,Withholding tax,Verizon,-0.09
+2026-08-03 09:59:01,2026-08,Dividend,Verizon,0.61
+2026-08-03 09:59:08,2026-08,Withholding tax,BMS,-0.04
+2026-08-03 09:59:08,2026-08,Dividend,BMS,0.27
+2026-08-04 15:49:28,2026-08,Free funds interest tax,,-0.01
+2026-08-04 15:49:46,2026-08,Free funds interest,,0.01
+2026-08-14 07:09:45,2026-08,Withholding tax,Realty,-0.04
+2026-08-14 07:09:45,2026-08,Dividend,Realty,0.23
+2026-08-14 10:04:06,2026-08,Dividend,BAT,1.43
+2026-08-25 10:21:57,2026-08,Withholding tax,Novo Nordisk,-0.64
+2026-08-25 10:21:57,2026-08,Dividend,Novo Nordisk,2.38
+2026-08-26 10:00:05,2026-08,Withholding tax,Kenvue Inc,-0.3
+2026-08-26 10:00:05,2026-08,Dividend,Kenvue Inc,1.97
+2026-08-28 17:17:27,2026-08,Stock sell,Nvidia,37.65
+2026-08-28 17:17:27,2026-08,Stock sell,Nvidia,18.24
+2026-08-28 17:17:27,2026-08,Stock sell,Nvidia,42.79
+2026-08-28 17:18:40,2026-08,Stock sell,UnitedHealth,67.72
+2026-08-28 17:18:40,2026-08,Stock sell,UnitedHealth,33.86
+2026-08-28 17:18:40,2026-08,Stock sell,UnitedHealth,15.41
+2026-08-28 17:19:52,2026-08,Stock sell,UPS,90.25
+2026-08-28 17:20:24,2026-08,Stock sell,Merck,31.64
+2026-08-28 17:22:13,2026-08,Withdrawal,,-376.0
+2026-08-31 09:17:54,2026-08,Dividend,LyondellBasell,3.25
+2026-08-31 09:57:26,2026-08,Withholding tax,Gladstone Capital,-0.04
+2026-08-31 09:57:26,2026-08,Dividend,Gladstone Capital,0.26
+2026-08-31 12:44:38,2026-08,SEC fee,UPS,-0.01
+2026-09-01 09:48:26,2026-09,Free funds interest tax,,-0.01
+2026-09-01 09:54:00,2026-09,Free funds interest,,0.01
+2026-09-01 09:56:08,2026-09,Withholding tax,Ford Motor,-0.04
+2026-09-01 09:56:08,2026-09,Dividend,Ford Motor,0.26
+2026-09-01 10:04:00,2026-09,Withholding tax,Target,-0.04
+2026-09-01 10:04:00,2026-09,Dividend,Target,0.25
+2026-09-01 10:05:52,2026-09,Withholding tax,Zoetis,-0.07
+2026-09-01 10:05:52,2026-09,Dividend,Zoetis,0.45
+2026-09-01 11:02:40,2026-09,Withholding tax,Pfizer,-0.11
+2026-09-01 11:02:40,2026-09,Dividend,Pfizer,0.74
+2026-09-03 10:07:16,2026-09,Withholding tax,UPS,-0.21
+2026-09-03 10:07:16,2026-09,Dividend,UPS,1.41
+2026-09-15 04:58:34,2026-09,Withholding tax,Wendy's,-0.06
+2026-09-15 04:58:34,2026-09,Dividend,Wendy's,0.42
+2026-09-15 06:28:50,2026-09,Withholding tax,Realty,-0.04
+2026-09-15 06:28:50,2026-09,Dividend,Realty,0.23
+2026-09-16 09:36:14,2026-09,Withholding tax,Gladstone Capital,-0.05
+2026-09-16 09:36:14,2026-09,Dividend,Gladstone Capital,0.31
+2026-09-16 10:11:33,2026-09,Withholding tax,McDonald's,-0.06
+2026-09-16 10:11:33,2026-09,Dividend,McDonald's,0.4
+2026-09-25 09:46:48,2026-09,Withholding tax,Kraft Heinz,-0.26
+2026-09-25 09:46:48,2026-09,Dividend,Kraft Heinz,1.75
+2026-09-29 10:11:39,2026-09,Dividend,S&P US Dividend Aristocrats,0.28
+2026-09-30 10:02:36,2026-09,Withholding tax,Pepsi,-0.06
+2026-09-30 10:02:36,2026-09,Dividend,Pepsi,0.39
+2026-09-30 10:37:27,2026-09,Withholding tax,Gladstone Capital,-0.04
+2026-09-30 10:37:27,2026-09,Dividend,Gladstone Capital,0.26
+2026-10-01 05:36:57,2026-10,Withholding tax,UGI Corporation,-0.1
+2026-10-01 05:36:57,2026-10,Dividend,UGI Corporation,0.66
+2026-10-01 10:20:30,2026-10,Withholding tax,Nike,-0.08
+2026-10-01 10:20:30,2026-10,Dividend,Nike,0.51
+2026-10-02 10:00:49,2026-10,Withholding tax,Kenvue Inc,-0.31
+2026-10-02 10:00:49,2026-10,Dividend,Kenvue Inc,2.04
+2026-10-03 12:17:17,2026-10,Free funds interest tax,,-0.01
+2026-10-03 12:29:19,2026-10,Free funds interest,,0.01
+2026-10-08 08:15:18,2026-10,Withholding tax,VICI Properties,-0.18
+2026-10-08 08:15:18,2026-10,Dividend,VICI Properties,1.23
+2026-10-09 08:18:48,2026-10,Withholding tax,Medical Properties,-0.04
+2026-10-09 08:18:48,2026-10,Dividend,Medical Properties,0.24
+2026-10-15 10:14:24,2026-10,Withholding tax,Alexandria,-0.67
+2026-10-15 10:14:24,2026-10,Dividend,Alexandria,4.47
+2026-10-15 10:14:48,2026-10,Withholding tax,Oxy,-0.02
+2026-10-15 10:14:48,2026-10,Dividend,Oxy,0.12
+2026-10-15 10:32:42,2026-10,Withholding tax,Realty,-0.04
+2026-10-15 10:32:42,2026-10,Dividend,Realty,0.24
+2026-10-28 11:06:00,2026-10,Withholding tax,Comcast,-0.27
+2026-10-28 11:06:00,2026-10,Dividend,Comcast,1.77
+2026-10-30 11:02:59,2026-10,Withholding tax,Gladstone Capital,-0.04
+2026-10-30 11:02:59,2026-10,Dividend,Gladstone Capital,0.27
+2026-10-30 11:47:11,2026-10,Stock purchase,Physical Silver,-19.15
+2026-11-02 11:04:29,2026-11,Withholding tax,BMS,-0.04
+2026-11-02 11:04:29,2026-11,Dividend,BMS,0.28
+2026-11-02 11:04:48,2026-11,Withholding tax,Verizon,-0.09
+2026-11-02 11:04:48,2026-11,Dividend,Verizon,0.63
+2026-11-03 16:48:36,2026-11,Free funds interest tax,,-0.01
+2026-11-03 16:52:00,2026-11,Free funds interest,,0.01
+2026-11-05 09:26:36,2026-11,Deposit,,300.0
+2026-11-05 09:28:03,2026-11,Stock purchase,Rheinmetall,-50.01
+2026-11-06 10:28:23,2026-11,Stock sell,Kenvue Inc,86.51
+2026-11-06 10:28:23,2026-11,Stock sell,Kenvue Inc,51.91
+2026-11-06 10:28:23,2026-11,Stock sell,Kenvue Inc,34.61
+2026-11-06 10:28:23,2026-11,Stock sell,Kenvue Inc,17.3
+2026-11-09 11:00:10,2026-11,Dividend,BAT,1.46
+2026-11-09 14:26:33,2026-11,SEC fee,Kenvue Inc,-0.01
+2026-11-12 13:06:36,2026-11,Stock purchase,Rheinmetall,-78.55
+2026-11-13 07:46:51,2026-11,Withholding tax,Realty,-0.04
+2026-11-13 07:46:51,2026-11,Dividend,Realty,0.24
+2026-11-18 14:50:30,2026-11,Subaccount transfer,,15.0
+2026-11-18 14:50:30,2026-11,Subaccount transfer,,-15.0
+2026-11-18 14:50:31,2026-11,Stock purchase,Copper Miners,-7.49
+2026-11-18 14:50:31,2026-11,Stock purchase,Uranium,-7.42
+2026-11-19 14:30:43,2026-11,Stock purchase,Gladstone Capital,-164.43
+2026-11-19 17:33:27,2026-11,Stock sell,Wendy's,39.14
+2026-11-19 17:33:27,2026-11,Stock sell,Wendy's,15.66
+2026-11-20 08:06:51,2026-11,Stock purchase,Physical Gold,-31.6
+2026-11-20 08:10:44,2026-11,Stock purchase,Physical Silver,-24.13
+2026-11-20 08:13:05,2026-11,Stock purchase,Physical Gold,-11.99
+2026-11-20 08:13:05,2026-11,Stock purchase,Physical Silver,-8.0
+2026-11-20 08:13:05,2026-11,Subaccount transfer,,20.0
+2026-11-20 08:13:05,2026-11,Subaccount transfer,,-20.0
+2026-11-20 15:15:32,2026-11,SEC fee,Wendy's,-0.01
+2026-11-25 12:17:36,2026-11,Stock sell,Diageo,45.88
+2026-11-25 12:17:36,2026-11,Stock sell,Diageo,91.76
+2026-11-25 12:17:36,2026-11,Stock sell,Diageo,22.94
+2026-11-30 11:15:42,2026-11,Withholding tax,Gladstone Capital,-0.04
+2026-11-30 11:15:42,2026-11,Dividend,Gladstone Capital,0.27
+2026-12-01 11:02:01,2026-12,Withholding tax,Ford Motor,-0.04
+2026-12-01 11:02:01,2026-12,Dividend,Ford Motor,0.27
+2026-12-01 11:04:38,2026-12,Withholding tax,Target,-0.04
+2026-12-01 11:04:38,2026-12,Dividend,Target,0.26
+2026-12-01 11:07:20,2026-12,Withholding tax,Zoetis,-0.07
+2026-12-01 11:07:20,2026-12,Dividend,Zoetis,0.48
+2026-12-03 11:04:51,2026-12,Dividend,Diageo,2.44
+2026-12-03 14:32:33,2026-12,Free funds interest tax,,-0.05
+2026-12-03 14:37:06,2026-12,Free funds interest,,0.24
+2026-12-07 08:43:21,2026-12,Stock purchase,Crypto Leaders,-24.88
+2026-12-07 11:00:46,2026-12,Dividend,LyondellBasell,3.47
+2026-12-07 11:09:26,2026-12,Withholding tax,Pfizer,-0.12
+2026-12-07 11:09:26,2026-12,Dividend,Pfizer,0.79
+2026-12-09 16:20:46,2026-12,Stock sell,NASDAQ 100,8.08
+2026-12-09 16:20:46,2026-12,Stock sell,NASDAQ 100,7.66
+2026-12-09 16:20:48,2026-12,Stock purchase,Core S&P 500,-15.44
+2026-12-10 12:07:06,2026-12,Subaccount transfer,,15.0
+2026-12-10 12:07:06,2026-12,Subaccount transfer,,-15.0
+2026-12-10 12:07:07,2026-12,Stock purchase,Xetra-Gold Bearer Notes,-14.84
+2026-12-10 12:08:19,2026-12,Subaccount transfer,,15.0
+2026-12-10 12:08:19,2026-12,Subaccount transfer,,-15.0
+2026-12-10 12:08:20,2026-12,Stock purchase,Vngrd FTSE All-Wld Hgh Div Yld,-14.84
+2026-12-10 12:08:42,2026-12,Stock purchase,Global Quality Income,-3.12
+2026-12-10 12:08:42,2026-12,Subaccount transfer,,15.0
+2026-12-10 12:08:42,2026-12,Subaccount transfer,,-15.0
+2026-12-10 12:08:43,2026-12,Stock purchase,Global Quality Income,-11.72
