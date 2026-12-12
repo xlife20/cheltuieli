@@ -35,7 +35,7 @@ table.stbl tr:nth-child(even) td { background: #161a20; }
 .neg { color: #f87171 !important; font-weight: 600; }
 </style>""", unsafe_allow_html=True)
 
-from extras import (
+from pages.XTB import (
     filtreaza_text,
     incarca_date_portofoliu,
     preia_cotatii_live,
