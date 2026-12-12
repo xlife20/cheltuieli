@@ -329,8 +329,6 @@ def panou_recomandat():
                 atinse.append(f"**{r['Tiker']}** ({p_act:.1f}% / {p_tinta:.0f}%)")
         ext_unit["Pondere %"] = etichete_pond
 
-        if atinse:
-            st.success(f"🎯 Pondere țintă atinsă pentru: {', '.join(atinse)}")
         st.markdown(f"<h4 style='margin:0.4rem 0;'>⭐ Portofoliu Recomandat — {len(ext_unit)} Poziții <small style='color:#94a3b8;font-size:0.78rem;'>(Bifează rândul din stânga pentru detalii instant)</small></h4>", unsafe_allow_html=True)
         ext_unit = aplica_filtre_tehnice(ext_unit, "f_rec")
 
