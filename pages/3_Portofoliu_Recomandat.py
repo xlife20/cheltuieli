@@ -220,7 +220,7 @@ def panou_recomandat():
     st.divider()
 
     nav1, nav2, _ = st.columns((1.6, 1.6, 1.8))
-    nav1.page_link("extras.py", label="📁 Înapoi la Portofoliu Complet")
+    nav1.page_link("pages/XTB.py", label="📁 Înapoi la Portofoliu Complet")
     nav2.page_link("pages/2_Bolsa_Dashboard.py", label="📊 Deschide Bolsa Dashboard")
 
     if "imp_status_rec" in st.session_state and st.session_state["imp_status_rec"]:
