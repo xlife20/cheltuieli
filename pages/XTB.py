@@ -1,6 +1,7 @@
 import base64
 from datetime import date
 import io
+import json
 from pathlib import Path
 import time
 import zipfile
@@ -192,6 +193,7 @@ def _cauta_sugestii_yf(query_txt):
     except Exception:
         pass
     return sugestii
+
 def _rezolva_isin_sau_tiker(cod_input):
     cod = cod_input.strip().upper().replace(".US", "")
     este_isin = len(cod) == 12 and cod[:2].isalpha() and cod[2:].isalnum()
@@ -406,6 +408,51 @@ def salveaza_csv_pe_github(nume_fisier, df):
         return False, f"Eroare GitHub ({r_put.status_code})"
     except Exception as e:
         return False, f"Eroare conexiune GitHub: {e}"
+
+DEFAULT_UI_XTB = {
+DEFAULT_UI_XTB = {
+    "ordine_blocuri": ["KPI-uri", "Import / Export", "Filtre & Priorități", "Tabel Portofoliu"],
+    "pozitie_import": "Stânga",
+    "latime_import": 50,
+    "font_butoane": 14,
+    "inaltime_butoane": 38,
+    "font_tabel": 13,
+    "inaltime_tabel": 520,
+}
+
+def incarca_ui_xtb():
+    cfg = DEFAULT_UI_XTB.copy()
+    p_cfg = BASE_DIR / "ui_config_xtb.json"
+    if p_cfg.exists():
+        try:
+            cfg.update(json.loads(p_cfg.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+    return cfg
+
+def salveaza_ui_xtb_pe_github(cfg):
+    try:
+        token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
+        repo = str(st.secrets.get("GITHUB_REPO", "xlife20/portofolioXTB")).strip()
+        repo = repo.replace("https://github.com", "").replace("http://github.com", "").strip("/")
+        if not token:
+            return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
+        host = "api." + "github." + "com"
+        url = f"https://{host}/repos/{repo}/contents/ui_config_xtb.json"
+        headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
+        r_get = requests.get(url, headers=headers, timeout=10)
+        sha = r_get.json().get("sha") if r_get.status_code == 200 else None
+        continut_b64 = base64.b64encode(json.dumps(cfg, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
+        payload = {"message": "Update design ui_config_xtb.json", "content": continut_b64}
+        if sha:
+            payload["sha"] = sha
+        r_put = requests.put(url, headers=headers, json=payload, timeout=10)
+        if r_put.status_code in (200, 201):
+            return True, "✅ Aspectul a fost salvat permanent pe GitHub!"
+        return False, f"Eroare GitHub ({r_put.status_code})"
+    except Exception as e:
+        return False, f"Eroare: {e}"
+
 def _detecteaza_moneda_tiker(tiker_xtb, mon_default="USD"):
     if tiker_xtb in TIKERE_LSE_USD:
         return "USD"
@@ -494,7 +541,6 @@ def _extrage_cash_operations(tabele):
     df_c["Simbol"] = df_c["Simbol"].fillna("")
     df_c = df_c.drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"])
     return df_c.sort_values("Data").reset_index(drop=True)
-
 def incarca_date_portofoliu():
     df_rec = pd.read_csv(BASE_DIR / "recomandate.csv")
     df_port = pd.read_csv(BASE_DIR / "portofoliu_baza.csv")
@@ -598,6 +644,7 @@ def incarca_date_portofoliu():
                             rata_fx_zi = _curs_la_data(fx_istoric, d["mon"], dt_row if pd.notna(dt_row) else None)
                             d["inv"] += float(v_vol) * p_unit * rata_fx_zi
                             d["fi"] = True
+
                         if pd.notna(v_vol) and pd.notna(v_op):
                             p_unit_orig = float(v_op) / 100.0 if (d["mon"] == "GBP" and float(v_op) > 200) else float(v_op)
                             rata_fx_tr = _curs_la_data(fx_istoric, d["mon"], dt_row if pd.notna(dt_row) else None)
@@ -781,6 +828,69 @@ def filtreaza_text(df, q_raw, col_nume, col_extra):
 
 @st.fragment(run_every="60s")
 def panou_live():
+    if "ui_xtb" not in st.session_state:
+        st.session_state["ui_xtb"] = incarca_ui_xtb()
+    ui = st.session_state["ui_xtb"]
+
+    st.markdown(f"""<style>
+    div.stButton > button {{
+        font-size: {ui['font_butoane']}px !important;
+        min-height: {ui['inaltime_butoane']}px !important;
+    }}
+    table.stbl {{
+        font-size: {ui['font_tabel']}px !important;
+    }}
+    .tbl-box {{
+        max-height: {ui['inaltime_tabel']}px !important;
+    }}
+    </style>""", unsafe_allow_html=True)
+
+    _, col_gear = st.columns((4.2, 0.8))
+    with col_gear:
+        show_ed = st.session_state.setdefault("show_ui_ed", False)
+        if st.button("🎨 Personalizează", key="btn_toggle_ui_ed", use_container_width=True):
+            st.session_state.show_ui_ed = not show_ed
+            st.rerun(scope="fragment")
+
+    if st.session_state.show_ui_ed:
+        with st.container(border=True):
+            st.markdown("**🎨 Editor Aspect & Poziție (modificările se văd instant)**")
+            ec1, ec2, ec3 = st.columns((1.6, 1.2, 1.2))
+            with ec1:
+                noua_ordine = st.multiselect(
+                    "Ordinea blocurilor pe pagină (de sus în jos):",
+                    options=["KPI-uri", "Import / Export", "Filtre & Priorități", "Tabel Portofoliu"],
+                    default=ui["ordine_blocuri"],
+                    key="ed_ord_bloc"
+                )
+                if len(noua_ordine) == 4:
+                    ui["ordine_blocuri"] = noua_ordine
+                ui["pozitie_import"] = st.radio(
+                    "Poziția butonului Importă Raport XTB:",
+                    ["Stânga", "Dreapta"],
+                    index=0 if ui["pozitie_import"] == "Stânga" else 1,
+                    horizontal=True,
+                    key="ed_poz_imp"
+                )
+            with ec2:
+                ui["font_butoane"] = st.slider("Mărime scris butoane (px)", 11, 20, int(ui["font_butoane"]), key="ed_fb")
+                ui["inaltime_butoane"] = st.slider("Înălțime butoane (px)", 30, 65, int(ui["inaltime_butoane"]), key="ed_hb")
+                ui["latime_import"] = st.slider("Lățime buton Import (%)", 20, 80, int(ui["latime_import"]), key="ed_wi")
+            with ec3:
+                ui["font_tabel"] = st.slider("Mărime scris tabel (px)", 10, 18, int(ui["font_tabel"]), key="ed_ft")
+                ui["inaltime_tabel"] = st.slider("Înălțime tabel (px)", 250, 850, int(ui["inaltime_tabel"]), step=20, key="ed_ht")
+
+            sb1, sb2, _ = st.columns((1.3, 1.1, 2.6))
+            if sb1.button("💾 Salvează Aspectul pe GitHub", type="primary", use_container_width=True, key="btn_save_ui"):
+                ok_u, msg_u = salveaza_ui_xtb_pe_github(ui)
+                if ok_u:
+                    st.success(msg_u)
+                else:
+                    st.error(msg_u)
+            if sb2.button("🔄 Resetează Implicit", use_container_width=True, key="btn_reset_ui"):
+                st.session_state["ui_xtb"] = DEFAULT_UI_XTB.copy()
+                st.rerun(scope="fragment")
+
     df_rec, df_port, data_start, surse_live = incarca_date_portofoliu()
     azi = date.today()
     ani, luni, zile = azi.year - data_start.year, azi.month - data_start.month, azi.day - data_start.day
@@ -789,131 +899,131 @@ def panou_live():
     if luni < 0:
         ani, luni = ani - 1, luni + 12
 
-    inv_t = float(df_port["Valoare investită"].astype(float).sum())
-    val_t = float(df_port["Valoare piață"].astype(float).sum())
-    prof_t = val_t - inv_t
-    rand_t = (prof_t / inv_t * 100.0) if inv_t > 0 else 0.0
+    def render_kpi():
+        inv_t = float(df_port["Valoare investită"].astype(float).sum())
+        val_t = float(df_port["Valoare piață"].astype(float).sum())
+        prof_t = val_t - inv_t
+        rand_t = (prof_t / inv_t * 100.0) if inv_t > 0 else 0.0
+        nr_yf = sum(1 for s in surse_live.values() if s == "YF")
+        nr_tv = sum(1 for s in surse_live.values() if s == "TV")
 
-    nr_yf = sum(1 for s in surse_live.values() if s == "YF")
-    nr_tv = sum(1 for s in surse_live.values() if s == "TV")
+        c_data, c_timp, c_inv, c_val, c_rand, c_prof = st.columns((1.0, 1.25, 1.15, 1.15, 1.0, 1.05))
+        c_data.markdown(f"<div style='font-size:1.55rem;font-weight:700;padding-top:16px;white-space:nowrap;'>{data_start.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
+        sec_ramase = 60 - (int(time.time()) % 60)
+        with c_timp:
+            st.markdown(f"<div class='pill'>&uarr; {ani} {'an' if ani==1 else 'ani'}, {luni} {'lună' if luni==1 else 'luni'}, {zile} {'zi' if zile==1 else 'zile'}</div>", unsafe_allow_html=True)
+            st.markdown(f"<div id='live-cd' class='timer-pill'>🔄 Live {sec_ramase}s (YF:{nr_yf} TV:{nr_tv})</div>", unsafe_allow_html=True)
+            components.html(f"""<script>
+            const el = window.parent.document.getElementById('live-cd');
+            if (el) {{
+                clearInterval(window._liveTimer);
+                const upd = () => {{
+                    const s = 60 - (Math.floor(Date.now() / 1000) % 60);
+                    el.innerText = '🔄 Live ' + s + 's (YF:{nr_yf} TV:{nr_tv})';
+                }};
+                upd();
+                window._liveTimer = setInterval(upd, 1000);
+            }}
+            </script>""", height=0)
 
-    c_data, c_timp, c_inv, c_val, c_rand, c_prof = st.columns((1.0, 1.25, 1.15, 1.15, 1.0, 1.05))
-    c_data.markdown(f"<div style='font-size:1.55rem;font-weight:700;padding-top:16px;white-space:nowrap;'>{data_start.strftime('%d.%m.%Y')}</div>", unsafe_allow_html=True)
-    sec_ramase = 60 - (int(time.time()) % 60)
-    with c_timp:
-        st.markdown(f"<div class='pill'>&uarr; {ani} {'an' if ani==1 else 'ani'}, {luni} {'lună' if luni==1 else 'luni'}, {zile} {'zi' if zile==1 else 'zile'}</div>", unsafe_allow_html=True)
-        st.markdown(f"<div id='live-cd' class='timer-pill'>🔄 Live {sec_ramase}s (YF:{nr_yf} TV:{nr_tv})</div>", unsafe_allow_html=True)
-        components.html(f"""<script>
-        const el = window.parent.document.getElementById('live-cd');
-        if (el) {{
-            clearInterval(window._liveTimer);
-            const upd = () => {{
-                const s = 60 - (Math.floor(Date.now() / 1000) % 60);
-                el.innerText = '🔄 Live ' + s + 's (YF:{nr_yf} TV:{nr_tv})';
-            }};
-            upd();
-            window._liveTimer = setInterval(upd, 1000);
-        }}
-        </script>""", height=0)
+        for col, titlu, val, clr in (
+            (c_inv, "Sumă Reală Investită", f"{inv_t:.2f} €", "#f1f5f9"),
+            (c_val, "Valoare Actuală", f"{val_t:.2f} €", "#f1f5f9"),
+            (c_rand, "Randament", f"{rand_t:+.2f}%", "#4ade80" if rand_t >= 0 else "#f87171"),
+            (c_prof, "Profit", f"{prof_t:+.2f} €", "#4ade80" if prof_t >= 0 else "#f87171")
+        ):
+            col.markdown(f"<div class='kpi'><div style='font-size:0.74rem;color:#94a3b8;text-transform:uppercase;margin-bottom:2px;'>{titlu}</div><div style='font-size:1.45rem;font-weight:700;line-height:1.15;color:{clr};'>{val}</div></div>", unsafe_allow_html=True)
+        st.divider()
 
-    for col, titlu, val, clr in (
-        (c_inv, "Sumă Reală Investită", f"{inv_t:.2f} €", "#f1f5f9"),
-        (c_val, "Valoare Actuală", f"{val_t:.2f} €", "#f1f5f9"),
-        (c_rand, "Randament", f"{rand_t:+.2f}%", "#4ade80" if rand_t >= 0 else "#f87171"),
-        (c_prof, "Profit", f"{prof_t:+.2f} €", "#4ade80" if prof_t >= 0 else "#f87171")
-    ):
-        col.markdown(f"<div class='kpi'><div style='font-size:0.74rem;color:#94a3b8;text-transform:uppercase;margin-bottom:2px;'>{titlu}</div><div style='font-size:1.45rem;font-weight:700;line-height:1.15;color:{clr};'>{val}</div></div>", unsafe_allow_html=True)
+    def render_import_export():
+        imp = st.session_state.setdefault("imp", False)
+        exp = st.session_state.setdefault("exp", False)
+        w_imp = int(ui["latime_import"])
+        w_exp = 100 - w_imp
 
-    st.divider()
-    imp = st.session_state.setdefault("imp", False)
-    exp = st.session_state.setdefault("exp", False)
-
-    b3, b4 = st.columns(2)
-    if b3.button("📤 Importă Raport XTB", use_container_width=True):
-        st.session_state.imp = not imp
-        st.rerun(scope="fragment")
-    if b4.button("📥 Exportă Date", use_container_width=True):
-        st.session_state.exp = not exp
-        st.rerun(scope="fragment")
-
-    if "imp_status" in st.session_state and st.session_state["imp_status"]:
-        st_tip, st_txt = st.session_state["imp_status"]
-        if st_tip == "success":
-            st.success(st_txt)
+        if ui["pozitie_import"] == "Stânga":
+            c_left, c_right = st.columns((w_imp, w_exp))
+            if c_left.button("📤 Importă Raport XTB", key="btn_imp_xtb", use_container_width=True):
+                st.session_state.imp = not imp
+                st.rerun(scope="fragment")
+            if c_right.button("📥 Exportă Date", key="btn_exp_xtb", use_container_width=True):
+                st.session_state.exp = not exp
+                st.rerun(scope="fragment")
         else:
-            st.error(st_txt)
+            c_left, c_right = st.columns((w_exp, w_imp))
+            if c_left.button("📥 Exportă Date", key="btn_exp_xtb", use_container_width=True):
+                st.session_state.exp = not exp
+                st.rerun(scope="fragment")
+            if c_right.button("📤 Importă Raport XTB", key="btn_imp_xtb", use_container_width=True):
+                st.session_state.imp = not imp
+                st.rerun(scope="fragment")
 
-    if st.session_state.imp:
-        with st.container(border=True):
-            lista_fis = st.file_uploader(
-                "Încarcă arhiva .zip sau fișierele .xlsx / .csv descărcate din XTB:",
-                type=("zip", "xlsx", "csv"),
-                accept_multiple_files=True,
-                key="xtb_multi_uploader"
-            )
-            if lista_fis:
-                if st.button("Procesează și Actualizează", type="primary", key="btn_proceseaza_xtb"):
+        if "imp_status" in st.session_state and st.session_state["imp_status"]:
+            st_tip, st_txt = st.session_state["imp_status"]
+            if st_tip == "success":
+                st.success(st_txt)
+            else:
+                st.error(st_txt)
+
+        if st.session_state.imp:
+            with st.container(border=True):
+                lista_fis = st.file_uploader(
+                    "Încarcă arhiva .zip sau fișierele .xlsx / .csv descărcate din XTB:",
+                    type=("zip", "xlsx", "csv"),
+                    accept_multiple_files=True,
+                    key="xtb_multi_uploader"
+                )
+                if lista_fis and st.button("Procesează și Actualizează", type="primary", key="btn_proceseaza_xtb"):
                     try:
                         fisiere_pregatite = [{"nume": f.name, "bytes": f.getvalue()} for f in lista_fis]
-                        tabele_test = extrage_tabele_din_fisiere(fisiere_pregatite)
-                        if not tabele_test:
-                            raise ValueError("Nu s-au găsit tabele valide (.xlsx / .csv) în fișierele selectate.")
-
+                        if not extrage_tabele_din_fisiere(fisiere_pregatite):
+                            raise ValueError("Nu s-au găsit tabele valide.")
                         st.session_state["fisiere_incarcate"] = fisiere_pregatite
                         st.session_state["salveaza_gh_acum"] = True
                         nume_lista = ", ".join(f["nume"] for f in fisiere_pregatite)
-                        st.session_state["imp_status"] = (
-                            "success",
-                            f"✅ Upload și actualizare reușite ({len(fisiere_pregatite)} fișiere): **{nume_lista}**"
-                        )
+                        st.session_state["imp_status"] = ("success", f"✅ Upload reușit: **{nume_lista}**")
                         st.session_state.imp = False
                     except Exception as err:
-                        st.session_state["imp_status"] = (
-                            "error",
-                            f"❌ Upload eșuat: {type(err).__name__} — {err}"
-                        )
+                        st.session_state["imp_status"] = ("error", f"❌ Upload eșuat: {err}")
                     st.rerun(scope="fragment")
 
-    if st.session_state.exp:
-        c_csv, c_xls, _ = st.columns((1.1, 1.1, 2.8))
-        nume_fis = f"portofoliu_complet_{azi}"
-        with c_csv:
-            st.download_button(
-                "⬇️ Descarcă CSV Complet",
-                data=df_port.to_csv(index=False).encode("utf-8-sig"),
-                file_name=f"{nume_fis}.csv",
-                mime="text/csv",
-                use_container_width=True,
-                key="dl_csv_btn",
-            )
-        with c_xls:
-            buf_xls = io.BytesIO()
-            with pd.ExcelWriter(buf_xls, engine="openpyxl") as writer:
-                df_port.to_excel(writer, index=False, sheet_name="Portofoliu")
-            st.download_button(
-                "⬇️ Descarcă Excel Complet",
-                data=buf_xls.getvalue(),
-                file_name=f"{nume_fis}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
-                key="dl_xls_btn",
-            )
+        if st.session_state.exp:
+            c_csv, c_xls, _ = st.columns((1.1, 1.1, 2.8))
+            nume_fis = f"portofoliu_complet_{azi}"
+            with c_csv:
+                st.download_button("⬇️ Descarcă CSV Complet", data=df_port.to_csv(index=False).encode("utf-8-sig"), file_name=f"{nume_fis}.csv", mime="text/csv", use_container_width=True, key="dl_csv_btn")
+            with c_xls:
+                buf_xls = io.BytesIO()
+                with pd.ExcelWriter(buf_xls, engine="openpyxl") as writer:
+                    df_port.to_excel(writer, index=False, sheet_name="Portofoliu")
+                st.download_button("⬇️ Descarcă Excel Complet", data=buf_xls.getvalue(), file_name=f"{nume_fis}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key="dl_xls_btn")
 
-    def aplica_filtre_tehnice(df_in, cheie_prefix):
-        if "vs Preț Mediu %" not in df_in.columns and "Preț mediu" in df_in.columns and "Preț curent" in df_in.columns:
-            df_in = df_in.copy()
-            df_in["vs Preț Mediu %"] = (df_in["Preț curent"] - df_in["Preț mediu"]) / df_in["Preț mediu"] * 100.0
+    def render_filtre():
+        st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
+        opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
+        sel_p = st.session_state.setdefault("f_prio", list(opt_p))
+        for c, p in zip(st.columns(4), opt_p):
+            if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
+                if p in sel_p:
+                    sel_p.remove(p)
+                else:
+                    sel_p.append(p)
+                st.rerun(scope="fragment")
+
+        df_tmp = df_port[df_port["PRIORITATE"].isin(sel_p)].copy()
+        if "Preț mediu" in df_tmp.columns and "Preț curent" in df_tmp.columns:
+            df_tmp["vs Preț Mediu %"] = (df_tmp["Preț curent"] - df_tmp["Preț mediu"]) / df_tmp["Preț mediu"] * 100.0
 
         cond = {
-            "RSI ≤ 30": df_in["RSI (14)"] <= 30,
-            "Sub SMA 200": df_in["vs SMA 200 %"] < 0,
-            "Scădere ≥ 5% vs Mediu": df_in["vs Preț Mediu %"] <= -5.0,
-            "Scădere ≥ 10% vs Mediu": df_in["vs Preț Mediu %"] <= -10.0,
-            "Scădere ≥ 15% vs Mediu": df_in["vs Preț Mediu %"] <= -15.0,
+            "RSI ≤ 30": df_tmp["RSI (14)"] <= 30,
+            "Sub SMA 200": df_tmp["vs SMA 200 %"] < 0,
+            "Scădere ≥ 5% vs Mediu": df_tmp["vs Preț Mediu %"] <= -5.0,
+            "Scădere ≥ 10% vs Mediu": df_tmp["vs Preț Mediu %"] <= -10.0,
+            "Scădere ≥ 15% vs Mediu": df_tmp["vs Preț Mediu %"] <= -15.0,
         }
         sel = st.session_state.setdefault("f_univ", list())
         for i, (c, opt) in enumerate(zip(st.columns(5), cond)):
-            if c.button(f"{'✅ ' if opt in sel else ''}{opt}", key=f"{cheie_prefix}_{i}", use_container_width=True):
+            if c.button(f"{'✅ ' if opt in sel else ''}{opt}", key=f"f_comp_{i}", use_container_width=True):
                 if opt in sel:
                     sel.remove(opt)
                 else:
@@ -921,38 +1031,38 @@ def panou_live():
                 st.rerun(scope="fragment")
 
         if sel:
-            mask = pd.Series(True, index=df_in.index)
+            mask = pd.Series(True, index=df_tmp.index)
             for o in sel:
                 mask = mask & cond[o].fillna(False)
-            df_in = df_in[mask]
-        return df_in
+            df_tmp = df_tmp[mask]
 
-    st.markdown(f"<h4 style='margin:0.4rem 0;'>📁 Portofoliu Complet — {len(df_port)} Poziții</h4>", unsafe_allow_html=True)
-    opt_p = ("Foarte ridicată", "Ridicată", "Medie", "Scăzută")
-    sel_p = st.session_state.setdefault("f_prio", list(opt_p))
-    for c, p in zip(st.columns(4), opt_p):
-        if c.button(f"{'✅ ' if p in sel_p else ''}{p}", key=f"bp_{p}", use_container_width=True):
-            if p in sel_p:
-                sel_p.remove(p)
-            else:
-                sel_p.append(p)
-            st.rerun(scope="fragment")
+        c_search_c, _ = st.columns((1.15, 3.85))
+        with c_search_c:
+            q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_comp")
+        st.session_state["_df_xtb_filtrat"] = filtreaza_text(df_tmp, q_comp, "Companie", "Sector")
 
-    df_f = df_port[df_port["PRIORITATE"].isin(sel_p)].copy()
-    df_f = aplica_filtre_tehnice(df_f, "f_comp")
+    def render_tabel():
+        df_f = st.session_state.get("_df_xtb_filtrat", df_port)
+        if df_f.empty:
+            st.info("Nicio poziție din portofoliu nu îndeplinește criteriile selectate.")
+        else:
+            afiseaza_tabel(df_f.drop(columns=["vs Preț Mediu %"], errors="ignore"), {
+                "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
+                "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
+                "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
+            })
 
-    c_search_c, _ = st.columns((1.15, 3.85))
-    with c_search_c:
-        q_comp = st.text_input("Caută în Portofoliu Complet", placeholder="🔍 Caută tiker...", label_visibility="collapsed", key="q_comp")
+    if "_df_xtb_filtrat" not in st.session_state:
+        st.session_state["_df_xtb_filtrat"] = df_port
 
-    df_f = filtreaza_text(df_f, q_comp, "Companie", "Sector")
-    if df_f.empty:
-        st.info("Nicio poziție din portofoliu nu îndeplinește criteriile selectate.")
-    else:
-        afiseaza_tabel(df_f.drop(columns=["vs Preț Mediu %"], errors="ignore"), {
-            "Preț mediu": "{:.2f}", "Preț curent": "{:.2f}",
-            "Valoare investită": "{:.2f}", "Valoare piață": "{:.2f}",
-            "Profit / Pierdere": "{:+.2f}", "Rand. %": "{:+.2f}%", "Pond. %": "{:.2f}%"
-        })
+    mapa_blocuri = {
+        "KPI-uri": render_kpi,
+        "Import / Export": render_import_export,
+        "Filtre & Priorități": render_filtre,
+        "Tabel Portofoliu": render_tabel,
+    }
+    for nume_bloc in ui["ordine_blocuri"]:
+        if nume_bloc in mapa_blocuri:
+            mapa_blocuri[nume_bloc]()
 
 panou_live()
