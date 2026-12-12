@@ -123,7 +123,20 @@ nr_pozitii = len(df_p)
 count_drop15 = len(df_p[df_p["PnL_pct"] <= -15.0])
 count_rsi30 = len(df_p[df_p["RSI (14)"] <= 30.0])
 
-# 4. HEADER & KPI-URI PRINCIPALE
+# 4. BARA DE NAVIGARE ÎNTRE PAGINI
+nav1, nav2, nav3, nav4 = st.columns(4)
+with nav1:
+    st.page_link("app.py", label="🏠 Acasă (Dashboard)", use_container_width=True)
+with nav2:
+    st.page_link("pages/2_Bolsa_Dashboard.py", label="📈 Bolsa Dashboard", use_container_width=True)
+with nav3:
+    st.page_link("pages/3_Portofoliu_Recomandat.py", label="⭐ Portofoliu Recomandat", use_container_width=True)
+with nav4:
+    st.page_link("pages/XTB.py", label="💼 XTB Extras", use_container_width=True)
+
+st.markdown("<hr>", unsafe_allow_html=True)
+
+# 5. HEADER & KPI-URI PRINCIPALE
 c1, c2, c3, c4, c5, c6, c7, c8, c9 = st.columns([1.4, 1.5, 2.0, 0.9, 0.9, 0.9, 0.9, 1.3, 1.2])
 
 with c1:
@@ -161,7 +174,7 @@ with c9:
 
 st.markdown("<hr>", unsafe_allow_html=True)
 
-# 5. STATUS PIAȚĂ & FILTRE
+# 6. STATUS PIAȚĂ & FILTRE
 col_f, col_w, col_t = st.columns([5, 3, 2])
 with col_f:
     st.markdown(
@@ -204,7 +217,7 @@ with st.expander(f"📋 Vezi detaliu poziții ({len(df_filtered)} active selecta
 
 st.markdown("<hr>", unsafe_allow_html=True)
 
-# 6. GRAFICE ALOCARE PE CATEGORII ȘI CRYPTO
+# 7. GRAFICE ALOCARE PE CATEGORII ȘI CRYPTO
 col_alloc1, col_alloc2 = st.columns(2)
 
 def make_hbar(labels, values, amounts, colors):
@@ -249,7 +262,7 @@ with col_alloc2:
         use_container_width=True, config={"displayModeBar": False}
     )
 
-# 7. SECȚIUNEA CRYPTO EN VIVO
+# 8. SECȚIUNEA CRYPTO EN VIVO
 st.markdown('<div class="section-banner">CRYPTO EN VIVO ₿</div>', unsafe_allow_html=True)
 
 def get_pos_info(ticker_csv):
