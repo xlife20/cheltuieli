@@ -15,7 +15,7 @@ st.markdown("""
         color: #e6edf3;
     }
     .block-container {
-        padding-top: 2.8rem !important;
+        padding-top: 1.2rem !important;
         padding-bottom: 1rem !important;
         padding-left: 1rem !important;
         padding-right: 1rem !important;
@@ -95,6 +95,18 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+# BARA DE NAVIGARE SUS
+nav1, nav2, nav3, nav4 = st.columns(4)
+with nav1:
+    st.page_link("app.py", label="🏠 Acasă (Dashboard)", use_container_width=True)
+with nav2:
+    st.page_link("pages/2_Bolsa_Dashboard.py", label="📈 Bolsa Dashboard", use_container_width=True)
+with nav3:
+    st.page_link("pages/3_Portofoliu_Recomandat.py", label="⭐ Portofoliu Recomandat", use_container_width=True)
+with nav4:
+    st.page_link("pages/XTB.py", label="💼 XTB Extras", use_container_width=True)
+st.markdown("<hr style='margin: 0.5rem 0; border-color: #232734;'>", unsafe_allow_html=True)
 
 def clasifica_activ(row):
     t = str(row.get("Tiker", "")).upper()
@@ -177,7 +189,6 @@ def load_cash_stats():
     dfc["Suma"] = pd.to_numeric(dfc["Suma"], errors="coerce").fillna(0.0)
     dfc["Tip_up"] = dfc["Tip"].astype(str).str.upper()
 
-    # Dividende nete = DIVIDENT + Withholding Tax (care este negativ)
     mask_div = dfc["Tip_up"].str.contains("DIVID|WITHHOLDING", na=False)
     df_div = dfc[mask_div].copy()
     div_net_tot = round(float(df_div["Suma"].sum()), 2)
@@ -185,7 +196,6 @@ def load_cash_stats():
     luni_div = [fmt_luna(x) for x in grp_div["Luna"]]
     val_div = [round(float(x), 2) for x in grp_div["Suma"]]
 
-    # Depuneri nete = Deposit + Withdrawal
     mask_dep = dfc["Tip_up"].str.contains("DEPOSIT|WITHDRAW", na=False)
     df_dep = dfc[mask_dep].copy()
     dep_tot = round(float(df_dep["Suma"].sum()), 2)
