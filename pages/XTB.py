@@ -16,7 +16,7 @@ except ImportError:
 
 st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
 DATA_START = date(2025, 2, 11)
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).parent.parent
 
 st.markdown("""<style>
 [data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu { display: none !important; }
