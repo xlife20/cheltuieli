@@ -10,12 +10,14 @@ st.set_page_config(page_title="Dashboard Bursă", layout="wide", initial_sidebar
 
 st.markdown("""
 <style>
+    [data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu { display: none !important; }
+
     .stApp {
         background-color: #0b0e14;
         color: #e6edf3;
     }
     .block-container {
-        padding-top: 1.2rem !important;
+        padding-top: 0.8rem !important;
         padding-bottom: 1rem !important;
         padding-left: 1rem !important;
         padding-right: 1rem !important;
