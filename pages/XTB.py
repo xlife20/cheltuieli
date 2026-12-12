@@ -410,7 +410,6 @@ def salveaza_csv_pe_github(nume_fisier, df):
         return False, f"Eroare conexiune GitHub: {e}"
 
 DEFAULT_UI_XTB = {
-DEFAULT_UI_XTB = {
     "ordine_blocuri": ["KPI-uri", "Import / Export", "Filtre & Priorități", "Tabel Portofoliu"],
     "pozitie_import": "Stânga",
     "latime_import": 50,
