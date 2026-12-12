@@ -5,7 +5,18 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Portofoliu Recomandat", layout="wide")
+st.set_page_config(page_title="Portofoliu Recomandat", layout="wide", initial_sidebar_state="collapsed")
+
+nav1, nav2, nav3, nav4 = st.columns(4)
+with nav1:
+    st.page_link("app.py", label="🏠 Acasă (Dashboard)", use_container_width=True)
+with nav2:
+    st.page_link("pages/2_Bolsa_Dashboard.py", label="📈 Bolsa Dashboard", use_container_width=True)
+with nav3:
+    st.page_link("pages/3_Portofoliu_Recomandat.py", label="⭐ Portofoliu Recomandat", use_container_width=True)
+with nav4:
+    st.page_link("pages/XTB.py", label="💼 XTB Extras", use_container_width=True)
+st.markdown("<hr>", unsafe_allow_html=True)
 
 st.markdown("""<style>
 [data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu { display: none !important; }
@@ -169,6 +180,7 @@ def afiseaza_tabel_interactiv(df_in, key_tbl):
     if rows_sel:
         return str(df_disp.iloc[rows_sel[0]]["Tiker"]).strip()
     return ""
+
 @st.fragment(run_every="60s")
 def panou_recomandat():
     df_rec, df_port, data_start, surse_live = incarca_date_portofoliu()
@@ -218,10 +230,6 @@ def panou_recomandat():
         col.markdown(f"<div class='kpi'><div style='font-size:0.74rem;color:#94a3b8;text-transform:uppercase;margin-bottom:2px;'>{titlu}</div><div style='font-size:1.45rem;font-weight:700;line-height:1.15;color:{clr};'>{val}</div></div>", unsafe_allow_html=True)
 
     st.divider()
-
-    nav1, nav2, _ = st.columns((1.6, 1.6, 1.8))
-    nav1.page_link("pages/XTB.py", label="📁 Înapoi la Portofoliu Complet")
-    nav2.page_link("pages/2_Bolsa_Dashboard.py", label="📊 Deschide Bolsa Dashboard")
 
     if "imp_status_rec" in st.session_state and st.session_state["imp_status_rec"]:
         st_tip, st_txt = st.session_state["imp_status_rec"]
