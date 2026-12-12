@@ -14,7 +14,19 @@ try:
 except ImportError:
     yf = None
 
-st.set_page_config(page_title="Portofoliu Investiții", layout="wide")
+st.set_page_config(page_title="Portofoliu Investiții", layout="wide", initial_sidebar_state="collapsed")
+
+nav1, nav2, nav3, nav4 = st.columns(4)
+with nav1:
+    st.page_link("app.py", label="🏠 Acasă (Dashboard)", use_container_width=True)
+with nav2:
+    st.page_link("pages/2_Bolsa_Dashboard.py", label="📈 Bolsa Dashboard", use_container_width=True)
+with nav3:
+    st.page_link("pages/3_Portofoliu_Recomandat.py", label="⭐ Portofoliu Recomandat", use_container_width=True)
+with nav4:
+    st.page_link("pages/XTB.py", label="💼 XTB Extras", use_container_width=True)
+st.markdown("<hr>", unsafe_allow_html=True)
+
 DATA_START = date(2025, 2, 11)
 BASE_DIR = Path(__file__).parent.parent
 
@@ -180,7 +192,6 @@ def _cauta_sugestii_yf(query_txt):
     except Exception:
         pass
     return sugestii
-
 def _rezolva_isin_sau_tiker(cod_input):
     cod = cod_input.strip().upper().replace(".US", "")
     este_isin = len(cod) == 12 and cod[:2].isalpha() and cod[2:].isalnum()
@@ -370,11 +381,10 @@ def extrage_tabele_din_fisiere(lista_fisiere):
             tabele.append((nume, pd.read_csv(buf, header=None, sep=None, engine="python")))
     return tabele
 
-
 def salveaza_csv_pe_github(nume_fisier, df):
     try:
         token = str(st.secrets.get("GITHUB_TOKEN", "")).strip()
-        repo = str(st.secrets.get("GITHUB_REPO", "xlife20/cheltuieli")).strip()
+        repo = str(st.secrets.get("GITHUB_REPO", "xlife20/portofolioXTB")).strip()
         repo = repo.replace("https://github.com", "").replace("http://github.com", "").strip("/")
         if not token:
             return False, "Lipsește GITHUB_TOKEN în Streamlit Secrets."
@@ -396,7 +406,6 @@ def salveaza_csv_pe_github(nume_fisier, df):
         return False, f"Eroare GitHub ({r_put.status_code})"
     except Exception as e:
         return False, f"Eroare conexiune GitHub: {e}"
-
 def _detecteaza_moneda_tiker(tiker_xtb, mon_default="USD"):
     if tiker_xtb in TIKERE_LSE_USD:
         return "USD"
@@ -485,7 +494,6 @@ def _extrage_cash_operations(tabele):
     df_c["Simbol"] = df_c["Simbol"].fillna("")
     df_c = df_c.drop_duplicates(subset=["Data", "Tip", "Simbol", "Suma"])
     return df_c.sort_values("Data").reset_index(drop=True)
-
 
 def incarca_date_portofoliu():
     df_rec = pd.read_csv(BASE_DIR / "recomandate.csv")
@@ -758,7 +766,6 @@ def incarca_date_portofoliu():
             st.session_state["imp_status"] = ("error", f"⚠️ Importat în sesiune, dar nesalvat pe GitHub: {msg1} / {msg2}")
 
     return df_rec, df_port, data_start, surse_live
-
 def filtreaza_text(df, q_raw, col_nume, col_extra):
     q = q_raw.strip().lower()
     if not q:
@@ -821,9 +828,7 @@ def panou_live():
     imp = st.session_state.setdefault("imp", False)
     exp = st.session_state.setdefault("exp", False)
 
-    b1, b2, b3, b4 = st.columns(4)
-    b1.page_link("pages/3_Portofoliu_Recomandat.py", label="⭐ Portofoliu Recomandat", use_container_width=True)
-    b2.page_link("pages/2_Bolsa_Dashboard.py", label="📊 Bolsa Dashboard", use_container_width=True)
+    b3, b4 = st.columns(2)
     if b3.button("📤 Importă Raport XTB", use_container_width=True):
         st.session_state.imp = not imp
         st.rerun(scope="fragment")
