@@ -24,7 +24,26 @@ with nav3:
     st.page_link("pages/3_Portofoliu_Recomandat.py", label="⭐ Portofoliu Recomandat", use_container_width=True)
 with nav4:
     st.page_link("pages/XTB.py", label="💼 XTB Extras", use_container_width=True)
-st.markdown("<hr>", unsafe_allow_html=True)
+st.markdown("""
+<style>
+@keyframes loadBar {
+    0% { width: 0%; background-color: #3b82f6; }
+    80% { width: 95%; background-color: #3b82f6; }
+    100% { width: 100%; background-color: #22c55e; }
+}
+.page-load-bar {
+    height: 4px;
+    width: 100%;
+    background-color: #22c55e;
+    border-radius: 3px;
+    margin-top: -10px;
+    margin-bottom: 10px;
+    animation: loadBar 0.8s ease-out forwards;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+}
+</style>
+<div class="page-load-bar"></div>
+""", unsafe_allow_html=True)
 
 DATA_START = date(2025, 2, 11)
 BASE_DIR = Path(__file__).parent.parent
